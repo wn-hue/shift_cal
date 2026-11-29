@@ -251,6 +251,34 @@ async function run(){
     assert.equal(appleWrite.statusCode,200);
     assert.deepEqual((await call(account,route('account','cloud-read'),{user:freshApple})).data.versions[0].data,freshData);
 
+    const fixtureRoutineID='aabbccdd-1234-4321-8765-123456789abc';
+    const fixtureRoutine={routine:{id:fixtureRoutineID,name:'fixture',purpose:'habit',schedule:'daily',cue:'anytime',startDate:456,fasting:{plan:12,notifiesOnEnd:true}},
+        created:10,revision:10,days:{'2026-11-09':[11,1]},localFastingStart:456};
+    const nativeCloud=(user,action,body)=>call(native,route('native-account',action),{body,extra:{authorization:bearer(user)}});
+    const nativeRoutineWrite=await nativeCloud(freshApple,'cloud-write',{
+        revision:'d'.repeat(32),parents:['b'.repeat(32)],data:freshData,routineSyncVersion:1,routines:{[fixtureRoutineID]:fixtureRoutine}
+    });
+    assert.equal(nativeRoutineWrite.statusCode,200);
+    assert.equal(read(appleBackup).routines[fixtureRoutineID].localFastingStart,undefined);
+    assert.equal((await nativeCloud(freshApple,'cloud-read',{})).data.versions[0].routines,undefined);
+    assert.equal((await nativeCloud(freshApple,'cloud-read',{routineSyncVersion:1})).data.routineSyncVersion,1);
+    assert.deepEqual((await nativeCloud(applePhotoOwner,'cloud-read',{routineSyncVersion:1})).data.versions,[]);
+    const oldClientWrite=await call(account,route('account','cloud-write'),{user:freshApple,body:{revision:'e'.repeat(32),parents:['d'.repeat(32)],data:freshData}});
+    assert.equal(oldClientWrite.statusCode,200);
+    assert.equal(oldClientWrite.data.routines,undefined);
+    assert.deepEqual((await nativeCloud(freshApple,'cloud-read',{routineSyncVersion:1})).data.versions[0].routines[fixtureRoutineID].days,fixtureRoutine.days);
+
+    const modern={routineSyncVersion:1,routineScheduleVersion:2};
+    const offDay={...fixtureRoutine,routine:{...fixtureRoutine.routine,schedule:'offDays'},revision:11};
+    const offWrite=await nativeCloud(freshApple,'cloud-write',{...modern,revision:'1'.repeat(32),
+        parents:['e'.repeat(32)],data:freshData,routines:{[fixtureRoutineID]:offDay}});
+    assert.equal(offWrite.statusCode,200);
+    assert.deepEqual((await nativeCloud(freshApple,'cloud-read',{routineSyncVersion:1})).data.versions[0].routines,{});
+    const stale=await nativeCloud(freshApple,'cloud-write',{routineSyncVersion:1,revision:'2'.repeat(32),
+        parents:['1'.repeat(32)],data:freshData,routines:{[fixtureRoutineID]:{deleted:true}}});
+    assert.equal(stale.statusCode,200);
+    assert.equal((await nativeCloud(freshApple,'cloud-read',modern)).data.versions[0].routines[fixtureRoutineID].routine.schedule,'offDays');
+
     // The provider can deny exact-file rollback after revocation. A fresh
     // session must still ignore that late pre-deletion upload on read and save.
     const racingDrive=makeUser('google','racing-drive',{drive:true});

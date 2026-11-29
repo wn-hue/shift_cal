@@ -3,6 +3,7 @@ const crypto=require('node:crypto');
 const {BlobNotFoundError}=require('@vercel/blob');
 const {get,put,del,head,configured}=require('../lib/object-storage');
 const C=require('../account-data-core.js');
+const Routines=require('../ios-app/NativeResources/routine-records-core.js');
 const AccountErasure=require('../lib/account-erasure.js');
 const {notification}=require('../lib/apple-notification.js');
 const {isConflict}=require('../lib/blob-json-store.js');
@@ -25,7 +26,7 @@ async function cloudRead(user,deletionEpoch) {
     const doc=JSON.parse(await new Response(r.stream).text());
     if(deletionEpoch&&doc.accountEpoch!==deletionEpoch)return {path,versions:[],etag:r.blob.etag};
     doc.data=C.normalize(doc.data);
-    return {path,versions:[{revision:doc.revision,updatedAt:doc.updatedAt,data:doc.data}],etag:r.blob.etag};
+    return {path,versions:[{revision:doc.revision,updatedAt:doc.updatedAt,data:doc.data,routines:Routines.cloudOnly(doc.routines)}],etag:r.blob.etag};
 }
 async function erasePrivateData(user) {
     const path = 'accounts/apple/' + crypto.createHash('sha256').update(user.sub).digest('hex') + '.json';
@@ -48,21 +49,24 @@ async function revokeApple(user, cfg) {
     });
     if (!response.ok) throw error(502, 'REVOKE', 'Apple 연결 해제를 완료하지 못했습니다. 다시 시도하세요.');
 }
-async function cloudWrite(user,body,secret,deletionEpoch) {
+async function cloudWrite(user,body,secret,deletionEpoch,includeSmallRoutines=false,supportsOffDays=false) {
     if(!body||!/^[a-f0-9]{32}$/.test(body.revision||'')||!Array.isArray(body.parents)||body.parents.length>1||body.parents.some(x=>!/^[a-f0-9]{32}$/.test(x)))throw error(400,'CLOUD_REQUEST','저장 버전을 확인하세요.');
-    let data;
-    try{data=C.normalize(body.data);}catch(e){throw error(400,'CLOUD_DATA',e.message);}
+    let data, incoming;
+    try{data=C.normalize(body.data);incoming=includeSmallRoutines?Routines.cloudOnly(body.routines):null;}catch(e){throw error(400,'CLOUD_DATA',e.message);}
     const old=await cloudRead(user,deletionEpoch);
+    const routines=Routines.mergeFromClient(old.versions[0]?.routines,incoming,supportsOffDays);
     if(old.versions[0]?.revision===body.revision){
-        if(!C.equal(old.versions[0].data,data))throw error(409,'CLOUD_REVISION','저장 버전이 중복되었습니다.');
-        return old.versions[0];
+        if(!C.equal(old.versions[0].data,data)||!Routines.same(old.versions[0].routines,routines))throw error(409,'CLOUD_REVISION','저장 버전이 중복되었습니다.');
+        return Routines.publicVersion(old.versions[0],includeSmallRoutines,supportsOffDays);
     }
     if(!C.equal(old.versions.map(x=>x.revision),body.parents))throw error(412,'CLOUD_CONFLICT','다른 기기에서 변경되었습니다. 다시 불러오세요.');
-    const doc={revision:body.revision,data,updatedAt:new Date().toISOString()};
+    const doc={revision:body.revision,data,updatedAt:new Date().toISOString(),...(routines===null?{}:{routines})};
+    const bodyBytes=JSON.stringify({...doc,...(deletionEpoch?{accountEpoch:deletionEpoch}:{})});
+    if(Buffer.byteLength(bodyBytes)>Routines.maxCloudDocumentBytes)throw error(413,'CLOUD_SIZE','계정 데이터가 너무 큽니다.');
     await AccountErasure.requireActive(user,secret);
     let written;
     try {
-        written=await put(old.path,JSON.stringify({...doc,...(deletionEpoch?{accountEpoch:deletionEpoch}:{})}),{access:'private',addRandomSuffix:false,allowOverwrite:!!old.etag,...(old.etag?{ifMatch:old.etag}:{}),contentType:'application/json',cacheControlMaxAge:60});
+        written=await put(old.path,bodyBytes,{access:'private',addRandomSuffix:false,allowOverwrite:!!old.etag,...(old.etag?{ifMatch:old.etag}:{}),contentType:'application/json',cacheControlMaxAge:60});
     } catch(e) {
         if(isConflict(e)||e.name==='BlobAlreadyExistsError')throw error(412,'CLOUD_CONFLICT','다른 기기에서 변경되었습니다. 다시 불러오세요.');
         throw e;
@@ -75,7 +79,7 @@ async function cloudWrite(user,body,secret,deletionEpoch) {
         }
         throw e;
     }
-    return doc;
+    return Routines.publicVersion(doc,includeSmallRoutines,supportsOffDays);
 }
 function failureLocation(origin, flow, reason) {
     if (flow?.nativeChallenge && !flow.webReturn) {
@@ -203,13 +207,18 @@ async function handler(req, res) {
                 signal:AbortSignal.timeout(15000)
             });
             if (!valid.ok) throw error(401,'RECONNECT','Apple 연결이 해제되었습니다. 다시 로그인하세요.');
-            if (action === 'cloud-read') return reply(200,{versions:(await cloudRead(user,access.deletionEpoch)).versions});
+            const includeSmallRoutines=req.includeSmallRoutines===true;
+            const supportsOffDays=req.supportsOffDays===true;
+            if (action === 'cloud-read') {
+                const versions=(await cloudRead(user,access.deletionEpoch)).versions.map(version=>Routines.publicVersion(version,includeSmallRoutines,supportsOffDays));
+                return reply(200,{versions,...(includeSmallRoutines?{routineSyncVersion:Routines.protocolVersion,routineScheduleVersion:2}:{})});
+            }
             let body = req.body;
             if (typeof body === 'string') {
-                if (body.length > 250000) throw error(413,'BODY','요청이 너무 큽니다.');
+                if (body.length > (includeSmallRoutines?Routines.maxCloudDocumentBytes:250000)) throw error(413,'BODY','요청이 너무 큽니다.');
                 body=JSON.parse(body);
             }
-            return reply(200,await cloudWrite(user,body,cfg.secret,access.deletionEpoch));
+            return reply(200,await cloudWrite(user,body,cfg.secret,access.deletionEpoch,includeSmallRoutines,supportsOffDays));
         }
         throw error(400,'ACTION','지원하지 않는 요청입니다.');
     } catch (e) {

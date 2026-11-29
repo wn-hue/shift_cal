@@ -1,6 +1,7 @@
 'use strict';
 const crypto = require('node:crypto');
 const AccountDrive = require('../lib/account-drive.js');
+const Routines = require('../ios-app/NativeResources/routine-records-core.js');
 const Permissions = require('../lib/google-permissions.js');
 const AccountErasure = require('../lib/account-erasure.js');
 const SESSION = '__Host-shiftcal-google';
@@ -255,9 +256,12 @@ async function handler(req, res) {
         if (!session) throw new ApiError(401,'RECONNECT','구글 계정을 연결해 주세요.');
         if (req.headers.origin !== cfg.origin || req.headers['x-shift-csrf'] !== session.csrf) throw new ApiError(403,'CSRF','요청을 확인하지 못했습니다. 앱을 새로고침하세요.');
         if (action === 'logout') { setCookie(res,SESSION,'',0); return json(res,200,{ok:true}); }
+        const includeSmallRoutines=req.includeSmallRoutines===true && ['cloud-read','cloud-write'].includes(action);
+        const supportsOffDays=req.supportsOffDays===true;
+        const maxBody=includeSmallRoutines?Routines.maxCloudDocumentBytes:250000;
         let body = req.body;
-        if (typeof body === 'string') { if (body.length > 250000) throw new ApiError(413,'BODY','요청이 너무 큽니다.'); try { body = JSON.parse(body); } catch { throw new ApiError(400,'JSON','요청 형식을 확인하세요.'); } }
-        if (!body || typeof body !== 'object' || JSON.stringify(body).length > 250000) throw new ApiError(400,'BODY','요청 데이터를 확인하세요.');
+        if (typeof body === 'string') { if (body.length > maxBody) throw new ApiError(413,'BODY','요청이 너무 큽니다.'); try { body = JSON.parse(body); } catch { throw new ApiError(400,'JSON','요청 형식을 확인하세요.'); } }
+        if (!body || typeof body !== 'object' || JSON.stringify(body).length > maxBody) throw new ApiError(400,'BODY','요청 데이터를 확인하세요.');
         const account = {...session,provider:'google'};
         if (action === 'cloud-delete') {
             const result = await AccountErasure.erase(account,cfg.secret,{
@@ -280,8 +284,8 @@ async function handler(req, res) {
         if (action === 'cloud-read' || action === 'cloud-write') {
             if (!session.drive) throw new ApiError(403,'DRIVE_PERMISSION','계정 저장 권한을 추가해주세요.');
             const token = await getToken(session,cfg,'drive');
-            return json(res,200,action === 'cloud-read' ? await AccountDrive.read(token,access.deletionEpoch) :
-                await AccountDrive.write(token,body,{deletionEpoch:access.deletionEpoch,requireActive:()=>AccountErasure.requireActive(account,cfg.secret)}));
+            return json(res,200,action === 'cloud-read' ? await AccountDrive.read(token,access.deletionEpoch,includeSmallRoutines,supportsOffDays) :
+                await AccountDrive.write(token,body,{deletionEpoch:access.deletionEpoch,includeSmallRoutines,supportsOffDays,requireActive:()=>AccountErasure.requireActive(account,cfg.secret)}));
         }
         if (action === 'external-list' || action === 'external-read') throw new ApiError(410,'FEATURE_REMOVED','기존 Google 일정 가져오기는 종료되었습니다.');
         if(!['calendar','read','write'].includes(action))throw new ApiError(400,'ACTION','지원하지 않는 요청입니다.');
