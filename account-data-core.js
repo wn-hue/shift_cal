@@ -4,6 +4,18 @@
     const types = new Set(['DAY','NIGHT','OFF','SPECIAL_DAY','SPECIAL_NIGHT','SPECIAL_DAY_NO_OT','SPECIAL_NIGHT_NO_OT','LEAVE','NO_OT','HALF_PRE','HALF_POST','UNPAID_HALF_PRE','UNPAID_HALF_POST','UNPAID_OFF','FORCED_OFF']);
     const object = x => x !== null && typeof x === 'object' && !Array.isArray(x);
     function dateOK(x) { return typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x) && Number.isFinite(Date.parse(x+'T00:00:00Z')) && new Date(x+'T00:00:00Z').toISOString().slice(0,10) === x; }
+    function normalizeWageRates(value) {
+        if (!object(value) || Object.keys(value).length > 1000) return undefined;
+        const rates = {};
+        for (const [day, rate] of Object.entries(value)) {
+            if (day !== 'initial' && !/^\d{4}-(01|04)-01$/.test(day)) continue;
+            if (!object(rate) || Object.keys(rate).length !== 2) continue;
+            if (!['baseHourly', 'ordinaryHourly'].every(k => Object.hasOwn(rate, k) &&
+                Number.isSafeInteger(rate[k]) && rate[k] >= 0 && rate[k] <= 1000000000)) continue;
+            rates[day] = {baseHourly: rate.baseHourly, ordinaryHourly: rate.ordinaryHourly};
+        }
+        return Object.keys(rates).length ? rates : undefined;
+    }
     function normalize(input) {
         if (!object(input) || Object.keys(input).some(k => !keys.includes(k))) throw Error('저장할 데이터 형식을 확인하세요.');
         const result = Object.fromEntries(keys.map(k => [k,null]));
@@ -17,13 +29,18 @@
             if (!object(value)) throw Error('저장할 설정 형식을 확인하세요.');
             const safe = {};
             if (key === 'shift_salary_config_master') {
-                const allowed = ['hireDate','employmentMonth','totalLeave','leaveByYear','leaveManualYears','baseHourly','ordinaryHourly','baseHours','dutyPay','fixedAllowances','seniorityPay','seniorityPayOverride','applyRetroPay','holidayBonus','holidayWorkPay'];
+                const allowed = ['hireDate','employmentMonth','totalLeave','leaveByYear','leaveManualYears','baseHourly','ordinaryHourly','baseHours','dutyPay','fixedAllowances','seniorityPay','seniorityPayOverride','applyRetroPay','holidayBonus','holidayWorkPay','datedWageRates'];
                 if (Object.keys(value).some(k => !allowed.includes(k))) throw Error('알 수 없는 급여 설정입니다.');
                 for (const [k,v] of Object.entries(value)) {
                     if (k === 'employmentMonth') continue;
                     else if (k === 'hireDate') { if (v !== '' && !dateOK(v)) throw Error('입사일을 확인하세요.'); }
                     else if (k === 'applyRetroPay') { if (typeof v !== 'boolean') throw Error('수당 설정을 확인하세요.'); }
                     else if(k === 'seniorityPayOverride') { if(!Number.isSafeInteger(v)||v<0||v>1000000000)throw Error('근속수당 금액을 확인하세요.'); }
+                    else if (k === 'datedWageRates') {
+                        const rates = normalizeWageRates(v);
+                        if (rates) safe[k] = rates;
+                        continue;
+                    }
                     else if(k === 'holidayWorkPay') {
                         if(!object(v)||Object.keys(v).length>3||Object.keys(v).some(group=>!['A','B','C'].includes(group))||Object.values(v).some(days=>!object(days)||Object.keys(days).length>1000||Object.entries(days).some(([day,n])=>!dateOK(day)||!Number.isSafeInteger(n)||n<0||n>1000000000)))throw Error('명절근무수당의 날짜와 금액을 확인하세요.');
                     }
@@ -87,6 +104,10 @@
         function visit(b,l,r,path) {
             if (equal(l,r) || equal(b,r)) return l;
             if (equal(b,l)) return r;
+            if (path.startsWith('shift_salary_config_master.datedWageRates.')) {
+                conflicts.push(path);
+                return l;
+            }
             if ((object(b) || b == null) && object(l) && object(r)) {
                 b = b || {};
                 const out = {};
@@ -104,6 +125,10 @@
                     const v = visit(b[key],l[key],r[key],path ? path+'.'+key : key);
                     if (v !== undefined) out[key] = v;
                 }
+                if (path === 'shift_salary_config_master.datedWageRates' && Object.keys(out).length > 1000) {
+                    conflicts.push(path);
+                    return l;
+                }
                 return out;
             }
             conflicts.push(path); return l;
@@ -113,11 +138,11 @@
     function meaningful(data) {
         return Object.entries(data).some(([key,v]) => {
             if (v === null || key === 'shift_active_group') return false;
-            if (key === 'shift_salary_config_master') return Object.hasOwn(v,'seniorityPayOverride') || Object.values(v.holidayWorkPay||{}).some(days=>Object.keys(days).length>0) || ['hireDate','totalLeave','baseHourly','ordinaryHourly','dutyPay','seniorityPay','holidayBonus','applyRetroPay'].some(k => !!v[k]) || Object.values(v.leaveByYear || {}).some(n => n > 0) || (v.baseHours !== undefined && v.baseHours !== 209);
+            if (key === 'shift_salary_config_master') return !!v.datedWageRates || Object.hasOwn(v,'seniorityPayOverride') || Object.values(v.holidayWorkPay||{}).some(days=>Object.keys(days).length>0) || ['hireDate','totalLeave','baseHourly','ordinaryHourly','dutyPay','seniorityPay','holidayBonus','applyRetroPay'].some(k => !!v[k]) || Object.values(v.leaveByYear || {}).some(n => n > 0) || (v.baseHours !== undefined && v.baseHours !== 209);
             return object(v) && Object.keys(v).length > 0;
         });
     }
-    const api = {keys,normalize,equal,merge,meaningful};
+    const api = {keys,normalize,normalizeWageRates,equal,merge,meaningful};
     root.AccountDataCore = api;
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

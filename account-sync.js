@@ -78,6 +78,7 @@
         if($('account-delete'))$('account-delete').hidden=!connected;
     }
     async function request(action,body,get=false) {
+        if(action==='cloud-read'||action==='cloud-write')body={...body,wageHistoryVersion:1};
         const response=await fetch('/api/account?action='+action,{method:get?'GET':'POST',credentials:'same-origin',cache:'no-store',headers:get?{}:{'Content-Type':'application/json','X-Shift-CSRF':auth?.csrf||''},...(get?{}:{body:JSON.stringify(body||{})})});
         const data=await response.json();
         if(!response.ok){const e=Error(data.message||'계정에 저장하지 못했어요. 다시 시도해 주세요.');e.code=data.error;e.status=response.status;throw e;}

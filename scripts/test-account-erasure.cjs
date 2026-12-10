@@ -307,6 +307,40 @@ async function run(){
     assert(drive.has(newerFile),'An old generation cannot purge a newer generation file');
     assert.deepEqual((await call(account,route('account','cloud-read'),{user:freshDrive})).data.versions.map(v=>v.data),[freshData]);
 
+    const history = {
+        initial:{baseHourly:10000,ordinaryHourly:14000},
+        '2027-01-01':{baseHourly:12000,ordinaryHourly:16000},
+        '2027-04-01':{baseHourly:13000,ordinaryHourly:18000}
+    };
+    for (const user of [freshApple,freshDrive]) {
+        const cloud = async (action, body) => {
+            const response = await call(account,route('account',action),{user,body});
+            assert.equal(response.statusCode,200);
+            return response.data;
+        };
+        const modern = {wageHistoryVersion:1};
+        const prior = (await cloud('cloud-read',modern)).versions[0];
+        const january = {initial:history.initial,'2027-01-01':history['2027-01-01']};
+        await cloud('cloud-write',{...modern,revision:'4'.repeat(32),parents:[prior.revision],
+            data:{shift_salary_config_master:{datedWageRates:january}}});
+        const secondClient = (await cloud('cloud-read',modern)).versions[0];
+        const received = secondClient.data.shift_salary_config_master.datedWageRates;
+        assert.deepEqual(received,january);
+        await cloud('cloud-write',{...modern,revision:'5'.repeat(32),parents:[secondClient.revision],
+            data:{shift_salary_config_master:{datedWageRates:{...received,'2027-04-01':history['2027-04-01']}}}});
+        const legacy = (await cloud('cloud-read',{})).versions[0];
+        assert.deepEqual(legacy.data.shift_salary_config_master,{});
+        const oldSave = {revision:'6'.repeat(32),parents:[legacy.revision],data:{shift_active_group:'B'}};
+        for (let attempt=0;attempt<2;attempt++) {
+            assert.equal((await cloud('cloud-write',oldSave)).data.shift_salary_config_master?.datedWageRates,undefined);
+        }
+        const retained = (await cloud('cloud-read',{wageHistoryVersion:1})).versions[0];
+        assert.equal(retained.data.shift_active_group,'B');
+        assert.deepEqual(retained.data.shift_salary_config_master.datedWageRates,history);
+        await cloud('cloud-write',{wageHistoryVersion:1,revision:'7'.repeat(32),parents:[retained.revision],data:{shift_active_group:'B'}});
+        assert.equal((await cloud('cloud-read',{wageHistoryVersion:1})).versions[0].data.shift_salary_config_master,null);
+    }
+
     // Pause writes immediately before committing, after they passed the initial cutoff check.
     for(const [name,makeWrite,match]of[
         ['profile',user=>profileWrite(user,picture,null),path=>path.startsWith('account-photos/')],

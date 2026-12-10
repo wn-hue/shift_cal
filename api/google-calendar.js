@@ -1,4 +1,5 @@
 'use strict';
+const WageHistory = require('../lib/account-wage-history');
 const crypto = require('node:crypto');
 const AccountDrive = require('../lib/account-drive.js');
 const Routines = require('../ios-app/NativeResources/routine-records-core.js');
@@ -284,8 +285,10 @@ async function handler(req, res) {
         if (action === 'cloud-read' || action === 'cloud-write') {
             if (!session.drive) throw new ApiError(403,'DRIVE_PERMISSION','계정 저장 권한을 추가해주세요.');
             const token = await getToken(session,cfg,'drive');
-            return json(res,200,action === 'cloud-read' ? await AccountDrive.read(token,access.deletionEpoch,includeSmallRoutines,supportsOffDays) :
-                await AccountDrive.write(token,body,{deletionEpoch:access.deletionEpoch,includeSmallRoutines,supportsOffDays,requireActive:()=>AccountErasure.requireActive(account,cfg.secret)}));
+            const supportsWageHistory=body.wageHistoryVersion===1;
+            const result=action === 'cloud-read' ? await AccountDrive.read(token,access.deletionEpoch,includeSmallRoutines,supportsOffDays) :
+                await AccountDrive.write(token,body,{deletionEpoch:access.deletionEpoch,includeSmallRoutines,supportsOffDays,supportsWageHistory,requireActive:()=>AccountErasure.requireActive(account,cfg.secret)});
+            return json(res,200,WageHistory.forClient(result,supportsWageHistory));
         }
         if (action === 'external-list' || action === 'external-read') throw new ApiError(410,'FEATURE_REMOVED','기존 Google 일정 가져오기는 종료되었습니다.');
         if(!['calendar','read','write'].includes(action))throw new ApiError(400,'ACTION','지원하지 않는 요청입니다.');
