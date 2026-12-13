@@ -1,4 +1,6 @@
 'use strict';
+const GroupHistory=require('../lib/account-group-history');
+const AgendaExtras=require('../lib/account-agenda-extras');
 const WageHistory = require('../lib/account-wage-history');
 const crypto = require('node:crypto');
 const AccountDrive = require('../lib/account-drive.js');
@@ -258,7 +260,7 @@ async function handler(req, res) {
         if (req.headers.origin !== cfg.origin || req.headers['x-shift-csrf'] !== session.csrf) throw new ApiError(403,'CSRF','요청을 확인하지 못했습니다. 앱을 새로고침하세요.');
         if (action === 'logout') { setCookie(res,SESSION,'',0); return json(res,200,{ok:true}); }
         const includeSmallRoutines=req.includeSmallRoutines===true && ['cloud-read','cloud-write'].includes(action);
-        const supportsOffDays=req.supportsOffDays===true;
+        const supportsOffDays=req.supportsOffDays===true||Number.isInteger(req.supportsOffDays)?req.supportsOffDays:false;
         const maxBody=includeSmallRoutines?Routines.maxCloudDocumentBytes:250000;
         let body = req.body;
         if (typeof body === 'string') { if (body.length > maxBody) throw new ApiError(413,'BODY','요청이 너무 큽니다.'); try { body = JSON.parse(body); } catch { throw new ApiError(400,'JSON','요청 형식을 확인하세요.'); } }
@@ -287,8 +289,8 @@ async function handler(req, res) {
             const token = await getToken(session,cfg,'drive');
             const supportsWageHistory=body.wageHistoryVersion===1;
             const result=action === 'cloud-read' ? await AccountDrive.read(token,access.deletionEpoch,includeSmallRoutines,supportsOffDays) :
-                await AccountDrive.write(token,body,{deletionEpoch:access.deletionEpoch,includeSmallRoutines,supportsOffDays,supportsWageHistory,requireActive:()=>AccountErasure.requireActive(account,cfg.secret)});
-            return json(res,200,WageHistory.forClient(result,supportsWageHistory));
+                await AccountDrive.write(token,body,{deletionEpoch:access.deletionEpoch,includeSmallRoutines,supportsOffDays,supportsWageHistory,supportsGroupHistory:body.groupHistoryVersion===1,supportsAgenda:body.agendaVersion===1,requireActive:()=>AccountErasure.requireActive(account,cfg.secret)});
+            return json(res,200,AgendaExtras.forClient(GroupHistory.forClient(WageHistory.forClient(result,supportsWageHistory),body?.groupHistoryVersion===1),body?.agendaVersion===1));
         }
         if (action === 'external-list' || action === 'external-read') throw new ApiError(410,'FEATURE_REMOVED','기존 Google 일정 가져오기는 종료되었습니다.');
         if(!['calendar','read','write'].includes(action))throw new ApiError(400,'ACTION','지원하지 않는 요청입니다.');

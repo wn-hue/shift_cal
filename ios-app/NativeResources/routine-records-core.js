@@ -11,13 +11,23 @@
     const isUUID = value => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(value);
     const isTime = value => Number.isFinite(value) && Math.abs(value) <= 253402300799;
     const isMinute = value => Number.isInteger(value) && value >= 0 && value < 1440;
+    const schedules = ['daily', 'workdays', 'dayShifts', 'nightShifts', 'offDays', 'weekdays', 'weekly'];
+    // Each sync schedule version adds repeat rules that older apps cannot read.
+    const scheduleVersions = {offDays: 2, weekdays: 3, weekly: 3};
+    const scheduleLevel = value => value === true ? 2 : Number.isInteger(value) && value > 1 ? value : 1;
+    const readableAt = (entry, level) => (scheduleVersions[entry?.routine?.schedule] ?? 1) <= level;
     function validateDefinition(id, value) {
-        const fields = ['id', 'name', 'purpose', 'schedule', 'cue', 'reminderMinutes', 'nightReminderMinutes', 'startDate', 'emoji', 'fasting'];
+        const fields = ['id', 'name', 'purpose', 'schedule', 'cue', 'reminderMinutes', 'nightReminderMinutes', 'startDate', 'emoji', 'fasting', 'weekdays', 'timesPerWeek'];
         if (!isObject(value) || Object.keys(value).some(field => !fields.includes(field))
             || typeof value.id !== 'string' || value.id.toLowerCase() !== id
             || typeof value.name !== 'string' || !value.name.trim() || value.name.length > 1024
             || !['remember', 'habit'].includes(value.purpose)
-            || !['daily', 'workdays', 'dayShifts', 'nightShifts', 'offDays'].includes(value.schedule)
+            || !schedules.includes(value.schedule)
+            || (value.schedule === 'weekdays') !== (value.weekdays !== undefined)
+            || value.weekdays !== undefined && (!Array.isArray(value.weekdays) || !value.weekdays.length || value.weekdays.length > 7
+                || value.weekdays.some((day, index) => !Number.isInteger(day) || day < 1 || day > 7 || index && day <= value.weekdays[index - 1]))
+            || (value.schedule === 'weekly') !== (value.timesPerWeek !== undefined)
+            || value.timesPerWeek !== undefined && (!Number.isInteger(value.timesPerWeek) || value.timesPerWeek < 1 || value.timesPerWeek > 6)
             || !['anytime', 'beforeWork', 'afterWork', 'beforeLeaving', 'beforeBed', 'duringBreak', 'afterMeal'].includes(value.cue)
             || !isTime(value.startDate)
             || value.emoji !== undefined && (typeof value.emoji !== 'string' || value.emoji.length > 128)
@@ -92,20 +102,23 @@
         }
         return left == null && right == null ? null : records;
     }
-    function visibleRoutines(routines, supportsOffDays) {
-        if (routines == null || supportsOffDays) return routines ?? null;
-        return Object.fromEntries(Object.entries(routines).filter(([, entry]) => entry.routine?.schedule !== 'offDays'));
+    // `scheduleVersion` is the client's routineScheduleVersion; `true` keeps meaning version 2.
+    function visibleRoutines(routines, scheduleVersion) {
+        const level = scheduleLevel(scheduleVersion);
+        if (routines == null || level >= 3) return routines ?? null;
+        return Object.fromEntries(Object.entries(routines).filter(([, entry]) => entry.deleted || readableAt(entry, level)));
     }
-    function mergeFromClient(stored, incoming, supportsOffDays) {
-        if (!incoming || supportsOffDays) return merge(stored, incoming);
-        // A stale device may send edits or deletions for a routine that now falls on days off.
-        const visible = visibleRoutines(incoming, false);
-        const editable = Object.fromEntries(Object.entries(visible).filter(([id]) => stored?.[id]?.routine?.schedule !== 'offDays'));
+    function mergeFromClient(stored, incoming, scheduleVersion) {
+        const level = scheduleLevel(scheduleVersion);
+        if (!incoming || level >= 3) return merge(stored, incoming);
+        // A stale device may send edits or deletions for a routine whose repeat rule it cannot read.
+        const visible = Object.fromEntries(Object.entries(incoming).filter(([, entry]) => !entry.routine || readableAt(entry, level)));
+        const editable = Object.fromEntries(Object.entries(visible).filter(([id]) => !stored?.[id]?.routine || readableAt(stored[id], level)));
         return merge(stored, editable);
     }
-    function publicVersion(version, includesRoutines, supportsOffDays = false) {
+    function publicVersion(version, includesRoutines, scheduleVersion = 1) {
         const {routines, ...rest} = version;
-        return includesRoutines ? {...rest, routines: visibleRoutines(routines, supportsOffDays)} : rest;
+        return includesRoutines ? {...rest, routines: visibleRoutines(routines, scheduleVersion)} : rest;
     }
     const api = {key, protocolVersion, maxCloudDocumentBytes, normalize, cloudOnly, restoreLocalFasts, same, merge, mergeFromClient, publicVersion};
     root.RoutineRecordsCore = api;

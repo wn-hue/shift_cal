@@ -29,13 +29,21 @@
             if (!object(value)) throw Error('저장할 설정 형식을 확인하세요.');
             const safe = {};
             if (key === 'shift_salary_config_master') {
-                const allowed = ['hireDate','employmentMonth','totalLeave','leaveByYear','leaveManualYears','baseHourly','ordinaryHourly','baseHours','dutyPay','fixedAllowances','seniorityPay','seniorityPayOverride','applyRetroPay','holidayBonus','holidayWorkPay','datedWageRates'];
+                const allowed = ['hireDate','employmentMonth','totalLeave','leaveByYear','leaveManualYears','baseHourly','ordinaryHourly','baseHours','dutyPay','fixedAllowances','seniorityPay','seniorityPayOverride','applyRetroPay','holidayBonus','holidayWorkPay','datedWageRates','datedGroups'];
                 if (Object.keys(value).some(k => !allowed.includes(k))) throw Error('알 수 없는 급여 설정입니다.');
                 for (const [k,v] of Object.entries(value)) {
                     if (k === 'employmentMonth') continue;
                     else if (k === 'hireDate') { if (v !== '' && !dateOK(v)) throw Error('입사일을 확인하세요.'); }
                     else if (k === 'applyRetroPay') { if (typeof v !== 'boolean') throw Error('수당 설정을 확인하세요.'); }
                     else if(k === 'seniorityPayOverride') { if(!Number.isSafeInteger(v)||v<0||v>1000000000)throw Error('근속수당 금액을 확인하세요.'); }
+                    else if (k === 'datedGroups') {
+                        if (!object(v) || !Object.hasOwn(v, 'initial') || Object.keys(v).length > 1000 ||
+                            Object.entries(v).some(([day,group]) => (day !== 'initial' && !dateOK(day)) || !['A','B','C'].includes(group))) {
+                            throw Error('근무조와 적용 시작일을 확인해 주세요.');
+                        }
+                        safe[k] = {...v};
+                        continue;
+                    }
                     else if (k === 'datedWageRates') {
                         const rates = normalizeWageRates(v);
                         if (rates) safe[k] = rates;
@@ -79,9 +87,15 @@
                         for (const [id,e] of Object.entries(v)) {
                             const fields=['title','start','end','allDay','location','notes','reminder'];
                             const timeOK=t=>typeof t==='string' && /^\d{4}-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d$/.test(t) && dateOK(t.slice(0,10));
-                            if (!/^[a-z0-9-]{1,80}$/.test(id) || !object(e) || (Object.keys(e).length<fields.length || Object.keys(e).length>fields.length+2) || fields.some(k=>!Object.hasOwn(e,k)) || Object.keys(e).some(k=>!fields.includes(k)&&!['memoId','repeat'].includes(k)) || (Object.hasOwn(e,'memoId')&&(typeof e.memoId!=='string'||!/^[a-z0-9-]{1,80}$/.test(e.memoId))) || typeof e.title!=='string' || !e.title.trim() || e.title.length>120 || !timeOK(e.start) || !timeOK(e.end) || e.start.slice(0,10)!==date || typeof e.allDay!=='boolean' || (e.allDay ? e.end<e.start || !e.start.endsWith('T00:00') || !e.end.endsWith('T00:00') : e.end<=e.start) || typeof e.location!=='string' || e.location.length>300 || typeof e.notes!=='string' || e.notes.length>4000 || ![null,0,5,10,30,60,1440].includes(e.reminder)) throw Error('일정의 제목과 시작·종료 시간을 확인해 주세요.');
+                            if (!/^[a-z0-9-]{1,80}$/.test(id) || !object(e) || (Object.keys(e).length<fields.length || Object.keys(e).length>fields.length+4) || fields.some(k=>!Object.hasOwn(e,k)) || Object.keys(e).some(k=>!fields.includes(k)&&!['memoId','repeat','done','checklist'].includes(k)) || (Object.hasOwn(e,'memoId')&&(typeof e.memoId!=='string'||!/^[a-z0-9-]{1,80}$/.test(e.memoId))) || typeof e.title!=='string' || !e.title.trim() || e.title.length>120 || !timeOK(e.start) || !timeOK(e.end) || e.start.slice(0,10)!==date || typeof e.allDay!=='boolean' || (e.allDay ? e.end<e.start || !e.start.endsWith('T00:00') || !e.end.endsWith('T00:00') : e.end<=e.start) || typeof e.location!=='string' || e.location.length>300 || typeof e.notes!=='string' || e.notes.length>4000 || ![null,0,5,10,30,60,1440].includes(e.reminder)) throw Error('일정의 제목과 시작·종료 시간을 확인해 주세요.');
                             if(Object.hasOwn(e,'repeat')&&(!object(e.repeat)||Object.keys(e.repeat).length!==2||!['daily','weekly','monthly','yearly'].includes(e.repeat.frequency)||!Object.hasOwn(e.repeat,'until')||(e.repeat.until!==null&&(!dateOK(e.repeat.until)||e.repeat.until<e.start.slice(0,10)))))throw Error('반복 주기와 종료 날짜를 확인해 주세요.');
-                            events[id]={...e,title:e.title.trim()};
+                            // `done` lists the finished occurrence dates; `checklist` holds small to-do items.
+                            if(Object.hasOwn(e,'done')&&(!Array.isArray(e.done)||e.done.length>400||e.done.some(d=>!dateOK(d)||d<e.start.slice(0,10)||(!e.repeat&&d!==e.start.slice(0,10)))||new Set(e.done).size!==e.done.length))throw Error('일정 완료 기록을 확인해 주세요.');
+                            if(Object.hasOwn(e,'checklist')&&(!Array.isArray(e.checklist)||e.checklist.length>30||e.checklist.some(c=>!object(c)||Object.keys(c).length!==3||typeof c.id!=='string'||!/^[a-z0-9-]{1,40}$/.test(c.id)||typeof c.text!=='string'||!c.text.trim()||c.text.length>120||typeof c.done!=='boolean')||new Set(e.checklist.map(c=>c.id)).size!==e.checklist.length))throw Error('일정 체크리스트를 확인해 주세요.');
+                            const event={...e,title:e.title.trim()};
+                            if(Object.hasOwn(e,'done')){if(e.done.length)event.done=[...e.done].sort();else delete event.done;}
+                            if(Object.hasOwn(e,'checklist')){if(e.checklist.length)event.checklist=e.checklist.map(c=>({id:c.id,text:c.text.trim(),done:c.done}));else delete event.checklist;}
+                            events[id]=event;
                         }
                         safe[date]=events; continue;
                     }
@@ -101,10 +115,19 @@
     const equal = (a,b) => stable(a) === stable(b);
     function merge(base, local, remote) {
         const conflicts = [];
+        // An older client has only a single group field. If it changes at the
+        // same time as a transfer, neither side can infer a safe effective date.
+        const schedule = data => data?.shift_salary_config_master?.datedGroups;
+        const legacyChange = (first, second) =>
+            !schedule(base) && !!schedule(first) && !schedule(second) &&
+            second?.shift_active_group !== base?.shift_active_group &&
+            second?.shift_active_group !== first?.shift_active_group;
+        if (legacyChange(local, remote) || legacyChange(remote, local))
+            conflicts.push('shift_salary_config_master.datedGroups');
         function visit(b,l,r,path) {
             if (equal(l,r) || equal(b,r)) return l;
             if (equal(b,l)) return r;
-            if (path.startsWith('shift_salary_config_master.datedWageRates.')) {
+            if (path === 'shift_salary_config_master.datedGroups' || path.startsWith('shift_salary_config_master.datedWageRates.')) {
                 conflicts.push(path);
                 return l;
             }
@@ -138,7 +161,7 @@
     function meaningful(data) {
         return Object.entries(data).some(([key,v]) => {
             if (v === null || key === 'shift_active_group') return false;
-            if (key === 'shift_salary_config_master') return !!v.datedWageRates || Object.hasOwn(v,'seniorityPayOverride') || Object.values(v.holidayWorkPay||{}).some(days=>Object.keys(days).length>0) || ['hireDate','totalLeave','baseHourly','ordinaryHourly','dutyPay','seniorityPay','holidayBonus','applyRetroPay'].some(k => !!v[k]) || Object.values(v.leaveByYear || {}).some(n => n > 0) || (v.baseHours !== undefined && v.baseHours !== 209);
+            if (key === 'shift_salary_config_master') return !!v.datedGroups || !!v.datedWageRates || Object.hasOwn(v,'seniorityPayOverride') || Object.values(v.holidayWorkPay||{}).some(days=>Object.keys(days).length>0) || ['hireDate','totalLeave','baseHourly','ordinaryHourly','dutyPay','seniorityPay','holidayBonus','applyRetroPay'].some(k => !!v[k]) || Object.values(v.leaveByYear || {}).some(n => n > 0) || (v.baseHours !== undefined && v.baseHours !== 209);
             return object(v) && Object.keys(v).length > 0;
         });
     }

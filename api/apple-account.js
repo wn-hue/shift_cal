@@ -1,4 +1,6 @@
 'use strict';
+const GroupHistory=require('../lib/account-group-history');
+const AgendaExtras=require('../lib/account-agenda-extras');
 const WageHistory=require('../lib/account-wage-history');
 const crypto=require('node:crypto');
 const {BlobNotFoundError}=require('@vercel/blob');
@@ -56,6 +58,8 @@ async function cloudWrite(user,body,secret,deletionEpoch,includeSmallRoutines=fa
     try{data=C.normalize(body.data);incoming=includeSmallRoutines?Routines.cloudOnly(body.routines):null;}catch(e){throw error(400,'CLOUD_DATA',e.message);}
     const old=await cloudRead(user,deletionEpoch);
     if(body.wageHistoryVersion!==1)data=WageHistory.preserve(data,old.versions);
+    if(body.groupHistoryVersion!==1)data=GroupHistory.preserve(data,old.versions);
+    if(body.agendaVersion!==1)data=AgendaExtras.preserve(data,old.versions);
     const routines=Routines.mergeFromClient(old.versions[0]?.routines,incoming,supportsOffDays);
     if(old.versions[0]?.revision===body.revision){
         if(!C.equal(old.versions[0].data,data)||!Routines.same(old.versions[0].routines,routines))throw error(409,'CLOUD_REVISION','저장 버전이 중복되었습니다.');
@@ -210,7 +214,7 @@ async function handler(req, res) {
             });
             if (!valid.ok) throw error(401,'RECONNECT','Apple 연결이 해제되었습니다. 다시 로그인하세요.');
             const includeSmallRoutines=req.includeSmallRoutines===true;
-            const supportsOffDays=req.supportsOffDays===true;
+            const supportsOffDays=req.supportsOffDays===true||Number.isInteger(req.supportsOffDays)?req.supportsOffDays:false;
             let body = req.body;
             if (typeof body === 'string') {
                 if (body.length > (includeSmallRoutines?Routines.maxCloudDocumentBytes:250000)) throw error(413,'BODY','요청이 너무 큽니다.');
@@ -219,9 +223,9 @@ async function handler(req, res) {
             const supportsWageHistory=body?.wageHistoryVersion===1;
             if (action === 'cloud-read') {
                 const versions=(await cloudRead(user,access.deletionEpoch)).versions.map(version=>Routines.publicVersion(version,includeSmallRoutines,supportsOffDays));
-                return reply(200,WageHistory.forClient({versions,...(includeSmallRoutines?{routineSyncVersion:Routines.protocolVersion,routineScheduleVersion:2}:{})},supportsWageHistory));
+                return reply(200,AgendaExtras.forClient(GroupHistory.forClient(WageHistory.forClient({versions,...(includeSmallRoutines?{routineSyncVersion:Routines.protocolVersion,routineScheduleVersion:2}:{})},supportsWageHistory),body?.groupHistoryVersion===1),body?.agendaVersion===1));
             }
-            return reply(200,WageHistory.forClient(await cloudWrite(user,body,cfg.secret,access.deletionEpoch,includeSmallRoutines,supportsOffDays),supportsWageHistory));
+            return reply(200,AgendaExtras.forClient(GroupHistory.forClient(WageHistory.forClient(await cloudWrite(user,body,cfg.secret,access.deletionEpoch,includeSmallRoutines,supportsOffDays),supportsWageHistory),body?.groupHistoryVersion===1),body?.agendaVersion===1));
         }
         throw error(400,'ACTION','지원하지 않는 요청입니다.');
     } catch (e) {

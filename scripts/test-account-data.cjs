@@ -76,6 +76,20 @@ async function invoke(action,{drive=true,origin='https://shift.example',csrf='cs
     const res=new Res();await handler({url:'/api/google-calendar?action='+action+query,method,body,headers:{origin,'x-shift-csrf':csrf,cookie:cookie?'__Host-shiftcal-google='+sealed:''}},res);return res;
 }
 async function run(){try{
+    // A pre-transfer app may edit wages, but it must not drop a future transfer.
+    const groupToken='group-compat', crewKey='shift_salary_config_master';
+    const datedGroups={initial:'C','2027-01-01':'B'};
+    const modern=C.normalize({shift_active_group:'C',[crewKey]:{datedGroups,baseHourly:11111}});
+    const firstCrew=revision(),nextCrew=revision();
+    await D.write(groupToken,{revision:firstCrew,parents:[],data:modern});
+    const older=C.normalize({shift_active_group:'C',[crewKey]:{baseHourly:12121}});
+    const saved={revision:nextCrew,parents:[firstCrew],data:older};
+    await D.write(groupToken,saved,{supportsGroupHistory:false});
+    await D.write(groupToken,saved,{supportsGroupHistory:false}); // retry
+    assert.deepEqual((await D.read(groupToken)).versions[0].data[crewKey],{datedGroups,baseHourly:12121});
+    await assert.rejects(D.write(groupToken,{revision:revision(),parents:[nextCrew],data:{...older,shift_active_group:'A'}},
+        {supportsGroupHistory:false}),e=>e.code==='GROUP_HISTORY_CONFLICT');
+    assert.equal((await D.read(groupToken)).versions[0].revision,nextCrew);
     assert.deepEqual(await D.read('A'),{versions:[]});
     const r0=revision();await D.write('A',{revision:r0,parents:[],data:blank});
     const r1=revision(),r2=revision();
