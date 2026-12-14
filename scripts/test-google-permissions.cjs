@@ -9,7 +9,7 @@ async function call(action,{method='GET',query='',session=null,rawCookie,body={}
  const out={headers:{}};const res={getHeader:k=>out.headers[k],setHeader:(k,v)=>out.headers[k]=v,end:v=>{out.status=res.statusCode;out.body=v;try{out.json=JSON.parse(v)}catch{}}};
  await google({url:'/api/google-calendar?action='+action+query,method,body,headers:{cookie:rawCookie??cookie(session),origin:'https://permissions.example','x-shift-csrf':session?.csrf}},res);return out;
 }
-const extract=response=>unseal(response.headers['Set-Cookie'].find(x=>x.startsWith('__Host-shiftcal-google=')).split(';')[0].split('=')[1],secret);
+const extract=response=>unseal(response.headers['Set-Cookie'].find(x=>x.startsWith('__Host-shiftcal-google=')).split(';')[0].split('=')[1],secret,'google-session');
 const unchanged=response=>assert(!(response.headers['Set-Cookie']||[]).some(x=>x.startsWith('__Host-shiftcal-google=')),'a failed callback must not replace or clear the existing session');
 (async()=>{
  for(const [query,expected]of[['',[P.scopes.identity,P.scopes.email]],['&storage=1',[P.scopes.identity,P.scopes.email,P.scopes.storage]],['&calendar=1',[P.scopes.identity,P.scopes.email,P.scopes.calendar,P.scopes.list]]]){

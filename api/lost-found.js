@@ -2,6 +2,7 @@
 const crypto = require('node:crypto');
 const {storage, update} = require('../lib/parking-store');
 const core = require('../lib/lost-found');
+const moderation = require('../lib/lost-moderation');
 const AccountErasure = require('../lib/account-erasure');
 
 const guestCookie = '__Host-shift-lost-device';
@@ -46,11 +47,17 @@ function handlerFor(store, options = {}) {
       const user = options.session ? options.session(req) : core.session(req);
       if (req.method === 'GET') {
         const connected = !!user && (await AccountErasure.access(user, secret, {allowUnavailable:true})).state === 'active';
+        const url = new URL(req.url, 'https://local.invalid');
+        const canModerate = connected && moderation.allowed(user);
+        const reviewing = url.searchParams.get('moderation') === '1';
+        if (reviewing && !canModerate) throw core.fail(connected ? 403 : 401, '신고 관리 권한이 없습니다.');
         const device = connected ? null : deviceSession(req, res, secret, now, true);
         const owner = device ? device.owner : core.identity(user, secret);
         const board = core.prune(await store.read(core.PATH), now);
+        if (reviewing) return reply(200, {connected, canModerate, csrf:user.csrf, items:moderation.queue(board, owner, secret)});
         return reply(200, {
-          ...core.list(board, owner, new URL(req.url, 'https://local.invalid'), now), connected,
+          ...core.list(board, owner, url, now), connected,
+          ...(canModerate ? {canModerate} : {}),
           ...(device ? {guestCsrf: device.csrf} : {csrf: user.csrf}), blockedCount: board.blocks[owner]?.authors?.length || 0
         });
       }
@@ -68,8 +75,10 @@ function handlerFor(store, options = {}) {
       const device = user ? null : deviceSession(req, res, secret, now, false);
       if (!user && !device) return reply(409, {error:'LOST_SESSION_REFRESH', message:'게시판을 다시 열고 시도해 주세요.'});
       const owner = device ? device.owner : core.identity(user, secret);
-      if (req.headers['x-shift-csrf'] !== (device ? device.csrf : user.csrf)) throw core.fail(403, '게시판을 다시 열고 시도해 주세요.');
+      if (!req.headers['x-shift-csrf'] || req.headers['x-shift-csrf'] !== (device ? device.csrf : user.csrf)) throw core.fail(403, '게시판을 다시 열고 시도해 주세요.');
       if (user) await AccountErasure.requireActive(user, secret);
+      const reviewing = body.action === 'moderate';
+      if (reviewing && !moderation.allowed(user)) throw core.fail(403, '신고 관리 권한이 없습니다.');
       const guardedStore = {
         read: path => store.read(path),
         async write(path, value, etag) {
@@ -80,7 +89,9 @@ function handlerFor(store, options = {}) {
       let result;
       await update(guardedStore, core.PATH, old => {
         const board = core.prune(old, now);
-        if (body.action === 'unblockAll') {
+        if (reviewing) {
+          moderation.moderate(board, body, now, secret);
+        } else if (body.action === 'unblockAll') {
           if (!board.blocks[owner]) return null;
           delete board.blocks[owner];
         } else {
@@ -97,6 +108,11 @@ function handlerFor(store, options = {}) {
         }
         return board;
       });
+      if (reviewing) {
+        // No content, email, session, location or reporter identifiers in the log.
+        console.info('lost-review', body.decision, now);
+        return reply(200, {ok:true});
+      }
       return reply(200, {ok:true, item:!device && result ? core.publicPost(result, owner) : null});
     } catch (error) {
       return reply(error.status || 503, {message: error.status ? error.message : '게시판에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.'});

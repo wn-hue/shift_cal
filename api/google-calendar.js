@@ -1,8 +1,8 @@
 'use strict';
-const GroupHistory=require('../lib/account-group-history');
-const AgendaExtras=require('../lib/account-agenda-extras');
-const WageHistory = require('../lib/account-wage-history');
 const crypto = require('node:crypto');
+const WageHistory = require('../lib/account-wage-history');
+const GroupHistory = require('../lib/account-group-history');
+const AgendaExtras = require('../lib/account-agenda-extras');
 const AccountDrive = require('../lib/account-drive.js');
 const Routines = require('../ios-app/NativeResources/routine-records-core.js');
 const Permissions = require('../lib/google-permissions.js');
@@ -25,21 +25,47 @@ function config() {
     if (env.GOOGLE_CALENDAR_SESSION_SECRET && env.GOOGLE_CALENDAR_SESSION_SECRET.length < 32) missing.push('GOOGLE_CALENDAR_SESSION_SECRET 길이(32자 이상)');
     return { origin, oauthOrigin, missing, clientId: env.GOOGLE_CALENDAR_CLIENT_ID, clientSecret: env.GOOGLE_CALENDAR_CLIENT_SECRET, secret: env.GOOGLE_CALENDAR_SESSION_SECRET };
 }
-function seal(value, secret) {
+function seal(value, secret, purpose) {
+    if (typeof secret !== 'string' || !secret) throw new Error('Missing session secret');
     const iv = crypto.randomBytes(12), key = crypto.createHash('sha256').update(secret).digest();
     const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+    if (typeof purpose === 'string' && purpose) cipher.setAAD(Buffer.from('work-routine:' + purpose, 'utf8'));
     const encrypted = Buffer.concat([cipher.update(JSON.stringify(value)), cipher.final()]);
     return Buffer.concat([iv, cipher.getAuthTag(), encrypted]).toString('base64url');
 }
-function unseal(value, secret) {
-    try {
-        const b = Buffer.from(value || '', 'base64url');
-        const decipher = crypto.createDecipheriv('aes-256-gcm', crypto.createHash('sha256').update(secret).digest(), b.subarray(0,12));
-        decipher.setAuthTag(b.subarray(12,28));
-        const result = JSON.parse(Buffer.concat([decipher.update(b.subarray(28)), decipher.final()]).toString());
-        if (!result.exp || result.exp < Date.now()) return null;
-        return result;
-    } catch { return null; }
+function unseal(value, secret, purpose, options = {}) {
+    if (typeof secret !== 'string' || !secret || typeof value !== 'string' || !value) return null;
+    const key = crypto.createHash('sha256').update(secret).digest();
+    const b = Buffer.from(value, 'base64url');
+    if (b.length <= 28) return null;
+    const decrypt = aad => {
+        try {
+            const decipher = crypto.createDecipheriv('aes-256-gcm', key, b.subarray(0, 12));
+            if (typeof aad === 'string' && aad) decipher.setAAD(Buffer.from('work-routine:' + aad, 'utf8'));
+            decipher.setAuthTag(b.subarray(12, 28));
+            const result = JSON.parse(Buffer.concat([decipher.update(b.subarray(28)), decipher.final()]).toString());
+            if (!result || typeof result !== 'object' || Array.isArray(result) || !Number.isFinite(result.exp) || result.exp <= Date.now()) return null;
+            return result;
+        } catch { return null; }
+    };
+    if (typeof purpose === 'string' && purpose) {
+        return decrypt(purpose) ?? (options.allowLegacy === true ? decrypt(null) : null);
+    }
+    return decrypt(null);
+}
+function validGoogleSession(s) {
+    return Boolean(
+        s && typeof s === 'object' && !Array.isArray(s) &&
+        typeof s.sub === 'string' && s.sub.length > 0 &&
+        typeof s.csrf === 'string' && s.csrf.length > 0 &&
+        (!s.provider || s.provider === 'google') &&
+        s.challenge === undefined && s.verifier === undefined && s.state === undefined &&
+        s.nonce === undefined && s.cookies === undefined && s.kind === undefined
+    );
+}
+function readGoogleSession(req, secret) {
+    const s = unseal(cookies(req)[SESSION], secret, 'google-session', { allowLegacy: true });
+    return validGoogleSession(s) ? s : null;
 }
 function cookies(req) {
     return Object.fromEntries((req.headers.cookie || '').split(';').map(s => s.trim().split('=' )).filter(a => a.length === 2));
@@ -201,7 +227,7 @@ async function handler(req, res) {
     const cfg = config();
     const url = new URL(req.url,'https://local.invalid');
     const action = url.searchParams.get('action') || 'status';
-    let session = cfg.secret ? unseal(cookies(req)[SESSION], cfg.secret) : null;
+    let session = cfg.secret ? readGoogleSession(req, cfg.secret) : null;
     let verifiedFlow;
     try {
         if (action === 'status' && req.method === 'GET') {
@@ -222,7 +248,7 @@ async function handler(req, res) {
             if(url.searchParams.get('external')==='1')throw new ApiError(410,'FEATURE_REMOVED','기존 Google 일정 가져오기는 종료되었습니다. Google Drive 저장과 근무표 보내기를 이용해 주세요.');
             const {storage,calendar} = Permissions.intent(url);
             const nativeFlow=require('../lib/native-auth.js').flow(url);
-            setCookie(res,FLOW,seal({state,verifier,storage,calendar,...nativeFlow,exp:Date.now()+600000},cfg.secret),600);
+            setCookie(res,FLOW,seal({state,verifier,storage,calendar,...nativeFlow,exp:Date.now()+600000},cfg.secret,'google-flow'),600);
             const params = new URLSearchParams({ client_id:cfg.clientId, redirect_uri:cfg.oauthOrigin+'/api/google-calendar?action=callback', response_type:'code',
                 scope:Permissions.requested({storage,calendar}).join(' '),
                 include_granted_scopes:'false',
@@ -230,9 +256,9 @@ async function handler(req, res) {
             return redirect(res,'https://accounts.google.com/o/oauth2/v2/auth?'+params);
         }
         if (action === 'callback' && req.method === 'GET') {
-            const flow = unseal(cookies(req)[FLOW],cfg.secret);
+            const flow = unseal(cookies(req)[FLOW],cfg.secret,'google-flow');
             setCookie(res,FLOW,'',0);
-            if (!flow || !url.searchParams.get('state') || flow.state !== url.searchParams.get('state')) throw new ApiError(400,'STATE','로그인 요청을 확인할 수 없습니다. 다시 연결하세요.');
+            if (!flow || typeof flow.state !== 'string' || !flow.state || typeof flow.verifier !== 'string' || !flow.verifier || !url.searchParams.get('state') || flow.state !== url.searchParams.get('state')) throw new ApiError(400,'STATE','로그인 요청을 확인할 수 없습니다. 다시 연결하세요.');
             verifiedFlow = flow;
             if (url.searchParams.get('error')) return redirect(res,require('../lib/native-auth.js').failure(cfg.oauthOrigin,flow,'google','denied'));
             const code = url.searchParams.get('code');
@@ -248,7 +274,7 @@ async function handler(req, res) {
             const credentials = Permissions.credentials(scopes,flow,session,session?.sub===user.sub,data.refresh_token);
             if (!credentials) throw new ApiError(401,'RECONNECT','지속 연결 권한을 받지 못했습니다. 다시 연결하세요.');
             session = { sub:user.sub,email:user.email,...credentials,csrf:crypto.randomBytes(24).toString('base64url'),issuedAt:Date.now(),exp:Date.now()+30*86400000 };
-            const cookie = seal(session,cfg.secret);
+            const cookie = seal(session,cfg.secret,'google-session');
             if (cookie.length > 3700) throw new ApiError(502,'SESSION_SIZE','로그인 정보를 저장하지 못했습니다.');
             setCookie(res,SESSION,cookie,30*86400);
             setCookie(res,'__Host-shiftcal-apple','',0);
@@ -257,7 +283,7 @@ async function handler(req, res) {
         }
         if (req.method !== 'POST') throw new ApiError(405,'METHOD','지원하지 않는 요청 방식입니다.');
         if (!session) throw new ApiError(401,'RECONNECT','구글 계정을 연결해 주세요.');
-        if (req.headers.origin !== cfg.origin || req.headers['x-shift-csrf'] !== session.csrf) throw new ApiError(403,'CSRF','요청을 확인하지 못했습니다. 앱을 새로고침하세요.');
+        if (typeof session.csrf !== 'string' || !session.csrf || req.headers.origin !== cfg.origin || req.headers['x-shift-csrf'] !== session.csrf) throw new ApiError(403,'CSRF','요청을 확인하지 못했습니다. 앱을 새로고침하세요.');
         if (action === 'logout') { setCookie(res,SESSION,'',0); return json(res,200,{ok:true}); }
         const includeSmallRoutines=req.includeSmallRoutines===true && ['cloud-read','cloud-write'].includes(action);
         const supportsOffDays=req.supportsOffDays===true||Number.isInteger(req.supportsOffDays)?req.supportsOffDays:false;
@@ -281,7 +307,7 @@ async function handler(req, res) {
         const access = ['calendar-disconnect','cloud-read','cloud-write','calendar','read','write'].includes(action) ?
             await AccountErasure.requireActive(account,cfg.secret) : null;
         if(action==='calendar-disconnect'){
-            session={...session,calendar:false};setCookie(res,SESSION,seal(session,cfg.secret),Math.max(0,Math.floor((session.exp-Date.now())/1000)));
+            session={...session,calendar:false};setCookie(res,SESSION,seal(session,cfg.secret,'google-session'),Math.max(0,Math.floor((session.exp-Date.now())/1000)));
             return json(res,200,{ok:true});
         }
         if (action === 'cloud-read' || action === 'cloud-write') {
@@ -290,7 +316,7 @@ async function handler(req, res) {
             const supportsWageHistory=body.wageHistoryVersion===1;
             const result=action === 'cloud-read' ? await AccountDrive.read(token,access.deletionEpoch,includeSmallRoutines,supportsOffDays) :
                 await AccountDrive.write(token,body,{deletionEpoch:access.deletionEpoch,includeSmallRoutines,supportsOffDays,supportsWageHistory,supportsGroupHistory:body.groupHistoryVersion===1,supportsAgenda:body.agendaVersion===1,requireActive:()=>AccountErasure.requireActive(account,cfg.secret)});
-            return json(res,200,AgendaExtras.forClient(GroupHistory.forClient(WageHistory.forClient(result,supportsWageHistory),body?.groupHistoryVersion===1),body?.agendaVersion===1));
+            return json(res,200,AgendaExtras.forClient(GroupHistory.forClient(WageHistory.forClient(result,supportsWageHistory),body?.groupHistoryVersion===1),body.agendaVersion===1));
         }
         if (action === 'external-list' || action === 'external-read') throw new ApiError(410,'FEATURE_REMOVED','기존 Google 일정 가져오기는 종료되었습니다.');
         if(!['calendar','read','write'].includes(action))throw new ApiError(400,'ACTION','지원하지 않는 요청입니다.');
@@ -319,4 +345,4 @@ async function handler(req, res) {
     }
 }
 module.exports = handler;
-module.exports._test = { seal,unseal,config,eventBody,dateOK,marker,writes,listEvents };
+module.exports._test = { seal,unseal,validGoogleSession,readGoogleSession,config,eventBody,dateOK,marker,writes,listEvents };
