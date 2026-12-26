@@ -8,7 +8,9 @@ import { installLink } from './lib/install-link.mjs';
 const FOOD_SERVICE = 'https://work-routine.shift-cal.workers.dev';
 const KNOWN_VISITOR = /(?:^|;\s*)(?:__Host-work-routine-ready=1|__Host-shiftcal-(?:google|apple)=[^;]+)(?:;|$)/;
 
-export const config = { runtime: 'nodejs', matcher: ['/', '/install', '/api/local-food'] };
+// The Hobby plan allows 12 Node.js functions and /api already has 12. A Node.js
+// middleware counts as one more, so this file has to stay on the edge runtime.
+export const config = { runtime: 'edge', matcher: ['/', '/install', '/api/local-food'] };
 
 export async function localFood(request, send = fetch) {
   const url = new URL(request.url);
