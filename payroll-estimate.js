@@ -103,7 +103,29 @@
     const el=id=>document.getElementById(id), amountInputs=[manualBase,manualOrdinary,el('wage-seniority'),...allowanceKeys.map(k=>el('wage-'+k))];
     let draftSalary=null,draftBonus=null,seniorityOverride=false,automaticSeniority=0,onboardingMode=false;
     const money=n=>n.toLocaleString('ko-KR');
+    let wagePeriod;
+    function correctionOption(){
+        const row=el('wage-correction'),toggle=el('wage-correct-previous');
+        const value=input=>Number(input.value.replace(/[^0-9]/g,''));
+        const visible=!onboardingMode&&wagePeriod?.canCorrect&&
+            (value(manualBase)!==wagePeriod.previous.baseHourly||value(manualOrdinary)!==wagePeriod.previous.ordinaryHourly);
+        if(!visible){toggle.checked=false;row.hidden=true;return;}
+        const language=root.AppI18n?.language||'ko';
+        const label=day=>new Intl.DateTimeFormat(language,{dateStyle:'long',timeZone:'Asia/Seoul'}).format(new Date(day+'T12:00:00+09:00'));
+        const first=wagePeriod.active==='initial'?({ko:'첫 기록',en:'First record',zh:'首条记录',ja:'最初の記録'})[language]:label(wagePeriod.active);
+        const last=label(wagePeriod.last);
+        el('wage-correction-period').textContent=({
+            ko:'켜면 '+first+'부터 '+last+'까지의 급여도 새 시급으로 다시 계산해요.',
+            en:'Also recalculate earlier pay ('+first+' – '+last+') at this rate.',
+            zh:'开启后，'+first+'至'+last+'的工资也会按新时薪重新计算。',
+            ja:'オンにすると、'+first+'から'+last+'までの給与も新しい時給で再計算します。'
+        })[language];
+        row.hidden=false;
+    }
     function clearDraft(){
+        wagePeriod=null;
+        el('wage-correct-previous').checked=false;
+        el('wage-correction').hidden=true;
         if(typeof root.CustomEvent==='function')dialog.dispatchEvent(new CustomEvent('wage-draft-reset'));
         text.value='';bonusText.value='';draftSalary=draftBonus=null;seniorityOverride=false;
         updateTaxSummary();
@@ -117,6 +139,7 @@
         clearDraft();onboardingMode=options?.onboarding===true;dialog.setAttribute('data-onboarding',String(onboardingMode));
         for(const [input,id] of [[manualBase,'input-base-hourly'],[manualOrdinary,'input-ordinary-hourly']]){const n=Number(el(id).value.replace(/[^0-9]/g,''));input.value=options?.onboarding&&n===0?'':money(n);}
         let current={};try{current=JSON.parse(localStorage.getItem('shift_salary_config_master'))||{};}catch{}
+        wagePeriod=root.wageEditPeriod(current);
         const payDate=typeof currentPayDate==='undefined'?new Date():currentPayDate;
         automaticSeniority=root.ShiftPlannerCore?.seniorityPay((current.hireDate||'').slice(0,7),`${payDate.getFullYear()}-${String(payDate.getMonth()+1).padStart(2,'0')}-15`)||0;
         seniorityOverride=Number.isSafeInteger(current.seniorityPayOverride)&&current.seniorityPayOverride>=0;
@@ -192,6 +215,7 @@
         }
         return amount;
     }
+    for(const field of [manualBase,manualOrdinary])field.addEventListener('input',correctionOption);
     api.validateHourly=kind=>{try{return readAmount(kind==='base'?manualBase:manualOrdinary,kind==='base'?'기본시급':'통상시급',true);}catch(error){manualStatus.textContent=error.message;return null;}};
     api.validateAllowance=(input,label)=>{try{return readAmount(input,label,false);}catch(error){manualStatus.textContent=error.message;return null;}};
     apply.addEventListener('click',()=>{
@@ -203,7 +227,7 @@
             wages.dutyPay=Object.values(parts).reduce((a,b)=>a+b,0);if(wages.dutyPay>1000000000)throw Error('고정수당 합계는 10억 원까지 입력할 수 있어요.');wages.fixedAllowances=parts;
         }catch(error){manualStatus.textContent=error.message;return;}
         const previous=[storageKey,bonusKey,'shift_salary_config_master'].map(key=>[key,localStorage.getItem(key)]);
-        try{if(draftSalary)localStorage.setItem(storageKey,JSON.stringify(draftSalary));if(draftBonus)localStorage.setItem(bonusKey,JSON.stringify(draftBonus));root.applyPayrollStatement(wages);}
+        try{if(draftSalary)localStorage.setItem(storageKey,JSON.stringify(draftSalary));if(draftBonus)localStorage.setItem(bonusKey,JSON.stringify(draftBonus));root.applyPayrollStatement(wages,!el('wage-correction').hidden&&el('wage-correct-previous').checked?wagePeriod:null);}
         catch(_){for(const [key,value]of previous)try{value===null?localStorage.removeItem(key):localStorage.setItem(key,value);}catch{}manualStatus.textContent='저장하지 못했어요. 입력한 내용을 확인하고 다시 시도해 주세요.';return;}
         api.reloadReference();root.calculatePayrollFromInputs();root.AccountSync?.changed();el('payroll-sms-applied').textContent='설정을 저장했어요.';
         // Keep the onboarding backdrop in place until the sheet has fully left.

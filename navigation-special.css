@@ -32,7 +32,5 @@ body[data-pref-theme] :is(#calendar-grid,#modal-override) .shift-badge.special-n
 
 /* Slightly larger calendar toolbar symbols, without widening the controls. */
 .header-calendar-actions .icon-button svg { width:27px;height:27px; }
-.header-calendar-actions #weather-temperature { font-size:18px; }
-.header-calendar-actions #weather-icon { font-size:19px; }
 /* Blue feedback while a finger is held on any destination, including an unselected tab. */
 body[data-pref-theme=toss] .bottom-nav .nav-item:active .nav-visual{background:var(--nav-tap)!important;color:var(--nav-active-ink)!important}

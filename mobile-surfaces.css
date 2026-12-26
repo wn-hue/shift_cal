@@ -124,7 +124,6 @@ body[data-pref-theme] #view-payroll :is(#hero-regular-pay,#hero-bonus-pay) { fon
 #view-all .all-page-title { font-size:26px; font-weight:750; gap:10px; }
 #view-all .menu-brand-subtitle { font-size:13px; margin-top:2px; }
 #view-all .account-sheet-open { border:0; background:var(--ui-card); font-size:12px; padding:10px 12px; border-radius:20px; min-height:40px; }
-#view-all .menu-preferences { color:var(--ui-muted); }
 #view-all .all-settings-section { margin-bottom:16px; }
 #view-all #menu-group-settings { padding:0; border:0; border-radius:24px; background:var(--ui-card); box-shadow:none; }
 #view-all .group-summary { display:grid; grid-template-columns:40px minmax(0,1fr) minmax(0,1fr); grid-template-rows:auto; align-items:center; gap:12px; padding:22px; min-height:84px; }
@@ -322,22 +321,28 @@ body[data-pref-theme="dark"] #view-payroll .btn-save { color:#17191d!important; 
 #view-payroll .workday-calculations[open]>summary>.workday-chevron{transform:rotate(180deg)}
 #view-payroll .workday-calculations .workday-summary{border-top:0;margin-top:0;padding-top:0}
 
-/* Consistent small vector artwork for navigation and all services. */
-body[data-pref-theme] .bottom-nav .app-tab-icon{width:27px;height:27px;overflow:visible;shape-rendering:geometricPrecision}
-.bottom-nav .app-tab-icon .nav-cutout{fill:var(--nav-selected,#f1f2f4)}
-#view-all svg.app-service-icon{width:27px;height:27px;overflow:visible;filter:drop-shadow(0 2px 1px #182b4a0b)}
-#view-all svg.app-service-icon :is(path,rect,circle){stroke:none!important;fill:inherit}
-#view-all [data-app-icon]{display:grid;place-items:center}
-#view-all .all-shortcut-icon[data-app-icon=calendar]{color:#20b487!important;background:#eaf8f2!important}
-#view-all .all-shortcut-icon[data-app-icon=wage]{color:#3182f6!important;background:#edf4ff!important}
-#view-all .group-summary-icon[data-app-icon]{color:#5b82cc;background:#edf3fc}
-body[data-pref-theme=dark] #view-all :is(.all-shortcut-icon,.group-summary-icon)[data-app-icon]{background:var(--ui-field)!important}
-body[data-pref-theme=dark] #view-all .all-shortcut-icon[data-app-icon=calendar]{color:#58d1aa!important}
-body[data-pref-theme=dark] #view-all .all-shortcut-icon[data-app-icon=wage]{color:#8bb8ff!important}
+/* Match the app's tab artwork, neutral menu tiles and semantic icon colors. */
+body[data-pref-theme] .bottom-nav .app-tab-icon{width:25px;height:25px;overflow:visible;shape-rendering:geometricPrecision}
+:is(#view-all,.menu-row-art){--app-icon-blue:#2579e7;--app-icon-green:#07986b;--app-icon-teal:#0a8c93;--app-icon-indigo:#5964cd;--app-icon-gray:#667385;--app-icon-tile:#f2f4f6;--app-icon-line:#d9dde4}
+body[data-pref-theme=dark] :is(#view-all,.menu-row-art){--app-icon-blue:#90c2ff;--app-icon-green:#82e2b8;--app-icon-teal:#8edada;--app-icon-indigo:#abb2ff;--app-icon-gray:#b0b8c1;--app-icon-tile:#2e2e2e;--app-icon-line:#50545a}
+@media(prefers-color-scheme:dark){body[data-pref-theme=clean-card] :is(#view-all,.menu-row-art){--app-icon-blue:#90c2ff;--app-icon-green:#82e2b8;--app-icon-teal:#8edada;--app-icon-indigo:#abb2ff;--app-icon-gray:#b0b8c1;--app-icon-tile:#2e2e2e;--app-icon-line:#50545a}}
+img.menu-row-art{box-sizing:border-box;flex:none;padding:4px;border-radius:9px;background:var(--app-icon-tile)}
+body[data-pref-theme] #view-all :is(.all-shortcut-icon,.menu-service-icon,.group-summary-icon)[data-app-icon]{
+  display:grid;place-items:center;width:30px;height:30px;border-radius:9px;flex:0 0 30px;
+  border:0!important;background:var(--app-icon-tile)!important;color:var(--app-icon-ink,var(--app-icon-gray))!important;box-shadow:none!important
+}
+#view-all [data-app-icon-tone=blue]{--app-icon-ink:var(--app-icon-blue)}
+#view-all [data-app-icon-tone=green]{--app-icon-ink:var(--app-icon-green)}
+#view-all [data-app-icon-tone=teal]{--app-icon-ink:var(--app-icon-teal)}
+#view-all [data-app-icon-tone=indigo]{--app-icon-ink:var(--app-icon-indigo)}
+body[data-pref-theme] #view-all [data-app-icon-tone=routine]{box-shadow:inset 0 0 0 1px var(--app-icon-line)!important}
+#view-all :is(.all-shortcut-icon,.menu-service-icon,.group-summary-icon)[data-app-icon] > svg.app-service-icon{width:20px;height:20px}
+#view-all :is(.all-shortcut-icon,.menu-service-icon,.group-summary-icon)[data-app-icon-tone=art] > svg.app-service-icon{width:22px;height:22px}
 
-/* Neutral icon containers: color belongs to the artwork, not its surrounding tile. */
-body[data-pref-theme] #view-all :is(.all-shortcut-icon,.menu-service-icon,.group-summary-icon)[data-app-icon]{background:#f3f4f6!important;border:0!important;box-shadow:none!important}
-body[data-pref-theme=dark] #view-all :is(.all-shortcut-icon,.menu-service-icon,.group-summary-icon)[data-app-icon]{background:#30343b!important}
+body:is([data-view=calendar],[data-view=groups]) #header-calendar-actions .app-calendar-icon{width:22px;height:22px;flex:none}
+@media(max-width:360px){
+  body[data-view=calendar] #header-calendar-actions > .icon-button{width:40px;min-width:40px;padding-inline:8px}
+}
 
 #view-all .all-page-title{min-width:0;gap:8px;font-size:clamp(18px,5.8vw,24px)}
 #view-all .menu-brand-name{white-space:nowrap;letter-spacing:-.8px;line-height:1.3}
@@ -345,8 +350,9 @@ body[data-pref-theme=dark] #view-all :is(.all-shortcut-icon,.menu-service-icon,.
 @media(max-width:350px){#view-all .menu-brand-icon{width:30px;height:30px;border-radius:10px}#view-all .all-topline{gap:6px}}
 
 /* Original Icons8 Color artwork; only the surrounding UI tile is styled here. */
-#view-menu .meal-card h2::before{background:#f3f4f6 url('./assets/icons/meal-rice-bowl.png?v=1') center/26px 26px no-repeat;border:0;box-shadow:none}
-body[data-pref-theme=dark] #view-menu .meal-card h2::before{background-color:#30343b}
+#view-menu .meal-card h2::before{width:32px;height:32px;flex-basis:32px;border-radius:10px;background:#f2f4f6 url('./assets/icons/meal-late-night.png?v=1') center/25px 25px no-repeat;border:0;box-shadow:none}
+body[data-pref-theme=dark] #view-menu .meal-card h2::before{background-color:#2e2e2e}
+@media(prefers-color-scheme:dark){body[data-pref-theme=clean-card] #view-menu .meal-card h2::before{background-color:#2e2e2e}}
 
 #view-menu .meal-card[data-meal="조식"] h2::before{background-image:url('./assets/icons/meal-breakfast.png?v=1')}
 #view-menu .meal-card[data-meal="중식"] h2::before{background-image:url('./assets/icons/meal-rice-bowl.png?v=1')}
@@ -381,6 +387,14 @@ body[data-pref-theme] #view-payroll :is(#hero-regular-pay,#hero-bonus-pay){font-
 #view-payroll .payroll-input-card :is(.regular-days,.special-days) .input-group{min-height:42px;padding:6px 8px}
 #view-payroll .payroll-input-card :is(.regular-days,.special-days) input[readonly]{font-size:17px;height:24px;min-height:24px;line-height:24px}
 #view-payroll .payroll-input-card :is(.regular-days,.special-days) .work-input-unit{line-height:24px}
+#view-payroll .app-payroll-icon{display:grid;place-items:center;flex:0 0 19px;width:19px;height:19px;border-radius:6px;color:var(--pay-icon);background:var(--pay-icon-tile)}
+#view-payroll .app-payroll-icon[data-tone=day]{--pay-icon:#a57300;--pay-icon-tile:#ffe47f}
+#view-payroll .app-payroll-icon[data-tone=night],#view-payroll .app-payroll-icon[data-tone=special-night]{--pay-icon:#545dbb;--pay-icon-tile:#e8e9f8}
+#view-payroll .app-payroll-icon[data-tone=special-day]{--pay-icon:#007e89;--pay-icon-tile:#dceff1}
+body[data-pref-theme=dark] #view-payroll .app-payroll-icon[data-tone=day]{--pay-icon:#ffd668;--pay-icon-tile:#533f17}
+body[data-pref-theme=dark] #view-payroll .app-payroll-icon[data-tone=night],body[data-pref-theme=dark] #view-payroll .app-payroll-icon[data-tone=special-night]{--pay-icon:#a8b2ff;--pay-icon-tile:#343552}
+body[data-pref-theme=dark] #view-payroll .app-payroll-icon[data-tone=special-day]{--pay-icon:#68d9dd;--pay-icon-tile:#224145}
+#view-payroll .app-payroll-icon > .payroll-shift-icon{width:14px;height:14px}
 
 #view-all :is(.menu-services,.all-menu-content) .menu-service-copy strong,#view-all .all-shortcut strong,#view-all .group-summary-label{font-size:17px}
 #view-all :is(.menu-services,.all-menu-content) :is(.menu-service-icon,.all-shortcut-icon) svg,#view-all .group-summary-icon svg{width:27px;height:27px}

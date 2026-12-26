@@ -27,9 +27,9 @@
  function eligible(){
   if(!selectedDateStr)return false;
   const date=new Date(selectedDateStr+'T12:00');
-  return isFestivalRestDay(selectedDateStr,getBaseShift(date,currentGroup).type)&&selected()?.type.startsWith('SPECIAL_');
+  return isFestivalRestDay(selectedDateStr,getBaseShift(date,myGroupOn(date)).type)&&selected()?.type.startsWith('SPECIAL_');
  }
- const current=()=>draft?.date===selectedDateStr&&draft.group===currentGroup?draft.amount:core.amount(config,currentGroup,selectedDateStr);
+ const current=()=>draft?.date===selectedDateStr&&draft.group===myGroupOn(selectedDateStr)?draft.amount:core.amount(config,myGroupOn(selectedDateStr),selectedDateStr);
  function refresh(){
   edit.hidden=!eligible();
   if(edit.hidden)return;
@@ -59,7 +59,7 @@
  function apply(){
   const raw=input.value.trim();let n=choice==='preset'?50000:raw===''?0:Number(raw.replace(/,/g,''));
   if(choice==='custom'&&(!/^(?:\d+|\d{1,3}(?:,\d{3})+)?$/.test(raw)||!core.validAmount(n))){error.textContent='금액을 0원 이상으로 입력해 주세요. 소수점은 빼 주세요.';input.setAttribute('aria-invalid','true');return;}
-  if(!eligible())return sheet.close();draft={date:selectedDateStr,group:currentGroup,amount:n};refresh();sheet.close();
+  if(!eligible())return sheet.close();draft={date:selectedDateStr,group:myGroupOn(selectedDateStr),amount:n};refresh();sheet.close();
  }
  $('holiday-work-pay-done').onclick=apply;input.oninput=()=>{if(/^\d+$/.test(input.value))input.value=input.value.replace(/^0+(?=\d)/,'');error.textContent='';input.removeAttribute('aria-invalid');};input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();apply();}};
  edit.onclick=open;
@@ -70,9 +70,9 @@
   offer(previousType);
   return result;
  };
- const openDay=openOverrideModal;openOverrideModal=function(...args){if(draft&&(draft.date!==args[0]||draft.group!==currentGroup))draft=null;const result=openDay(...args);refresh();return result;};
+ const openDay=openOverrideModal;openOverrideModal=function(...args){if(draft&&(draft.date!==args[0]||draft.group!==myGroupOn(args[0])))draft=null;const result=openDay(...args);refresh();return result;};
  window.HolidayWorkPay={
-  draftConfig(key){if(!draft||draft.date!==key||draft.group!==currentGroup)return null;return {...config,holidayWorkPay:{...config.holidayWorkPay,[currentGroup]:{...config.holidayWorkPay?.[currentGroup],[key]:draft.amount}}};},
+  draftConfig(key){if(!draft||draft.date!==key||draft.group!==myGroupOn(key))return null;return {...config,holidayWorkPay:{...config.holidayWorkPay,[draft.group]:{...config.holidayWorkPay?.[draft.group],[key]:draft.amount}}};},
   didSave(){draft=null;refresh();}
  };
  window.addEventListener('shift-account-changed',()=>{draft=null;if(sheet.open)sheet.close();refresh();});

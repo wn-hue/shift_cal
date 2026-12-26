@@ -310,5 +310,11 @@
     "version": "음식 아이콘",
     "license": "Icons8 License",
     "url": "https://icons8.com/license"
+  },
+  {
+    "name": "ical.js",
+    "version": "2.2.1",
+    "license": "MPL-2.0",
+    "url": "https://www.npmjs.com/package/ical.js/v/2.2.1"
   }
 ]

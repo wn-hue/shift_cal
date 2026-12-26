@@ -214,9 +214,9 @@ body[data-pref-theme=toss] #view-calendar .calendar-card{padding:5px;margin:0 0 
 #view-payroll .payroll-input-card .btn-action-group{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;margin-top:0}
 #view-payroll .payroll-input-card :is(.btn-save,.btn-reset-data){min-height:44px;padding:8px 15px;border-radius:12px;font-size:12px}
 @media(max-width:350px){#view-all .group-summary{gap:7px;padding:14px 12px}#view-all .group-summary-label{font-size:12px}#view-all #menu-group-current{font-size:10px}#view-payroll .wage-settings-card .wage-rates input[readonly]{font-size:17px!important}#modal-month-stats .stats-row strong{font-size:13px}#modal-month-stats .stats-total strong{font-size:20px}:is(#modal-month-stats,#modal-schedule-share) .modal-sheet{padding:19px 16px calc(19px + env(safe-area-inset-bottom))}}
-.header-calendar-actions .icon-button:not(.weather-trigger){width:38px;height:38px;min-width:38px;border:1px solid var(--theme-line,#e7ebf0);border-radius:12px;background:var(--surface,#fff);color:var(--theme-text,#333d4b);box-sizing:border-box}
-.header-calendar-actions .icon-button:not(.weather-trigger) svg{width:21px;height:21px}
-.header-calendar-actions .icon-button:not(.weather-trigger):active{background:var(--surface-soft,#f4f6f8)}
+.header-calendar-actions .icon-button{width:38px;height:38px;min-width:38px;border:1px solid var(--theme-line,#e7ebf0);border-radius:12px;background:var(--surface,#fff);color:var(--theme-text,#333d4b);box-sizing:border-box}
+.header-calendar-actions .icon-button svg{width:21px;height:21px}
+.header-calendar-actions .icon-button:active{background:var(--surface-soft,#f4f6f8)}
 @media(prefers-reduced-motion:reduce){:is(#modal-month-stats,#modal-schedule-share) .modal-sheet{transition:none!important;animation:none!important}}
 
 /* Shared vertical alignment keeps the full controls below the safe area. */

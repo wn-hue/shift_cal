@@ -17,8 +17,50 @@
  <details class="event-more"><summary>설명 추가</summary><label class="sr-only" for="event-notes">일정 설명</label><textarea id="event-notes" maxlength="4000" placeholder="기억할 내용을 적어 주세요"></textarea></details>
  <p id="event-error" role="alert"></p><button type="submit" class="btn-save" id="event-save">일정 저장</button><button type="button" id="event-delete" hidden>일정 삭제</button>`;
  panel.append(form);
- const toast=document.createElement('aside');toast.id='schedule-reminder';toast.hidden=true;toast.setAttribute('role','alert');toast.innerHTML='<strong>일정 알림</strong><p></p><button type="button">확인</button>';toast.querySelector('button').onclick=()=>toast.hidden=true;document.body.append(toast);
- function begin(){try{data=AccountDataCore.normalize({[C.key]:JSON.parse(localStorage.getItem(C.key)||'null')})[C.key]||{};}catch{data={};}}
+ // A plain toast would be hidden beneath a full screen memo dialog.
+ const toast=document.createElement('dialog');toast.id='schedule-reminder';toast.setAttribute('data-fullscreen-page','');toast.setAttribute('role','alert');toast.innerHTML='<strong>일정 알림</strong><p></p><button type="button">확인</button>';toast.querySelector('button').onclick=()=>toast.close();document.body.append(toast);
+ // Keep immutable snapshots until storage actually changes (including remote restores).
+ let loadedJSON;
+ const projections=new WeakMap();
+ function begin(){
+  try{
+   const raw=localStorage.getItem(C.key);
+   if(loadedJSON!==raw){
+    data=AccountDataCore.normalize({[C.key]:JSON.parse(raw||'null')})[C.key]||{};
+    loadedJSON=raw;
+   }
+  }catch{loadedJSON=undefined;data={};}
+  return data;
+ }
+ function projection(snapshot){
+  let index=projections.get(snapshot);
+  if(index)return index;
+  // Single-day events are already indexed by start date. Only continuations
+  // can affect other cells. Leave recurrence and midnight rules to the core.
+  const spans=[],reminders=Object.create(null);
+  for(const [origin,events] of Object.entries(snapshot)){
+   for(const [id,event] of Object.entries(events)){
+    const end=event.end.slice(0,10);
+    if(event.repeat||end>origin)spans.push({origin,id,event,end});
+    if(event.reminder!=null)(reminders[origin]??=Object.create(null))[id]=event;
+   }
+  }
+  index={spans,reminders,days:new Map()};projections.set(snapshot,index);return index;
+ }
+ function onDate(snapshot,date){
+  if(!snapshot)return [];
+  const {spans,days}=projection(snapshot);
+  if(days.has(date))return days.get(date);
+  const candidates=Object.create(null);
+  if(Object.hasOwn(snapshot,date))candidates[date]=snapshot[date];
+  for(const {origin,id,event,end} of spans){
+   if(origin<date&&(event.repeat||end>=date))(candidates[origin]??=Object.create(null))[id]=event;
+  }
+  const matches=C.onDate(candidates,date);
+  if(days.size>=126)days.delete(days.keys().next().value);
+  days.set(date,matches);
+  return matches;
+ }
  function read(){return {title:$('event-title').value.trim(),allDay:$('event-all-day').checked,start:$('event-start-date').value+'T'+($('event-all-day').checked?'00:00':$('event-start-time').value),end:$('event-end-date').value+'T'+($('event-all-day').checked?'00:00':$('event-end-time').value),location:$('event-location').value.trim(),notes:$('event-notes').value.trim(),reminder:$('event-reminder').value===''?null:Number($('event-reminder').value)};}
  function dirty(){return !form.hidden&&JSON.stringify(read())!==original;}
  function saveDraft(){if(!dirty())return true;if(!form.reportValidity())return false;form.requestSubmit();return form.hidden;}
@@ -36,7 +78,7 @@
   $('modal-override').querySelector('.editor-content').scrollTop=0;
  }
  function list(){
-  begin();if(window.MemoComposer){MemoComposer.refresh();return;}const host=$('event-list');host.replaceChildren();const events=C.onDate(data,selectedDateStr);
+  begin();if(window.MemoComposer){MemoComposer.refresh();return;}const host=$('event-list');host.replaceChildren();const events=onDate(data,selectedDateStr);
   if(!events.length){const p=document.createElement('p');p.className='event-empty';p.textContent='아직 일정이 없어요.';host.append(p);}
   for(const e of events){
    const row=document.createElement('div');row.className='event-card';const button=document.createElement('button');button.type='button';button.className='event-open';button.setAttribute('aria-label',e.title+' 일정 수정');
@@ -47,7 +89,7 @@
  }
  function overview(){form.hidden=true;memo.hidden=false;agenda.hidden=false;editing=null;original='';list();}
  function open(date){loadedDate=date;overview();$('event-status').textContent='';}
- function persist(next){const normalized=AccountDataCore.normalize({[C.key]:next})[C.key];localStorage.setItem(C.key,JSON.stringify(normalized));data=normalized;window.AccountSync?.changed();renderCalendar();}
+ function persist(next){const normalized=AccountDataCore.normalize({[C.key]:next})[C.key];const raw=JSON.stringify(normalized);localStorage.setItem(C.key,raw);data=normalized;loadedJSON=raw;window.AccountSync?.changed();renderCalendar();window.dispatchEvent?.(new Event('work:agenda-changed'));}
  form.onsubmit=e=>{e.preventDefault();try{
   const event=read(),date=event.start.slice(0,10);if(!event.allDay&&(!Number.isFinite(new Date(event.start).getTime())||new Date(event.end)<=new Date(event.start)))throw Error('끝나는 시간을 시작 시간보다 늦게 골라 주세요.');
   begin();if(editing&&!data[editing.date]?.[editing.id])throw Error('다른 기기에서 이 일정을 지웠어요. 창을 닫고 새 일정으로 추가해 주세요.');
@@ -69,22 +111,39 @@
   }catch(error){if(error.name!=='AbortError')report('내보내지 못했어요. 다른 브라우저에서 다시 시도해 주세요.');}
  }
  function decorate(cell,date,adjacent){
-  if(adjacent)return;const events=C.onDate(data,date);if(!events.length)return;cell.classList.add('has-day-event');
+  if(adjacent)return;const events=onDate(data,date);if(!events.length)return;cell.classList.add('has-day-event');
   const tag=document.createElement('span');tag.className='day-event-tag';const first=events[0],caption=first.memoId&&first.date===date?(first.allDay?'종일':first.start.slice(11))+(first.reminder===null?' 일정':' 알림'):first.title;tag.textContent=caption+(events.length>1?' +'+(events.length-1):'');tag.title=events.map(e=>e.title).join(', ');cell.append(tag);cell.setAttribute('aria-label',(cell.getAttribute('aria-label')||date)+', 일정 '+tag.title);
   tag.onclick=e=>{e.stopPropagation();const d=new Date(date+'T12:00');openOverrideModal(date,d,getActualShift(d,currentGroup));switchEditorTab('memo');window.MemoComposer?.openEvent(events[0]);};
+ }
+ // due() checks yesterday, today and tomorrow (up to 24 hours early).
+ // Keep all repeat rules, but reselect one-off alarms only at midnight or on edits.
+ function alarmCandidates(snapshot,now){
+  const index=projection(snapshot),today=C.stamp(new Date(now));
+  if(index.alarmDate===today)return index.alarmWindow;
+  const yesterday=new Date(today+'T12:00'),tomorrow=new Date(today+'T12:00');
+  yesterday.setDate(yesterday.getDate()-1);tomorrow.setDate(tomorrow.getDate()+1);
+  const start=C.stamp(yesterday),end=C.stamp(tomorrow),alarms=Object.create(null);
+  for(const [day,events] of Object.entries(index.reminders)){
+   if(day>=start&&day<=end){alarms[day]=events;continue;}
+   for(const [id,event] of Object.entries(events)){
+    if(event.repeat)(alarms[day]??=Object.create(null))[id]=event;
+   }
+  }
+  index.alarmDate=today;index.alarmWindow=alarms;
+  return alarms;
  }
  function tick(){
   if(document.visibilityState==='hidden')return;begin();const now=Date.now();
   let seen={};try{const stored=JSON.parse(localStorage.getItem('shift_event_reminders_seen')||'{}');if(stored&&typeof stored==='object'&&!Array.isArray(stored))seen=stored;}catch{}
-  const due=C.due(data,now).filter(e=>{const token=C.token(e);return !seen[token]&&!announced.has(token);});
+  const due=C.due(alarmCandidates(data,now),now).filter(e=>{const token=C.token(e);return !seen[token]&&!announced.has(token);});
   if(!due.length)return;
   for(const e of due){const token=C.token(e);seen[token]=now;announced.add(token);}
   try{for(const [k,v]of Object.entries(seen))if(now-v>172800000)delete seen[k];localStorage.setItem('shift_event_reminders_seen',JSON.stringify(seen));}catch{}
-  toast.querySelector('p').textContent=due.map(e=>e.title+' · '+(e.allDay?'종일':e.start.slice(11))).join('\n');toast.hidden=false;
+  toast.querySelector('p').textContent=due.map(e=>e.title+' · '+(e.allDay?'종일':e.start.slice(11))).join('\n');if(!toast.open)toast.showModal();
  }
  const close=closeModalDirect;closeModalDirect=function(){if(!saveDraft())return;close();};
  window.addEventListener('storage',e=>{if(e.key===C.key||e.key===null){renderCalendar();if(form.hidden)list();}});
- window.addEventListener('shift-account-changed',()=>{form.hidden=true;toast.hidden=true;announced.clear();if(loadedDate)open(selectedDateStr);});
+ window.addEventListener('shift-account-changed',()=>{form.hidden=true;toast.close();toast.querySelector('p').textContent='';announced.clear();if(loadedDate)open(selectedDateStr);});
  document.addEventListener('visibilitychange',tick);setInterval(tick,15000);
- window.DayScheduler={begin,open,decorate,tick,exportEvent,canLeave:saveDraft};renderCalendar();tick();
+ window.DayScheduler={begin,onDate,open,decorate,tick,exportEvent,canLeave:saveDraft};renderCalendar();tick();
 })();

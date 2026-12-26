@@ -10,10 +10,47 @@
 #leave-settings-dialog .leave-stat-box .stat-value { font-family:inherit;font-size:24px; }
 body[data-pref-theme="current"] :is(.settings-year,#view-payroll .sms-open-btn,#leave-settings-dialog .card-header) { color:#303030; }
 body[data-pref-theme="current"] #view-payroll .sms-open-btn { background:#f5f5f5; }
-body[data-pref-theme="current"] #leave-settings-dialog .card-header > span:first-child::before { background:#737373; }
+
 .menu-leave-summary[hidden] { display:none!important; }
 body[data-pref-theme="current"] #leave-settings-dialog .leave-stat-box .stat-value { color:#303030; }
 body[data-pref-theme="current"] .settings-year { background:#f3f3f3; }
 body[data-pref-theme] #leave-settings-dialog .leave-money-summary { border:0!important;border-top:1px solid var(--theme-line)!important; }
 body[data-pref-theme="current"] :is(button,a,select,input,textarea):focus-visible { outline-color:#303030!important; }
 #view-payroll .wage-settings-card .sms-open-btn { display:inline-flex;align-items:center;justify-content:center;min-height:34px;width:auto;max-width:100%;padding:6px 12px;margin-top:12px;border:1px solid var(--theme-line);border-radius:18px;font-size:12px;line-height:1.4; }
+
+[data-pay-art="leave"] { --leave-art:url("./assets/leave-pay/leave.png"); --leave-art-dark:url("./assets/leave-pay/leave-dark.png"); }
+[data-pay-art="pay"], .leave-money-total > span:first-child { --leave-art:url("./assets/leave-pay/pay.png"); --leave-art-dark:url("./assets/leave-pay/pay-dark.png"); }
+[data-pay-art="base"] { --leave-art:url("./assets/leave-pay/base.png"); --leave-art-dark:url("./assets/leave-pay/base-dark.png"); }
+[data-pay-art="ordinary"] { --leave-art:url("./assets/leave-pay/ordinary.png"); --leave-art-dark:url("./assets/leave-pay/ordinary-dark.png"); }
+[data-pay-art="allowance"] { --leave-art:url("./assets/leave-pay/allowance.png"); --leave-art-dark:url("./assets/leave-pay/allowance-dark.png"); }
+[data-pay-art="tax"] { --leave-art:url("./assets/leave-pay/tax.png"); --leave-art-dark:url("./assets/leave-pay/tax-dark.png"); }
+
+body [data-pay-art]::before, #leave-settings-dialog .leave-overview .card-header > span[data-pay-art]::before,
+#leave-settings-dialog .leave-money-total > span:first-child::before {
+    content:""; width:var(--art-size,26px); height:var(--art-size,26px); position:static;
+    display:inline-block; flex:none; vertical-align:middle; margin:0 7px 0 0;
+    background:var(--leave-art) center/contain no-repeat; border:0; transform:none;
+}
+body[data-pref-theme="dark"] [data-pay-art]::before, body[data-pref-theme="dark"] #leave-settings-dialog .leave-overview .card-header > span[data-pay-art]::before,
+body[data-pref-theme="dark"] #leave-settings-dialog .leave-money-total > span:first-child::before { background-image:var(--leave-art-dark); }
+#menu-leave-wage [data-pay-art]::before,.all-shortcut-icon[data-pay-art]::before { margin:0; }
+#leave-settings-dialog .card-header {display:flex;align-items:center;gap:6px}
+#leave-settings-dialog .settings-year {margin-right:auto}
+#leave-settings-dialog .leave-edit-link {color:var(--theme-accent);background:none;border:0;min-height:44px;font:inherit}
+body[data-pref-theme] #leave-settings-dialog .leave-overview {background:color-mix(in srgb,var(--surface) 92%,#18a5a5)!important;padding:16px;border:0!important;border-radius:18px}
+#leave-settings-dialog .leave-overview .leave-balance {background:transparent;padding:0;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px}
+#leave-settings-dialog .leave-remaining #stat-remain-leave {font-family:inherit;font-size:25px!important;font-weight:650;line-height:1.25}
+#leave-settings-dialog .leave-balance .leave-stat-grid {border-inline-start:1px solid var(--theme-line);padding-inline-start:12px;display:grid;grid-template-columns:1fr;gap:4px;margin:0}
+#leave-settings-dialog .leave-balance .leave-stat-grid .leave-stat-box {display:flex;align-items:center;justify-content:space-between;padding:0;gap:6px}
+#leave-settings-dialog .leave-stat-grid .stat-value {font-size:14px}
+#leave-settings-dialog .leave-money-total,#leave-settings-dialog .leave-money-unit {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}
+body #leave-settings-dialog .leave-money-total #val-total-leave-pay {margin-inline-start:auto;text-align:end;font-size:clamp(22px,5.9vw,23px)!important;color:var(--theme-accent,#266aca)!important}
+#leave-settings-dialog .leave-money-total {--art-size:21px}
+#leave-settings-dialog #leave-pay-basis {display:block;color:var(--text-sub);font-size:12px;margin:4px 0 12px}
+#leave-settings-dialog .leave-wage-list {margin:16px 0}
+#leave-settings-dialog .leave-wage-link {--art-size:34px;width:100%;background:transparent;color:var(--theme-text);border:0;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;text-align:start;align-items:center;min-height:54px;padding:0;font:inherit}
+#leave-settings-dialog .leave-wage-link > span:first-child {display:flex;align-items:center}
+#leave-settings-dialog .leave-wage-link > span:nth-child(2) {font-size:14px;color:var(--text-sub)}
+
+#leave-settings-dialog .leave-money-summary :is(.leave-money-unit,.leave-money-total) > span:first-child {font-size:15px;font-weight:600;color:var(--theme-text)}
+#leave-settings-dialog .leave-money-unit .daily-basis {display:block;color:var(--text-sub);font-size:12px;font-weight:400}

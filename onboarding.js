@@ -34,8 +34,8 @@
   $('onboarding-step-label').textContent=`${step+1} / 3`;
   for(const [i,bar] of [...dialog.querySelectorAll('.onboarding-progress span')].entries())bar.dataset.filled=String(i<=step);
   for(const [i,panel] of [...main.querySelectorAll('.onboarding-panel')].entries())panel.hidden=i!==step;
-  const titles=['입사일을\n알려 주세요','어느 조에서\n일하시나요?','시급을 입력하면\n준비가 끝나요'];
-  const copies=['입사일을 기준으로 연차와\n예상 급여를 계산해요.','선택한 조에 맞춰\n내 근무표를 만들어요.','시급을 입력하면\n예상 급여를 볼 수 있어요.'];
+  const titles=['언제 정규직으로\n전환했나요?','어느 조에서\n일하시나요?','시급을 입력하면\n준비가 끝나요'];
+  const copies=['연차와 근속수당을\n계산할 때 사용해요.','선택한 조에 맞춰\n내 근무표를 만들어요.','시급을 입력하면\n예상 급여를 볼 수 있어요.'];
   $('onboarding-title').textContent=titles[step];$('onboarding-description').textContent=copies[step];
   $('onboarding-date').value=config.hireDate||'';window.OnboardingDatePicker.sync();
   selected=['A','B','C'].includes(text('shift_active_group'))?text('shift_active_group'):'';
@@ -73,9 +73,13 @@
   try{
    if(step===0){
     const value=$('onboarding-date').value;
-    if(!validDate(value)){$('onboarding-error').textContent='입사일을 다시 확인해 주세요. 오늘까지의 날짜를 고를 수 있어요.';$('onboarding-date-open').focus({preventScroll:true});return;}
+    if(!validDate(value)){$('onboarding-error').textContent='정규직 전환일을 다시 확인해 주세요. 오늘까지의 날짜를 고를 수 있어요.';$('onboarding-date-open').focus({preventScroll:true});return;}
     $('input-hire-date').value=value;onHireDateChange();
-   }else if(step===1){if(!selected)return;setGroup(selected);}
+   }else if(step===1){
+    if(!selected)return;
+    const firstSetup=!manual&&Object.keys(config.datedGroups||{}).every(key=>key==='initial');
+    setGroup(selected,firstSetup?'initial':today());
+   }
    else {if(ready())finish();else PayrollEstimate.open({onboarding:true});return;}
    if(!manual&&!remember({status:'in_progress',step:step+1}))return;
    await changeStep(step+1);
@@ -100,6 +104,10 @@
  window.addEventListener('shift-payroll-applied',()=>{if(active&&step===2){if(!finish()){$('onboarding-error').textContent='기본시급과 통상시급을 모두 설정해 주세요.';}}});
  window.ShiftOnboarding={open:()=>open(true),needsSetup:()=>state.status==='in_progress',refresh(){if(active&&!saving&&!navigating&&!manual&&!$('payroll-sms-dialog').open&&ready())finish();}};
  function start(){
+  if(window.CommutePage?.isDirectEntry){
+   document.documentElement.removeAttribute('data-onboarding-pending');
+   return;
+  }
   if(waitingForAccount)return;
   if(state.status==='in_progress'){
    loadConfig();

@@ -64,10 +64,34 @@ body[data-pref-theme] #commute-dialog .bus-location-open{display:flex;align-item
 #commute-dialog .bus-location-open:disabled{opacity:1;cursor:default}
 body[data-pref-theme] #commute-dialog .bus-use-gps{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;padding:10px;border:0!important;background:var(--ui-field,#f2f4f6)!important;color:var(--ui-muted,#6b7684)!important;box-shadow:none!important;border-radius:50%!important}
 #commute-dialog .bus-use-gps[hidden]{display:none!important}
-#commute-dialog .bus-select-row{position:relative;cursor:pointer}
-body[data-pref-theme] #commute-dialog .bus-select-row select{appearance:none;-webkit-appearance:none;display:block;border:0!important;box-shadow:none!important;background:transparent!important;color:var(--ui-ink,#191f28)!important;font:inherit;font-size:17px;font-weight:650;letter-spacing:-.4px;width:100%;height:27px;min-width:0;max-width:100%;padding:0 24px 0 0;margin:0;border-radius:0!important}
-#commute-dialog .bus-select-row select:focus{outline:none}
-#commute-dialog .bus-field-chevron{position:absolute;right:0;bottom:20px;pointer-events:none;color:var(--ui-muted,#8b95a1);font-size:20px}
+body[data-pref-theme] #commute-dialog .bus-select-row{
+  width:100%;text-align:left;cursor:pointer;color:var(--ui-ink,#191f28)!important;
+  border:0!important;border-bottom:1px solid var(--ui-line,#f2f4f6)!important;
+  background:none!important;box-shadow:none!important;border-radius:0!important;font:inherit;
+}
+#commute-dialog .bus-field-chevron{color:var(--ui-muted,#6b7684);font-size:24px;font-weight:400}
+body[data-pref-theme] dialog.bus-choice-sheet.app-bottom-sheet{
+  color:var(--ui-ink,#191f28)!important;background:var(--ui-page,#f2f4f6)!important;
+  padding:0 16px max(24px,env(safe-area-inset-bottom))!important;
+}
+body[data-pref-theme] .bus-choice-sheet .sheet-dismiss-handle{height:20px;min-height:20px;margin:0}
+.bus-choice-sheet header{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;margin-bottom:12px}
+body[data-pref-theme] .bus-choice-sheet header button{
+  display:grid;place-items:center;height:44px;width:44px;padding:0;border:0!important;border-radius:50%!important;
+  background:var(--ui-card,#fff)!important;color:inherit!important;box-shadow:none!important;
+}
+.bus-choice-sheet h2{margin:0;font-size:17px;line-height:1.4;font-weight:700;text-align:center;color:inherit}
+.bus-choice-sheet .bus-choices{background:var(--ui-card,#fff);border-radius:22px;padding:0 18px}
+.bus-choice-sheet .settings-radio-row{justify-content:space-between;font-size:16px;font-weight:550;padding:10px 0;min-height:58px}
+.bus-choice-sheet .settings-radio-row+.settings-radio-row{border-top:1px solid var(--ui-line,#e5e8eb)}
+body[data-pref-theme] .bus-choice-sheet .settings-radio-row input[type=radio]{
+  -webkit-appearance:none;appearance:none;width:22px;height:22px;padding:0;
+  border:2px solid var(--ui-muted,#aeb5bf)!important;border-radius:50%!important;
+  background:transparent!important;box-shadow:none!important;
+}
+body[data-pref-theme] .bus-choice-sheet .settings-radio-row input[type=radio]:checked{
+  border:6px solid var(--primary,#3182f6)!important;background:var(--ui-card,#fff)!important;
+}
 body[data-pref-theme] #commute-dialog .bus-query-button{display:block;width:100%;min-height:52px;border:0!important;box-shadow:none!important;border-radius:15px!important;background:#3182f6!important;color:#fff!important;font:inherit;font-weight:650;font-size:17px;margin:20px 0 0;padding:13px}
 #commute-dialog .bus-booking-status{font-size:13px;line-height:1.6;color:var(--ui-muted,#6b7684);margin:12px 0 0}
 #commute-dialog .bus-booking-status:empty{display:none}
@@ -100,7 +124,7 @@ body[data-pref-theme] #bus-location-picker .bus-start-methods button[aria-presse
 #bus-location-picker .bus-place-form[hidden]{display:none!important}
 #bus-location-picker .bus-location-selected{padding-bottom:12px}
 #bus-location-picker .bus-place-choice{cursor:pointer}
-@media(max-width:350px){#commute-dialog .bus-booking-card{padding:18px}#commute-dialog .bus-field-copy strong,#commute-dialog .bus-select-row select{font-size:16px!important}#commute-dialog .bus-booking-heading h2{font-size:21px}}
+@media(max-width:350px){#commute-dialog .bus-booking-card{padding:18px}#commute-dialog .bus-field-copy strong{font-size:16px!important}#commute-dialog .bus-booking-heading h2{font-size:21px}}
 
 #commute-dialog .bus-route-search{display:flex;align-items:flex-end;gap:8px;margin:0 0 20px;min-width:0}
 #commute-dialog .bus-route-search .bus-search-label{flex:1;min-width:0;margin:0;font-size:12px;color:var(--ui-muted,#6b7684)}

@@ -3,6 +3,7 @@
     const commonJS = typeof module !== 'undefined' && module.exports;
     const planner = commonJS ? require('./planner-core.js') : root.ShiftPlannerCore;
     const holidayPay = commonJS ? require('./holiday-work-pay-core.js') : root.HolidayWorkPayCore;
+    const groups = commonJS ? require('./group-history.js') : root.WorkGroups;
     const seoulDate = date => new Date(date.getTime() + 9 * 3_600_000);
 
     function annualRecapYear(payrollMonth, today) {
@@ -18,11 +19,12 @@
 
     function estimate(year, config, group, holidays, shiftAt, januaryLeavePay = 0) {
         const hireDate = planner.date(config.hireDate || '');
+        const holidayConfig = groups.holidayConfig(config, group);
         const months = Array.from({ length: 12 }, (_, index) => {
             const monthStart = new Date(year, index, 1, 12);
             const end = new Date(year, index + 1, 0, 12);
             const start = hireDate > monthStart ? hireDate : monthStart;
-            if (start > end) return { month: index + 1, gross: 0 };
+            if (start > end) return { month: index + 1, gross: 0, specialDays: 0, specialPay: 0 };
 
             const lastDay = end.getDate();
             const fraction = (lastDay - start.getDate() + 1) / lastDay;
@@ -34,14 +36,17 @@
                 dutyPay: Math.trunc((config.dutyPay || 0) * fraction),
                 seniorityPayOverride: Math.trunc(planner.resolveSeniorityPay(config, endKey) * fraction)
             };
-            const shifts = planner.range(planner.key(start), endKey).map(key => shiftAt(planner.date(key)));
-            const pay = planner.payments(planner.counts(shifts), monthlyConfig, endKey);
-            const festivalPay = holidayPay.totalBetween(config, group, start, end, holidays, shiftAt);
+            const shifts = planner.wageDays(monthlyConfig, planner.key(start), endKey).map(day => ({...shiftAt(planner.date(day.key)), ...day}));
+            const {payments:pay, counts, breakdown} = planner.datedPaymentDetails(shifts, monthlyConfig, endKey);
+            const specialDays = counts.spDay + counts.spNight;
+            const specialPay = breakdown.special + breakdown.specialOvertime + breakdown.specialNight;
+            const festivalPay = holidayPay.totalBetween(holidayConfig, group, start, end, holidays, shiftAt);
             const gross = pay.regular + pay.bonus + Math.trunc(pay.support * fraction) + festivalPay
                 + (index === 0 ? januaryLeavePay : 0);
-            return { month: index + 1, gross };
+            return { month: index + 1, gross, specialDays, specialPay };
         });
-        return { months, gross: months.reduce((sum, month) => sum + month.gross, 0) };
+        const total = key => months.reduce((sum, month) => sum + month[key], 0);
+        return { months, specialDays: total('specialDays'), specialPay: total('specialPay'), gross: total('gross') };
     }
 
     if (commonJS) {
@@ -59,22 +64,86 @@
         return annualRecapYear(currentPayDate, now);
     }
 
+    const special = id => document.getElementById('payroll-special-' + id);
+    const element = (tag, text) => {
+        const node = document.createElement(tag);
+        node.textContent = text;
+        return node;
+    };
+
+    const tabs = [el('pay-tab'), el('special-tab')];
+    const panels = [el('pay-panel'), special('panel')];
+    function selectTab(index) {
+        tabs.forEach((tab, i) => {
+            const selected = i === index;
+            tab.setAttribute('aria-selected', String(selected));
+            tab.tabIndex = selected ? 0 : -1;
+            panels[i].hidden = !selected;
+        });
+        dialog.setAttribute('aria-labelledby', index === 0 ? 'payroll-recap-title' : 'payroll-special-heading');
+        el('hide').hidden = index === 1;
+        el('save-error').hidden = true;
+        dialog.querySelector('.info-sheet-content').scrollTop = 0;
+    }
+
+    tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => selectTab(index));
+        tab.addEventListener('keydown', event => {
+            const next = { ArrowLeft: 1 - index, ArrowRight: 1 - index, Home: 0, End: 1 }[event.key];
+            if (next === undefined) return;
+            event.preventDefault();
+            selectTab(next);
+            tabs[next].focus({preventScroll: true});
+        });
+    });
+
+    function renderSpecialYear(year, result) {
+        special('year').textContent = year + '년 특근';
+        special('year-days').textContent = result.specialDays + '일';
+        special('year-total').textContent = money(result.specialPay);
+        special('months').replaceChildren(...result.months.map(({month, specialDays, specialPay}) => {
+            const row = document.createElement('tr');
+            const label = element('th', month + '월');
+            label.scope = 'row';
+            row.append(label, element('td', specialDays + '일'), element('td', money(specialPay)));
+            return row;
+        }));
+    }
+
+    // Outside the recap period, annual overtime is still available. In January
+    // the recap belongs to last year, while the shortcut is for this year.
+    function showSelectedYearOvertime() {
+        const year = currentPayDate.getFullYear();
+        renderSpecialYear(year, estimate(year, config, currentGroup, HOLIDAYS, date => getActualShift(date, currentGroup)));
+    }
+
+    special('open').addEventListener('click', () => {
+        el('tabs').hidden = true;
+        showSelectedYearOvertime();
+        selectTab(1);
+        root.AppI18n?.refresh();
+    });
+
     function refresh() {
         const year = visibleYear();
+        special('open').hidden = year === currentPayDate.getFullYear();
         button.hidden = year === null;
         if (year !== null && button.dataset.year !== String(year)) {
             button.dataset.year = String(year);
             el('open-title').textContent = year + '년 급여 결산 보기';
         }
-        if (dialog.open && year === null) dialog.close();
+        if (!dialog.open) return;
+        if (el('tabs').hidden) showSelectedYearOvertime();
+        else if (year === null) dialog.close();
     }
 
     function previousYearLeavePay(year) {
         const end = year + '-12-31';
+        const nextJan1 = (year + 1) + '-01-01';
         const automatic = calculateFiscalYearLeave(config.hireDate, year, end);
         const used = getUsedLeave(year);
         const remaining = Math.max(0, getGrantedLeave(year, automatic) - used);
-        const carried = planner.isUnderOneYear(config.hireDate, end)
+        const carried = automatic.anniversary && nextJan1 < automatic.anniversary
             ? Math.max(0, automatic.monthlyGenerated - used) : 0;
         return Math.trunc(Math.max(0, remaining - carried) * (config.ordinaryHourly || 0) * 8);
     }
@@ -119,11 +188,13 @@
         const summary = estimate(year, config, currentGroup, HOLIDAYS, date => getActualShift(date, currentGroup), previousYearLeavePay(year - 1));
         const isCurrentYear = year === seoulDate(now).getUTCFullYear();
         el('title').textContent = year + '년 급여 결산';
+        el('tabs').hidden = false;
+        renderSpecialYear(year, summary);
+        selectTab(0);
         el('year-tag').textContent = isCurrentYear ? '올해' : '지난해';
         el('gross').textContent = money(summary.gross);
         el('period').textContent = year + '. 1. 1.–12. 31.';
         el('forecast').hidden = !isCurrentYear;
-        el('save-error').hidden = true;
         renderChart(summary.months);
         root.AppI18n?.refresh();
     });
@@ -134,7 +205,7 @@
         refresh();
     });
     dialog.addEventListener('close', () => {
-        if (button.hidden && document.body.dataset.view === 'payroll') {
+        if (!el('tabs').hidden && button.hidden && document.body.dataset.view === 'payroll') {
             document.getElementById('pay-month-title').closest('button')?.focus({ preventScroll: true });
         }
     });

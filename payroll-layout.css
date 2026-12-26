@@ -36,22 +36,19 @@ body[data-pref-theme] #view-payroll :is(.payroll-input-card,.wage-settings-card)
 #view-payroll .card-header>span:first-child::before{display:none}
 body[data-pref-theme] #view-payroll :is(.calendar-reflect-button,.wage-edit-button){display:inline-flex;align-items:center;min-height:44px;margin:0 -4px 0 0;padding:4px;background:transparent!important;border:0;border-radius:6px;color:var(--ui-blue)!important;font-size:12px;font-weight:600}
 #view-payroll #calendar-days-hint{display:none}
-#view-payroll .payroll-input-card .regular-days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin:0;padding:2px;border-radius:16px;background:var(--ui-field)}
-body[data-pref-theme] #view-payroll .payroll-input-card .regular-days .input-group{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:6px;min-width:0;min-height:46px;padding:10px 14px;border:0;border-radius:0;background:transparent}
-body[data-pref-theme] #view-payroll .regular-days .input-group+.input-group{border-left:1px solid var(--ui-line)}
-#view-payroll .payroll-input-card .regular-days label{display:flex;align-items:center;gap:4px;margin:0;font-size:13px;font-weight:550;color:var(--ui-copy);white-space:nowrap;line-height:20px}
-#view-payroll .payroll-shift-icon{flex:none;width:19px;height:19px}
-#view-payroll .payroll-shift-icon.day{color:#ffb200}
-#view-payroll .payroll-shift-icon.night{color:#31558f}
-body[data-pref-theme=dark] #view-payroll .payroll-shift-icon.night{color:#a6bfff}
-#view-payroll .work-day-count{display:flex;align-items:baseline;justify-content:flex-end;gap:4px;min-width:0;margin:0;padding:0;font-variant-numeric:tabular-nums;line-height:1}
-#view-payroll .regular-days .work-day-count strong{color:var(--ui-blue);font-size:16px;font-weight:700;line-height:1;letter-spacing:-.5px}
-#view-payroll .work-day-unit{color:var(--ui-muted);font-size:12px;font-weight:450;line-height:1}
-#view-payroll .payroll-input-card .special-days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin:4px 0 0;padding:0 2px}
-body[data-pref-theme] #view-payroll .payroll-input-card .special-days .input-group{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:6px;width:auto;min-width:0;min-height:36px;padding:0 14px;border:0;border-radius:0;background:transparent}
-#view-payroll .payroll-input-card .special-days label{display:inline-flex;align-items:center;gap:4px;margin:0;font-size:12px;color:var(--ui-muted);white-space:nowrap;line-height:1.5}
-#view-payroll .special-days .work-day-count strong{font-size:14px;font-weight:600;line-height:1;color:var(--ui-muted)}
-#view-payroll .special-days .work-day-count[data-positive=true] strong{color:var(--ui-blue)}
+/* Four shift counts share the same icon and text scale as the native pay card. */
+#view-payroll .payroll-input-card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#view-payroll .payroll-input-card .card-header{grid-column:1/-1}
+#view-payroll .payroll-input-card :is(.regular-days,.special-days){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin:0;padding:0;background:transparent}
+body[data-pref-theme] #view-payroll .payroll-input-card :is(.regular-days,.special-days) .input-group{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:0;border:0;background:transparent}
+#view-payroll .payroll-input-card :is(.regular-days,.special-days) label{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0;color:var(--ui-muted);font-size:11px;font-weight:500;text-align:center;line-height:1.4;word-break:keep-all}
+#view-payroll .payroll-input-card .app-payroll-icon{flex-basis:33px;width:33px;height:33px;border-radius:10px}
+#view-payroll .payroll-input-card .app-payroll-icon > .payroll-shift-icon{width:20px;height:20px}
+#view-payroll .payroll-input-card .app-payroll-icon[data-tone=day]{color:#e6a300;background:linear-gradient(135deg,#fff8dd,#ffeeaa);border-radius:9.57px;box-shadow:inset 0 0 0 .5px #e6a30021}
+body[data-pref-theme=dark] #view-payroll .payroll-input-card .app-payroll-icon[data-tone=day]{color:#ffd451;background:linear-gradient(135deg,#41341c,#523e16);box-shadow:inset 0 0 0 .5px #ffd45121}
+#view-payroll .payroll-input-card .app-payroll-icon[data-tone=day] > .payroll-shift-icon{width:33px;height:33px}
+#view-payroll .work-day-count{display:flex;align-items:baseline;justify-content:center;gap:1px;margin:0;padding:0;font-size:15px;font-weight:600;color:var(--ui-ink);font-variant-numeric:tabular-nums}
+#view-payroll .work-day-count :is(strong,.work-day-unit){font:inherit;color:inherit}
 #view-payroll .wage-settings-card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;align-items:start}
 #view-payroll .wage-settings-card .card-header{grid-column:1/-1}
 #view-payroll .wage-settings-card .wage-rates{display:grid;grid-template-columns:1fr;gap:14px;margin:4px 0 0;padding:0}
@@ -77,19 +74,21 @@ body[data-pref-theme] #view-payroll #payroll-payment-details{padding:0 20px 4px;
 #view-payroll #payroll-payment-details>summary{border-top:0;min-height:48px;font-size:14px}
 #view-payroll .payroll-disclosure-state :is(.when-open,.when-closed){display:none}
 
-/* Seasonal gross-pay recap, placed just after the monthly salary card. */
+/* Seasonal gross-pay recap and special pay entry. */
 body[data-pref-theme] #view-payroll #payroll-recap-open{
  display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;
  color:var(--ui-ink);font:inherit;text-align:left;cursor:pointer
 }
-.payroll-recap-icon{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:11px;background:var(--ui-blue-soft);color:var(--ui-blue)}
-.payroll-recap-icon svg{width:20px;height:20px}
+:is(.payroll-recap-icon,.payroll-special-icon){display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:11px;background:var(--ui-blue-soft);color:var(--ui-blue)}
+:is(.payroll-recap-icon,.payroll-special-icon) svg{width:20px;height:20px}
 .payroll-recap-entry-copy{display:grid;flex:1;min-width:0;gap:3px;line-height:1.4}
 .payroll-recap-entry-copy strong{font-size:14px;font-weight:650}
 .payroll-recap-entry-copy small{font-size:11px;color:var(--ui-muted)}
 .payroll-recap-chevron{flex:none;width:16px;height:16px;color:var(--ui-muted)}
 #payroll-recap-open:focus-visible,#payroll-recap-hide:focus-visible{outline:2px solid var(--ui-blue);outline-offset:2px}
 #payroll-recap-dialog .info-sheet-content{flex:1 1 auto}
+#payroll-recap-dialog:has(#payroll-recap-tabs:not([hidden])){height:min(780px,92dvh)}
+#payroll-recap-dialog:has(#payroll-recap-tabs:not([hidden])) .payroll-recap-chart-grid{--plot-height:clamp(96px,calc(80dvh - 475px),200px)}
 .payroll-recap-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 #payroll-recap-dialog h2{margin:0;font-size:17px}
 #payroll-recap-year-tag{flex:none;padding:4px 8px;border-radius:10px;background:var(--ui-blue-soft);color:var(--ui-blue);font-size:11px;font-weight:650}
@@ -160,15 +159,36 @@ body[data-pref-theme] #holiday-work-pay-input{width:100%;min-width:0;margin:0;pa
 body[data-pref-theme] #holiday-work-pay-done{flex:none;width:100%;min-height:52px;margin:16px 0 0;padding:12px;border:0;border-radius:15px;background:var(--ui-blue);color:var(--ui-card);font:inherit;font-size:16px;font-weight:600;cursor:pointer}
 #holiday-work-pay-dialog :is(button,input):focus-visible{outline:2px solid var(--ui-blue);outline-offset:2px}
 
-#view-payroll :is(.regular-days,.special-days) .payroll-shift-icon{width:15px;height:15px}
 #view-payroll .payroll-bonus-symbol{flex:none;font-size:12px;line-height:1}
-
-@media(max-width:360px){
- body[data-pref-theme] #view-payroll .payroll-input-card :is(.regular-days,.special-days) .input-group{padding-inline:8px;gap:4px}
- #view-payroll .payroll-input-card .regular-days label{font-size:12px}
- #view-payroll .regular-days .work-day-count strong{font-size:15px}
-}
-
 #view-payroll .hero-pay-meta[hidden]{display:none!important}
 #view-payroll #payroll-payment-details>summary{font-size:14px;font-weight:600}
 #view-payroll #payroll-bonus-hint,#view-payroll .payroll-bonus-symbol{font-size:10px}
+
+/* Annual overtime remains available even when the recap for this year is hidden. */
+#payroll-special-summary{grid-column:1/-1;margin:12px 0 0;border-top:1px solid var(--ui-line);color:var(--ui-ink);font-size:14px}
+#payroll-special-summary>div{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:10px 0 6px;line-height:1.45}
+#payroll-special-amount{margin-left:auto;font-size:16px;font-weight:650;font-variant-numeric:tabular-nums}
+#payroll-special-summary p,#payroll-special-panel p{margin:0;color:var(--ui-muted);font-size:12px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+body[data-pref-theme] #view-payroll #payroll-special-open{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin:10px 0 0;padding:12px 0 0;border:0;border-top:1px solid var(--ui-line);border-radius:0;background:transparent;color:var(--ui-ink);font:inherit;font-weight:600;text-align:left;cursor:pointer}
+#payroll-special-open .payroll-recap-chevron{margin-left:auto}
+#payroll-special-open:focus-visible,#payroll-recap-dialog button:focus-visible{outline:2px solid var(--ui-blue);outline-offset:2px}
+#payroll-recap-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));flex:none;gap:3px;margin:0 0 14px;padding:3px;background:var(--ui-field);border-radius:12px}
+body[data-pref-theme] #payroll-recap-tabs [role=tab]{min-height:40px;padding:6px;border:0;border-radius:9px;background:transparent;color:var(--ui-muted);font:inherit;font-size:14px;line-height:1.35;font-weight:600;word-break:keep-all;overflow-wrap:anywhere;cursor:pointer}
+body[data-pref-theme] #payroll-recap-tabs [aria-selected=true]{background:var(--ui-card);box-shadow:0 1px 4px #0001;color:var(--ui-ink)}
+#payroll-special-panel{padding-block:0 2px}
+#payroll-special-panel section{margin:0 0 10px}
+#payroll-special-panel .payroll-special-grid{margin:0 0 12px;padding-inline:14px;border-radius:16px;background:var(--ui-field);color:var(--ui-ink)}
+#view-payroll #payroll-payment-details>summary{height:auto;line-height:1.45;padding-block:12px;white-space:normal;box-sizing:border-box}
+#payroll-details-label{min-width:0;overflow-wrap:anywhere;word-break:keep-all}
+@media(max-height:540px){#payroll-recap-dialog .info-sheet-done{margin-top:6px}#payroll-recap-tabs{margin-bottom:6px}}
+#payroll-special-panel section>div{display:flex;justify-content:space-between;gap:8px;align-items:center}
+#payroll-special-panel section h2{margin:0;font-size:16px;font-weight:650}
+#payroll-special-panel section>div>span{border-radius:10px;background:var(--ui-blue-soft);color:var(--ui-blue);padding:4px 9px;font-size:11px;font-weight:600}
+#payroll-special-year-total{display:block;font-size:clamp(22px,7vw,28px);margin:8px 0;color:var(--ui-blue);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#payroll-special-panel .payroll-special-grid{padding-block:6px}
+#payroll-special-panel table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+#payroll-special-panel :is(th,td){padding:3px 0;line-height:1.4;font-weight:500;text-align:left;overflow-wrap:anywhere}
+#payroll-special-panel :is(th,td):last-child{text-align:right}
+#payroll-special-panel tbody :is(th,td){border-top:1px solid var(--ui-line)}
+#payroll-special-panel thead th{font-size:12px;color:var(--ui-muted)}
+#payroll-special-panel tbody td:first-of-type{color:var(--ui-muted)}

@@ -135,3 +135,21 @@ body[data-pref-theme] dialog.lost-filter-sheet{background:var(--ui-card,#fff);co
 #lost-found-dialog .lost-filter-bar::-webkit-scrollbar{display:none}
 body[data-pref-theme] #lost-found-dialog .lost-filter-chip{flex:none}
 #lost-found-dialog .lost-filter-bar[hidden]{display:none}
+
+/* The report queue is only available to the active signed-in moderator. */
+#lost-found-dialog #lost-moderate[hidden]{display:none!important}
+body[data-pref-theme] #lost-found-dialog #lost-moderate,
+body[data-pref-theme] #lost-moderation .lost-button{min-height:42px;border:0;border-radius:12px;padding:9px 13px;font:inherit;font-size:14px;font-weight:600;background:var(--ui-field,#f2f4f6);color:var(--ui-copy,#4e5968);cursor:pointer;white-space:normal}
+body[data-pref-theme] #lost-found-dialog #lost-moderate{align-self:flex-start;margin-top:14px;color:var(--ui-blue,#246dde);background:var(--ui-blue-soft,#e8f1ff)}
+#lost-moderation .review-header,#lost-moderation :is(.review-meta,.review-actions,.review-reasons){display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#lost-moderation h2{flex:1 0 auto;margin:0}
+#lost-moderation :is(.review-status,.review-post p,.review-meta,.review-reasons){font-size:14px;line-height:1.5;color:var(--ui-muted,#6b7684);margin:6px 0}
+#lost-moderation .review-status:empty{display:none}
+#lost-moderation .review-post{margin-top:14px;padding-top:12px;overflow-wrap:anywhere;border-top:1px solid var(--ui-line,#edf0f3)}
+#lost-moderation .review-post h3{font-size:17px;line-height:1.4;margin:8px 0;color:inherit}
+#lost-moderation .review-meta span:first-child{background:var(--ui-field,#f2f4f6);padding:3px 8px;border-radius:8px;color:var(--ui-copy,#4e5968)}
+#lost-moderation .review-reasons{font-weight:600;color:var(--ui-ink,#191f28)}
+#lost-moderation .review-actions{margin-top:12px}
+body[data-pref-theme] #lost-moderation .review-actions button{flex:auto}
+body[data-pref-theme] #lost-moderation .lost-button[data-decision=delete]{color:var(--ui-red,#dc3746)}
+body[data-pref-theme] #lost-moderation .lost-button:is([data-decision=hide],[data-decision=restore]){background:var(--ui-blue-soft,#e8f1ff);color:var(--ui-blue,#246dde)}

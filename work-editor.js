@@ -21,13 +21,13 @@
   const granted=getGrantedLeave(year,automatic);
   const remaining=Math.max(0,granted-getUsedLeave(year));
   const availableToReplace=Math.max(0,granted-getUsedLeave(year,date));
-  return {remaining,availableToReplace,unpaidAvailable:availableToReplace===0};
+  return {remaining,availableToReplace,unpaidAvailable:availableToReplace<1};
  }
  function filterOptions(date,selectedType=getActualShift(new Date(date+'T12:00:00'),currentGroup).type){
-  const base=getBaseShift(new Date(date+'T12:00:00'),currentGroup).type;
+  const base=getBaseShift(new Date(date+'T12:00:00'),myGroupOn(date)).type;
   const active=selectedType==='NO_OT'?base:selectedType.replace(/_NO_OT$/,'');
   const canShowAttendance=base!=='OFF'&&active!=='OFF';
-  const {unpaidAvailable}=attendanceBalance(date);
+  const {availableToReplace}=attendanceBalance(date);
   for(const button of document.querySelectorAll(':is(#work-panel,#attendance-picker) .opt-btn')){
    const type=button.dataset.override;
    if(!type)continue;
@@ -35,10 +35,10 @@
    if(['SPECIAL_DAY','SPECIAL_NIGHT'].includes(type)){
     available=type!==active&&!validateDayOverride(date,type);
    }else if(['LEAVE','HALF_PRE','HALF_POST'].includes(type)){
-    available=canShowAttendance;
+    available=canShowAttendance&&availableToReplace>=(type==="LEAVE"?1:0.5);
    }else if(type.startsWith('UNPAID_')){
-    // Keep the three unpaid choices together. The monthly cap is checked when tapped.
-    available=canShowAttendance&&unpaidAvailable;
+    // A half day can cover a paid half, but not a whole day off.
+    available=canShowAttendance&&availableToReplace<unpaidUnits(type)/2;
    }else{
     // The date summary presents the scheduled shift and the O.T switch handles its variants.
     available=false;
@@ -49,7 +49,7 @@
   for(const row of document.querySelectorAll(':is(#work-panel,#attendance-picker) .shift-scroll')){
    const empty=![...row.querySelectorAll('button')].some(b=>!b.hidden);
    row.hidden=empty;
-   if(row.previousElementSibling?.matches('h3'))row.previousElementSibling.hidden=empty;
+   if(!row.classList.contains('design-extra-choices') && row.previousElementSibling?.matches('h3'))row.previousElementSibling.hidden=empty;
   }
  }
  window.WorkEditor={syncColors,filterOptions,attendanceBalance};

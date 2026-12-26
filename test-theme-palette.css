@@ -84,10 +84,8 @@ body:is([data-pref-theme=test],[data-pref-theme=test1],[data-pref-theme=test3],[
 body[data-pref-theme=test]:is([data-view=calendar],[data-view=groups]) .container{padding-top:8px}
 body[data-pref-theme=test]:is([data-view=calendar],[data-view=groups]) .reference-header .month-title-btn{font-size:clamp(25px,7.2vw,30px);font-weight:800;letter-spacing:-1px;line-height:1.2}
 body[data-pref-theme=test] .header-calendar-actions{gap:4px}
-body[data-pref-theme=test] .header-calendar-actions .icon-button:not(.weather-trigger){width:30px;min-width:30px;height:34px;padding:4px;border:0;border-radius:12px;background:transparent;color:var(--test-copy)}
-body[data-pref-theme=test] .header-calendar-actions .icon-button:not(.weather-trigger) svg{width:22px;height:22px}
-body[data-pref-theme=test] #weather-icon{font-size:23px}
-body[data-pref-theme=test] #weather-temperature{font-size:17px;font-weight:500;color:var(--test-ink)}
+body[data-pref-theme=test] .header-calendar-actions .icon-button{width:30px;min-width:30px;height:34px;padding:4px;border:0;border-radius:12px;background:transparent;color:var(--test-copy)}
+body[data-pref-theme=test] .header-calendar-actions .icon-button svg{width:22px;height:22px}
 body[data-pref-theme=test][data-view=calendar] #view-calendar .calendar-card{margin-top:14px}
 body[data-pref-theme=test] #view-calendar .cal-weekdays{padding:9px 0 12px;color:var(--test-ink);font-size:13px;line-height:18px;font-weight:400}
 body[data-pref-theme=test] .cal-grid{gap:4px;min-height:clamp(352px,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 230px),720px)}

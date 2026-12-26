@@ -95,5 +95,27 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/login",
+      "destination": "/welcome#login",
+      "permanent": false
+    },
+    {
+      "source": "/(index|app)",
+      "destination": "/",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/ios-privacy",
+      "destination": "/privacy.html"
+    },
+    {
+      "source": "/:page(about|welcome|privacy|terms|ios-support|shared-schedule|local-food|bus-stop-locations|meal-animation-options|shift-life-guide|iphone-alarms|origin-transfer|origin-auth)",
+      "destination": "/:page.html"
+    }
   ]
 }

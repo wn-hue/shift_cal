@@ -8,8 +8,15 @@
   frame=0;
   const height=Math.ceil(header.getBoundingClientRect().height);
   if(height>0&&height!==previousHeight){previousHeight=height;document.documentElement.style.setProperty('--theme-header-height',height+'px');}
-  if(document.body.dataset.view!=='calendar')return;
   if(window.visualViewport&&Math.abs(visualViewport.scale-1)>.01)return;
+  if(document.body.dataset.view==='groups'){
+   const view=document.getElementById('view-groups');
+   const top=view.getBoundingClientRect().top+window.scrollY;
+   const bottom=nav.getBoundingClientRect().height+(parseFloat(getComputedStyle(nav).bottom)||0);
+   view.style.setProperty('--group-insets',Math.ceil(top+bottom)+'px');
+   return;
+  }
+  if(document.body.dataset.view!=='calendar')return;
   // Give the card a definite viewport-based height. Grid tracks on iOS must
   // stretch inside that height rather than relying on a minimum grid height.
   const navStyle=getComputedStyle(nav),dayStyle=getComputedStyle(weekdays),cardStyle=getComputedStyle(card);

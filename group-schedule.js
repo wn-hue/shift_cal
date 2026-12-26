@@ -1,107 +1,316 @@
-/* Read-only comparison. Pass each group's overrides explicitly; never swap the active group. */
-(()=>{'use strict';
- const $=id=>document.getElementById(id),groups=['A','B','C'],weekdays=['일','월','화','수','목','금','토'];
- const dialog=$('group-day-dialog');let selected='',lastTrigger=null,renderedToday='';
+// Read-only comparison. Always pass the requested team's overrides, never switch the active team.
+(() => {
+ 'use strict';
+ const $=id=>document.getElementById(id), groups=['A','B','C'], weekdays='일월화수목금토';
+ const frame=$('group-frame'), weeks=$('group-weeks'), summary=$('group-summary');
+ const dialog=$('group-day-dialog'), detailWeek=$('group-detail-week');
  const key=d=>toDateKey(d.getFullYear(),d.getMonth(),d.getDate());
- const date=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+ const date=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+ const offset=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+ const sameMonth=(a,b)=>a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth();
+ const t=text=>window.AppI18n?.t(text)||text;
+ const language=()=>window.AppI18n?.language||'ko';
+ const local=(ko,en,zh,ja)=>({ko,en,zh,ja})[language()];
+ const team=g=>local(g+'조',g,g+'组',g+'組');
+ const weekday=d=>local(weekdays[d.getDay()],['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()],'日一二三四五六'[d.getDay()],'日月火水木金土'[d.getDay()]);
+ const holiday=k=>document.body.dataset.prefHolidays!=='false'?t(HOLIDAYS[k]?.name||''):'';
+ const showNotes=()=>document.body.dataset.prefMemos!=='false';
+ function make(tag,cls='',text=''){
+  const node=document.createElement(tag);
+  if(cls)node.className=cls;
+  if(text)node.textContent=text;
+  return node;
+ }
+ let shiftCache;
+ let selected='', renderedToday='', weekStart, roster, formatDay, noteDays;
  function changes(){
   const all={};
-  for(const group of groups){const name='shift_overrides_'+group;try{all[group]=AccountDataCore.normalize({[name]:JSON.parse(localStorage.getItem(name)||'null')})[name]||{}}catch{all[group]={}}}
+  for(const group of groups){
+   const name='shift_overrides_'+group;
+   try{all[group]=AccountDataCore.normalize({[name]:JSON.parse(localStorage.getItem(name)||'null')})[name]||{}}
+   catch{all[group]={}}
+  }
   return all;
  }
- function shift(d,group,all){return getActualShift(d,group,all[group])}
- const shiftName=s=>s.name+(s.subName&&!s.name.includes(s.subName)?' · '+s.subName:'');
- function badge(s){
-  const el=document.createElement('span');let kind='off',text='휴';
-  if(s.type==='DAY'){kind='day';text='주'}
-  else if(s.type==='NIGHT'){kind='night';text='야'}
-  else if(s.type.startsWith('SPECIAL_DAY')){kind='special-day';text='주특'}
-  else if(s.type.startsWith('SPECIAL_NIGHT')){kind='special-night';text='야특'}
-  else if(s.type==='NO_OT'){kind=s.origType==='NIGHT'?'night':'day';text=s.origType==='NIGHT'?'야':'주'}
-  else if(s.type==='LEAVE'){kind='leave';text='연차'}
-  else if(s.type==='HALF_PRE'||s.type==='HALF_POST'){kind='leave';text=s.type==='HALF_PRE'?'반전':'반후'}
-  else if(s.type==='UNPAID_OFF'){kind='leave';text='무휴'}
-  else if(s.type.startsWith('UNPAID_HALF')){kind='leave';text=s.type==='UNPAID_HALF_PRE'?'무전':'무후'}
-  el.className='group-shift '+kind;
-  if(s.hasOt===false&&['SPECIAL_DAY_NO_OT','SPECIAL_NIGHT_NO_OT','NO_OT'].includes(s.type)){el.classList.add('without-ot');el.dataset.note='잔업 없음'}
-  el.textContent=text;el.setAttribute('aria-hidden','true');return el;
+ function shift(d,g){
+  const s=getActualShift(d,g,roster[g]);
+  const type=s.type==='NO_OT'?s.origType:s.type.replace(/_NO_OT$/,'');
+  const cacheKey=type+':'+s.type;
+  if(shiftCache.has(cacheKey))return shiftCache.get(cacheKey);
+  const short={
+   DAY:local('주','D','白','日'), NIGHT:local('야','N','夜','夜'), OFF:local('휴','Off','休','休'),
+   SPECIAL_DAY:local('주특','D+','白加','日特'), SPECIAL_NIGHT:local('야특','N+','夜加','夜特'),
+   LEAVE:local('연차','AL','年假','有休'), HALF_PRE:local('반전','AM','前半','前半'), HALF_POST:local('반후','PM','後半','後半'),
+   UNPAID_OFF:local('무휴','UL','无薪','無給'), UNPAID_HALF_PRE:local('무전','U1','无前','無前'), UNPAID_HALF_POST:local('무후','U2','无后','無後')
+  };
+  const name=({SPECIAL_DAY:'주간 특근',SPECIAL_NIGHT:'야간 특근',HALF_PRE:'반차 전',HALF_POST:'반차 후',
+   UNPAID_OFF:'무급 휴무',UNPAID_HALF_PRE:'무반 전',UNPAID_HALF_POST:'무반 후'})[type]||s.name;
+  const kind=({DAY:'day',NIGHT:'night',SPECIAL_DAY:'special-day',SPECIAL_NIGHT:'special-night',OFF:'off'})[type]||'leave';
+  const noOT=s.type.endsWith('NO_OT');
+  const label=t(name);
+  const display={type:s.type,kind,short:short[type]||s.name,label,noOT,full:noOT?label+' · '+t('잔업X'):label};
+  shiftCache.set(cacheKey,display);
+  return display;
  }
- function markDate(){for(const cell of $('group-weeks').querySelectorAll('[data-date]'))cell.classList.toggle('selected-date',cell.dataset.date===(selected||key(new Date())))}
- function openDay(k,trigger){selected=k;lastTrigger=trigger;fillDay();markDate();if(!dialog.open){dialog.showModal();$('group-day-title').focus({preventScroll:true})}}
- function fillDay(){
-  const d=date(selected),holiday=HOLIDAYS[selected],all=changes();
-  $('group-day-caption').textContent=d.getFullYear()+'년'+(holiday?' · '+holiday.name:'');
-  $('group-day-title').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${weekdays[d.getDay()]}요일`;
-  $('group-day-rows').replaceChildren();
-  for(const group of [currentGroup,...groups.filter(g=>g!==currentGroup)]){
-   const s=shift(d,group,all),row=document.createElement('div');row.className='group-detail-row'+(group===currentGroup?' my-group':'');
-   const name=document.createElement('strong');name.textContent=group+'조';
-   const label=document.createElement('span');label.className='group-detail-shift';label.textContent=shiftName(s);
-   row.append(badge(s),name,label);$('group-day-rows').append(row);
+ function badge(s){
+  const span=make('span','group-shift '+s.kind+(s.noOT?' without-ot':''),s.short);
+  span.setAttribute('aria-hidden','true');
+  return span;
+ }
+ function summaryName(s){
+  if(language()==='ko')return s.label;
+  if(s.kind==='special-day'||s.kind==='special-night')return t(s.kind==='special-day'?'주특':'야특');
+  return s.label.length>7?s.short:s.label;
+ }
+ function updateSummary(){
+  const d=date(selected), mine=myGroupOn(d), h=holiday(selected), count=noteDays.get(selected);
+  const title=make('span','group-summary-title',local(d.getDate()+'일 ('+weekday(d)+')',weekday(d)+' '+d.getDate(),d.getDate()+'日 周'+weekday(d),d.getDate()+'日 ('+weekday(d)+')'));
+  const extra=h||(selected===renderedToday?t('오늘'):count?local('일정 '+count+'개',count+' events',count+'件事项','予定'+count+'件'):'');
+  if(extra)title.append(make('small',h?'holiday':'',extra));
+  const crew=make('span','group-summary-shifts');
+  for(const group of groups){
+   const s=shift(d,group);
+   const item=make('span',group===mine?'my-group':'');
+   const name=summaryName(s);
+   if(name.length>2 || s.noOT)crew.classList.add('stack');
+   item.append(make('b','',team(group)),make('strong',s.kind,name+(s.noOT?' −':'')));
+   item.setAttribute('aria-label',t(group+'조')+' '+s.full);
+   crew.append(item);
   }
+  summary.replaceChildren(title,crew);
+ }
+ function mark(root){
+  for(const cell of root.querySelectorAll('[data-date]')){
+   const active=cell.dataset.date===selected;
+   cell.classList.toggle('selected-date',active);
+   const button=cell.querySelector('.group-date');
+   if(button)button.setAttribute('aria-pressed',String(active));
+  }
+ }
+ // Each date is one keyboard stop. The entire column is also tappable, including all three shifts.
+ function makeWeek(first,detail=false){
+  const dates=Array.from({length:7},(_,i)=>offset(first,i));
+  const teams=dates.map(myGroupOn), sameTeam=teams.every(g=>g===teams[0]);
+  const table=make('table','group-week');
+  const header=table.createTHead().insertRow();
+  const corner=make('th','group-column');corner.scope='col';header.append(corner);
+  const body=table.createTBody();
+  const rows=groups.map(g=>{
+   const tr=body.insertRow();tr.dataset.group=g;
+   if(sameTeam && g===teams[0])tr.className='my-group';
+   const label=make('th','group-column',team(g));label.scope='row';
+   tr.append(label);return tr;
+  });
+  for(const [i,d] of dates.entries()){
+   const k=key(d), adjacent=!detail&&!sameMonth(d,currentCalDate), h=holiday(k);
+   const hide=adjacent&&document.body.dataset.prefAdjacent==='false';
+   const createCell=(tag)=>{
+    const cell=make(tag);cell.dataset.date=k;
+    if(adjacent)cell.classList.add('adjacent');
+    if(k===renderedToday)cell.classList.add('today');
+    return cell;
+   };
+   const th=createCell('th');th.scope='col';
+   const button=make('button','group-date');button.type='button';
+   if(HOLIDAYS[k] || !d.getDay())button.classList.add('sun');
+   else if(d.getDay()===6)button.classList.add('sat');
+   if(h)button.classList.add('holiday');
+   if(noteDays.has(k))button.classList.add('has-note');
+   if(k===renderedToday)button.setAttribute('aria-current','date');
+   if(detail)button.append(make('span','group-weekday',weekday(d)));
+   button.append(make('strong','',String(d.getDate())));
+   const description=[formatDay.format(d),h];
+   rows.forEach((tr,j)=>{
+    const g=groups[j],s=shift(d,g),td=createCell('td');
+    td.dataset.shift=s.type;
+    if(!sameTeam && teams[i]===g)td.classList.add('my-day');
+    if(!hide){
+     td.append(badge(s));td.setAttribute('aria-label',s.full);
+     description.push(t(g+'조')+' '+s.full);
+    }
+    tr.append(td);
+   });
+   button.setAttribute('aria-label',description.filter(Boolean).join(', '));
+   th.append(button);header.append(th);
+  }
+  return table;
+ }
+ function dayEvents(){
+  if(!showNotes())return [];
+  let items={};
+  try{items=JSON.parse(localStorage.getItem('shift_day_memo_items_v1')||'{}')||{}}catch{}
+  return calendarMessages({memos:dayMemos,items,events:window.DayScheduler?.begin()||{}},selected)
+   .concat(window.LinkedCalendarView?.forDay(selected)||[]);
+ }
+ function nextChange(d,g,s){
+  const family=shift=>shift.kind==='leave'?shift.type:shift.kind.replace(/^special-/,'');
+  for(let n=1;n<=31;n++){
+   const next=offset(d,n), other=shift(next,g);
+   if(family(s)===family(other))continue;
+   const day=next.getDate(),month=next.getMonth()+1;
+   const from=selected===renderedToday&&n===1?t('내일'):
+    local((sameMonth(next,d)?'':month+'월 ')+day+'일',month+'/'+day,month+'月'+day+'日',month+'月'+day+'日');
+   return local(from+'부터 ',from+' · ',from+'起 ',from+'から ')+summaryName(other);
+  }
+  return '';
+ }
+ function picture(s){
+  const tone=s.kind.includes('night')?'night':s.kind.includes('day')?'day':'off';
+  const tile=make('span','group-picture '+tone);
+  tile.setAttribute('aria-hidden','true');
+  tile.innerHTML=tone==='off'
+   ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h13v5a6.5 5 0 0 1-13 0Zm13 1h2a3 3 0 0 1 0 6h-2M2 20h19M5 4h10"/></svg>'
+   :'<svg viewBox="0 0 24 24"><use href="./assets/app-icons.svg?v=native-133#'+(tone==='day'?'PayDay':'PayNight')+'"/></svg>';
+  return tile;
+ }
+ function fillDay(rebuild=false){
+  const d=date(selected),mine=myGroupOn(d);
+  $('group-dialog-title').textContent=local('조별 근무표','Team schedules','各组班表','グループ勤務表');
+  if(rebuild)detailWeek.replaceChildren(makeWeek(weekStart,true));
+  mark(detailWeek);
+  $('group-day-title').textContent=formatDay.format(d);
+  $('group-day-caption').textContent=holiday(selected);
+  const now=new Date();
+  $('group-day-when').textContent=t(selected===renderedToday?'오늘':selected===key(offset(now,1))?'내일':selected===key(offset(now,-1))?'어제':'');
+  $('group-day-rows').replaceChildren(...groups.map(group=>{
+   const s=shift(d,group), row=make('div','group-detail-row'+(group===mine?' my-group':''));
+   const main=make('strong','group-detail-shift');
+   main.append(picture(s),make('span','',s.full));
+   row.append(make('b','',team(group)),main,make('small','',nextChange(d,group,s)));
+   return row;
+  }));
+  const host=$('group-day-events'),events=dayEvents();
+  host.hidden=!events.length;
+  host.replaceChildren(...events.map(event=>{
+   const entry=make('div',event.scheduled?'scheduled':'', [event.time,event.text].filter(Boolean).join(' '));
+   if(event.color)entry.style.setProperty('--event-tint',event.color);
+   return entry;
+  }));
+ }
+ function selectDay(d,rebuild=false){
+  selected=key(d);
+  if(!sameMonth(d,currentCalDate)){
+   currentCalDate=new Date(d.getFullYear(),d.getMonth(),1);
+   currentPayDate=new Date(currentCalDate);
+   renderCalendar();
+   return;
+  }
+  mark(weeks);updateSummary();
+  if(dialog.open)fillDay(rebuild);
  }
  function render(){
   if(document.body.dataset.view!=='groups')return;
-  const year=currentCalDate.getFullYear(),month=currentCalDate.getMonth(),start=new Date(year,month,1),count=new Date(year,month+1,0).getDate(),rows=Math.ceil((start.getDay()+count)/7),all=changes(),now=key(new Date());
-  renderedToday=now;
-  const monthTitle=$('group-month-title-text');
-  if(['test1','test3','test4'].includes(document.body.dataset.prefTheme))monthTitle.innerHTML=`<span class="theme-year">${year}년</span> <span class="theme-month">${month+1}월</span>`;
-  else monthTitle.textContent=year+'. '+String(month+1).padStart(2,'0');
-  $('group-month-title').setAttribute('aria-label',`${year}년 ${month+1}월 조별 근무 연도와 월 선택`);
-  const fragment=document.createDocumentFragment();
-  for(let week=0;week<rows;week++){
-   const dates=Array.from({length:7},(_,i)=>new Date(year,month,1-start.getDay()+week*7+i));
-   const card=document.createElement('section');card.className='group-week-card';card.dataset.week=String(week);
-   const heading=document.createElement('div');heading.className='group-week-heading';
-   const title=document.createElement('h2');title.id='group-week-heading-'+week;title.textContent=(week+1)+'주차';card.setAttribute('aria-labelledby',title.id);
-   const range=document.createElement('span'),first=dates.find(d=>d.getMonth()===month),last=[...dates].reverse().find(d=>d.getMonth()===month);
-   range.className='group-week-range';range.textContent=first.getDate()===last.getDate()?`${month+1}.${first.getDate()}`:`${month+1}.${first.getDate()} – ${month+1}.${last.getDate()}`;heading.append(title,range);card.append(heading);
-   const table=document.createElement('table');table.className='group-week';table.dataset.week=String(week);
-   const caption=document.createElement('caption');caption.className='sr-only';caption.textContent=`${year}년 ${month+1}월 ${week+1}번째 주 조별 근무`;table.append(caption);
-   const head=document.createElement('thead'),hr=document.createElement('tr'),corner=document.createElement('th');corner.scope='col';corner.className='group-column';corner.textContent='조';hr.append(corner);
-   dates.forEach((d,i)=>{
-    const k=key(d),adjacent=d.getMonth()!==month,h=HOLIDAYS[k],th=document.createElement('th');th.scope='col';th.dataset.date=k;th.className=(adjacent?'adjacent ':'')+(k===now?'today':'');
-    const button=document.createElement('button');button.type='button';button.className='group-date';button.setAttribute('aria-label',`${d.getMonth()+1}월 ${d.getDate()}일 ${weekdays[i]}요일${h?' '+h.name:''} 조별 근무 보기`);
-    const weekday=document.createElement('span');weekday.className='group-weekday '+(i===0?'sun':i===6?'sat':'');weekday.textContent=weekdays[i];
-    const number=document.createElement('strong');number.className=h?'holiday-number':'';number.textContent=d.getDate();
-    const holiday=document.createElement('small');holiday.textContent=h?h.name:k===now?'오늘':'';holiday.title=h?h.name:'';if(k===now&&!h)holiday.className='group-today-label';
-    if(k===now)button.setAttribute('aria-current','date');button.append(weekday,number,holiday);button.onclick=()=>openDay(k,button);th.append(button);hr.append(th);
-   });head.append(hr);table.append(head);
-   const body=document.createElement('tbody');
-   for(const group of groups){
-    const tr=document.createElement('tr');tr.dataset.group=group;if(group===currentGroup)tr.className='my-group';
-    const label=document.createElement('th');label.scope='row';const name=document.createElement('strong');name.textContent=group+'조';label.append(name);if(group===currentGroup){const mine=document.createElement('small');mine.className='group-mine-label';mine.textContent='내 조';label.append(mine);}label.className='group-column';tr.append(label);
-    dates.forEach(d=>{const k=key(d),s=shift(d,group,all),td=document.createElement('td');td.dataset.date=k;td.dataset.shift=s.type;if(d.getMonth()!==month)td.className='adjacent';if(k===now)td.classList.add('today');const button=document.createElement('button');button.type='button';button.className='group-cell';button.setAttribute('aria-label',`${d.getMonth()+1}월 ${d.getDate()}일 ${group}조 ${shiftName(s)}, 조별 근무 보기`);button.append(badge(s));button.onclick=()=>openDay(k,button);td.append(button);tr.append(td)});
-    body.append(tr);
-   }table.append(body);card.append(table);fragment.append(card);
+  const year=currentCalDate.getFullYear(),month=currentCalDate.getMonth();
+  const start=new Date(year,month,1), count=new Date(year,month+1,0).getDate();
+  const rows=Math.ceil((start.getDay()+count)/7);
+  renderedToday=key(new Date());
+  if(!selected||!sameMonth(date(selected),start)){
+   selected=sameMonth(new Date(),start)?renderedToday:key(new Date(year,month,Math.min(count,selected?date(selected).getDate():new Date().getDate())));
   }
-  $('group-weeks').replaceChildren(fragment);markDate();if(dialog.open)fillDay();
+  roster=changes();
+  shiftCache=new Map();
+  formatDay=new Intl.DateTimeFormat(document.documentElement.lang||'ko',{month:'long',day:'numeric',weekday:'long'});
+  // Reuse the personal projection, including ongoing, recurring and linked events.
+  noteDays=new Map();
+  if(showNotes())for(const notes of $('calendar-grid').querySelectorAll('.day-messages')){
+   noteDays.set(notes.closest('[data-date]').dataset.date,Number(notes.dataset.total));
+  }
+  const title=$('group-month-title-text');
+  title.replaceChildren(make('span','theme-year',year+'년'),make('span','theme-month',month+1+'월'));
+  $('group-month-title').setAttribute('aria-label',year+'년 '+(month+1)+'월 조별 근무 연도와 월 선택');
+  frame.querySelector('.group-weekdays').replaceChildren(...Array.from(weekdays,w=>make('span','group-weekday',w)));
+  const fragment=document.createDocumentFragment();
+  for(let week=0;week<rows;week++)fragment.append(makeWeek(offset(start,week*7-start.getDay())));
+  weeks.dataset.rows=String(rows);
+  weeks.replaceChildren(fragment);mark(weeks);updateSummary();
+  if(dialog.open)fillDay(true);
  }
- function changeMonth(delta){currentCalDate=new Date(currentCalDate.getFullYear(),currentCalDate.getMonth()+delta,1);selected='';renderCalendar()}
- function focusToday(behavior='instant'){
-  requestAnimationFrame(()=>{
-   if(document.body.dataset.view!=='groups')return;
-   const week=$('group-weeks').querySelector('thead .today')?.closest('.group-week-card');
-   const viewport=window.visualViewport,top=viewport?.offsetTop||0,bottom=top+(viewport?.height||innerHeight);
-   const nav=document.querySelector('.bottom-nav')?.getBoundingClientRect();
-   const visibleBottom=nav&&nav.height>0?Math.min(bottom,nav.top):bottom;
-   const header=document.querySelector('.reference-header'),headerInset=header?Math.max(0,parseFloat(getComputedStyle(header).top)||0):0;
-   const visibleTop=top+headerInset+(header?.getBoundingClientRect().height||0)+12;
-   const rect=week?.getBoundingClientRect();
-   const target=rect&&week.dataset.week!=='0'?scrollY+rect.top-visibleTop-Math.max(8,(visibleBottom-visibleTop-rect.height)/2):0;
-   window.scrollTo({top:Math.max(0,target),behavior});
-  });
+ function moveMonth(delta){
+  const old=date(selected),year=old.getFullYear(),month=old.getMonth()+delta;
+  selectDay(new Date(year,month,Math.min(old.getDate(),new Date(year,month+1,0).getDate())));
  }
- function today(){const now=new Date();currentCalDate=new Date(now.getFullYear(),now.getMonth(),1);selected=key(now);renderCalendar();focusToday(matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth')}
- window.ShiftUI.bindMonthSwipe($('group-weeks'),$('group-weeks'),changeMonth,{allowButtons:'.group-cell,.group-date'});
- $('group-weeks').addEventListener('keydown',event=>{if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();window.ShiftUI.slideMonth($('group-weeks'),event.key==='ArrowLeft'?-1:1,()=>changeMonth(event.key==='ArrowLeft'?-1:1))}});
- $('group-day-close').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
- dialog.addEventListener('close',()=>{const target=lastTrigger?.isConnected?lastTrigger:$('group-weeks').querySelector(`thead th[data-date="${selected}"] button`);target?.focus({preventScroll:true})});
- $('group-open-calendar').onclick=()=>{dialog.close();const d=date(selected);currentCalDate=new Date(d.getFullYear(),d.getMonth(),1);switchView('calendar');requestAnimationFrame(()=>document.querySelector(`.cal-day[data-date="${selected}"]`)?.scrollIntoView({block:'center'}))};
- window.addEventListener('storage',e=>{if(e.key===null||e.key==='shift_overrides_'+currentGroup){loadOverrides();renderCalendar()}else if(e.key?.startsWith('shift_overrides_'))render()});
- // Refresh today's column at local midnight and after returning from the background.
- function refreshDate(){if(!document.hidden&&renderedToday!==key(new Date()))render();}
+ function pageMonth(delta){window.ShiftUI.slideMonth(weeks,delta,()=>moveMonth(delta),true)}
+ function focusToday(){
+  window.scrollTo({top:0,behavior:'instant'});
+ }
+ function today(){
+  window.ShiftUI.finishMonth(weeks);
+  const now=new Date();
+  currentCalDate=new Date(now.getFullYear(),now.getMonth(),1);
+  currentPayDate=new Date(currentCalDate);
+  selected=key(now);renderCalendar();focusToday();
+ }
+ function moveWeek(delta){
+  weekStart=offset(weekStart,delta*7);
+  const target=offset(date(selected),delta*7);
+  selectDay(target,true);
+ }
+ function onDateClick(event){
+  const cell=event.target.closest('[data-date]');
+  if(!cell)return;
+  const restore=event.target.closest('button')===document.activeElement;
+  const target=event.currentTarget;
+  selectDay(date(cell.dataset.date));
+  if(restore)target.querySelector('button[aria-pressed=true]')?.focus({preventScroll:true});
+ }
+ weeks.addEventListener('click',onDateClick);
+ detailWeek.addEventListener('click',onDateClick);
+ $('group-prev').onclick=()=>pageMonth(-1);
+ $('group-next').onclick=()=>pageMonth(1);
+ window.ShiftUI.bindMonthSwipe(frame,weeks,moveMonth,{quick:true,allowButtons:'.group-date'});
+ window.ShiftUI.bindMonthSwipe($('group-detail-frame'),detailWeek,moveWeek,{quick:true,allowButtons:'.group-date'});
+ frame.addEventListener('keydown',event=>{
+  if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return;
+  event.preventDefault();pageMonth(event.key==='ArrowLeft'?-1:1);frame.focus({preventScroll:true});
+ });
+ summary.onclick=()=>{
+  weekStart=offset(date(selected),-3);
+  fillDay(true);dialog.showModal();dialog.scrollTop=0;$('group-day-close').focus({preventScroll:true});
+ };
+ $('group-day-close').onclick=()=>dialog.close();
+ dialog.addEventListener('close',()=>{
+  window.ShiftUI.finishMonth(detailWeek);
+  $('group-day-events').replaceChildren();
+  if(document.body.dataset.view==='groups')summary.focus({preventScroll:true});
+ });
+ $('group-open-calendar').onclick=()=>{
+  dialog.addEventListener('close',()=>{
+   switchView('calendar');
+   requestAnimationFrame(()=>{
+    const cell=$('calendar-grid').querySelector('.cal-day[data-date="'+selected+'"]');
+    (cell?.querySelector('.day-meta[role=button]')||cell)?.focus({preventScroll:true});
+    cell?.scrollIntoView({block:'nearest'});
+   });
+  },{once:true});
+  dialog.close();
+ };
+ let lastLanguage=language();
+ new MutationObserver(()=>{
+  if(lastLanguage!==language()){lastLanguage=language();render()}
+ }).observe(document.body,{attributes:true,attributeFilter:['data-ui-language']});
+ for(const id of ['pref-adjacent','pref-holidays','pref-memos']){
+  $(id).addEventListener('change',()=>queueMicrotask(render));
+ }
+ window.addEventListener('storage',e=>{
+  if(window.AccountSync && e.key)return;
+  if(!e.key||e.key==='shift_active_group'||e.key==='shift_salary_config_master')refreshAccountData();
+  else if(e.key.startsWith('shift_overrides_')){loadOverrides();renderCalendar();syncFromCalendar()}
+ });
+ window.addEventListener('pageshow',checkScheduledGroup);
+ window.addEventListener('focus',checkScheduledGroup);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkScheduledGroup()});
+ window.setInterval(checkScheduledGroup,60000);
+ function refreshDate(){
+  const now=key(new Date());
+  if(document.hidden)return;
+  const calendarChanged=$('calendar-grid').dataset.today!==now;
+  if(!calendarChanged&&now===renderedToday)return;
+  if(selected===renderedToday && !dialog.open && sameMonth(new Date(),currentCalDate))selected=now;
+  // The main calendar also drives the theme summary and active group grid.
+  if(calendarChanged)renderCalendar();else render();
+ }
+ window.addEventListener('pageshow',refreshDate);
  document.addEventListener('visibilitychange',refreshDate);window.addEventListener('focus',refreshDate);
- function midnight(){const now=new Date(),next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);setTimeout(()=>{refreshDate();midnight();},next-now+100);}
+ function midnight(){const now=new Date(),next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);setTimeout(()=>{refreshDate();midnight()},next-now+100)}
  midnight();window.GroupSchedule={render,today,focusToday};
 })();

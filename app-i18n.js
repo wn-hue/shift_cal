@@ -12,8 +12,8 @@
  function t(source,el,attribute=false){
   if(language==='ko')return source;
   const s=source.trim();let value=dict[s]?.[language],m;
-  if(el?.closest('.cal-weekdays,.group-weekday')&&'일월화수목금토'.includes(s)&&s.length===1)value=days[language]['일월화수목금토'.indexOf(s)];
-  if(!value&&el?.closest('.shift-badge,.stats-badge,.opt-btn,.group-shift,.attendance-pill')&&['주','야','휴'].includes(s))value={en:{주:'D',야:'N',휴:'Off'},zh:{주:'白',야:'夜',휴:'休'},ja:{주:'日',야:'夜',휴:'休'}}[language][s];
+  if(el?.closest('.cal-weekdays,.group-weekday,.gs-dow')&&'일월화수목금토'.includes(s)&&s.length===1)value=days[language]['일월화수목금토'.indexOf(s)];
+  if(!value&&el?.closest('.shift-badge,.stats-badge,.opt-btn,.group-shift,.attendance-pill,.gs-lbl')&&['주','야','휴'].includes(s))value={en:{주:'D',야:'N',휴:'Off'},zh:{주:'白',야:'夜',휴:'休'},ja:{주:'日',야:'夜',휴:'休'}}[language][s];
   // Keep compact calendar badges legible; titles and accessible names retain the full wording.
   if(!attribute&&el?.closest('.cal-grid .shift-badge')&&['test1','test3','test4'].includes(document.body.dataset.prefTheme)&&['주특','야특'].includes(s))value={en:{주특:'D+',야특:'N+'},zh:{주특:'白加',야특:'夜加'},ja:{주특:'日特',야특:'夜特'}}[language][s];
   if(!value&&s==='원')value=el?.closest('#pref-shape')?{en:'Circle',zh:'圆形',ja:'円'}[language]:{en:'KRW',zh:'韩元',ja:'ウォン'}[language];
@@ -23,15 +23,46 @@
   if(!value&&(m=s.match(/^(\d+)년 (\d+)월 급여$/)))value={en:`Pay · ${m[1]}.${m[2]}`,zh:`${m[1]}年${m[2]}月工资`,ja:`${m[1]}年${m[2]}月の給与`}[language];
   if(!value&&(m=s.match(/^(\d+)월 (\d+)일 ([일월화수목금토])요일$/))){const y=typeof currentCalDate==='undefined'?new Date().getFullYear():currentCalDate.getFullYear();value=new Intl.DateTimeFormat(languages[language][0],{month:'long',day:'numeric',weekday:'long'}).format(new Date(y,Number(m[1])-1,Number(m[2])));}
   if(!value&&(m=s.match(/^(\d{4})년 (\d{1,2})월$/)))value=new Intl.DateTimeFormat(languages[language][0],{year:'numeric',month:'long'}).format(new Date(Number(m[1]),Number(m[2])-1,1));
-  if(!value&&(m=s.match(/^(\d{1,2})월$/)))value=new Intl.DateTimeFormat(languages[language][0],{month:el?.matches?.('.payroll-recap-month')?'short':'long'}).format(new Date(2026,Number(m[1])-1,1));
+  if(!value&&(m=s.match(/^(\d{1,2})월$/)))value=new Intl.DateTimeFormat(languages[language][0],{month:el?.matches?.('.payroll-recap-month,#payroll-special-months th')?'short':'long'}).format(new Date(2026,Number(m[1])-1,1));
   if(!value&&(m=s.match(/^(\d+)년$/)))value={en:m[1],zh:m[1]+'年',ja:m[1]+'年'}[language];
   if(!value&&(m=s.match(/^([+−-]?[\d,]+(?:\.\d+)?)\s*원$/)))value={en:'KRW '+m[1],zh:m[1]+'韩元',ja:m[1]+'ウォン'}[language];
   if(!value&&(m=s.match(/^(\d+(?:\.\d+)?)일$/)))value={en:m[1]+(m[1]==='1'?' day':' days'),zh:m[1]+'天',ja:m[1]+'日'}[language];
-  if(!value&&(m=s.match(/^(좋아요|싫어요) (\d+)$/)))value=t(m[1])+' '+m[2];
+  if(!value&&(m=s.match(/^(좋아요|싫어요|아쉬워요) (\d+|—)$/)))value=t(m[1])+' '+m[2];
   if(!value&&(m=s.match(/^(.+) 스티커( 변경|를 저장했어요\.|가 붙어 있어요\.)$/))&&dict[m[1]])value=t(m[1])+{en:{' 변경':' · Change sticker','를 저장했어요.':' sticker saved.','가 붙어 있어요.':' sticker selected.'},zh:{' 변경':' · 更换贴纸','를 저장했어요.':'贴纸已保存。','가 붙어 있어요.':'贴纸已选中。'},ja:{' 변경':'・ステッカーを変更','를 저장했어요.':'のステッカーを保存しました。','가 붙어 있어요.':'のステッカーを選択中です。'}}[language][m[2]];
   if(!value&&(m=s.match(/^기본 (.+)$/)))value=t('기본')+' '+t(m[1]);
   if(!value&&(m=s.match(/^(.+) 스티커$/))&&dict[m[1]])value=t(m[1])+' '+t('스티커');
   const copy=(en,zh,ja)=>({en,zh,ja}[language]);
+  const votes=n=>copy(n+(n==='1'?' vote':' votes'),n+'票',n+'票');
+  if(!value&&(m=s.match(/^총 (\d+)표$/)))value=votes(m[1]);
+  if(!value&&(m=s.match(/^(조식|중식|석식|야식) (좋아요|아쉬워요|식단 평가)(?: (\d+)표)?$/)))value=t(m[1])+' '+t(m[2])+(m[3]?' '+votes(m[3]):'');
+  if(!value&&(m=s.match(/^남은 연차 ([\d.]+)일$/)))value=copy(m[1]+' days left','剩余年假 '+m[1]+' 天','残りの有休 '+m[1]+'日');
+  if(!value&&(m=s.match(/^(\d+)개 표시$/)))value=copy(m[1]+' shown','显示 '+m[1]+' 个',m[1]+'件表示');
+  if(!value&&(m=s.match(/^오늘 (\d+)개 완료$/)))value=copy(m[1]+' done today','今天完成 '+m[1]+' 项','今日 '+m[1]+' 件完了');
+  if(!value&&(m=s.match(/^남은 연차 ([\d.]+)일 × 하루 ([\d,]+)원$/)))value=copy(`${t(m[1]+'일')} remaining × KRW ${m[2]} per day`,`剩余 ${m[1]} 天 × 每天 ${m[2]} 韩元`,`残り${m[1]}日 × 1日${m[2]}ウォン`);
+  if(!value&&(m=s.match(/^(조식|중식|석식|야식) (\d{2}:\d{2}–\d{2}:\d{2})$/)))value=t(m[1])+' '+m[2];
+  if(!value&&(m=s.match(/^현재 ([ABC]조)$/)))value=copy(`Current: ${t(m[1])}`,`当前为${t(m[1])}`,`現在は${t(m[1])}`);
+  if(!value&&(m=s.match(/^([ABC]조) · (주간|야간|휴무)$/)))value=t(m[1])+' · '+t(m[2]);
+  if(!value&&(m=s.match(/^([ABC]조) · 변경 없음$/)))value=t(m[1])+' · '+copy('No change','不变','変更なし');
+  if(!value&&(m=s.match(/^([ABC]조)로 설정하기$/)))value=copy(`Use ${t(m[1])}`,`设为${t(m[1])}`,`${t(m[1])}に設定`);
+  if(!value&&(m=s.match(/^(\d+)월 (\d+)일부터 ([ABC]조)로 변경$/)))value=copy(`Switch to ${t(m[3])} from ${m[1]}/${m[2]}`,`${m[1]}月${m[2]}日起改为${t(m[3])}`,`${m[1]}月${m[2]}日から${t(m[3])}に変更`);
+  if(!value&&(m=s.match(/^(\d{4}-\d{2}-\d{2})부터 ([ABC]조)로 바뀌는 내역은 유지돼요\.$/)))value=copy(`The change to ${t(m[2])} on ${m[1]} stays in place.`,`保留${m[1]}变更为${t(m[2])}的记录。`,`${m[1]}から${t(m[2])}への変更は維持されます。`);
+  if(!value&&(m=s.match(/^(\d{4}-\d{2}-\d{2}) 변경 취소$/)))value=copy(`Undo change on ${m[1]}`,`撤销${m[1]}的变更`,`${m[1]}の変更を取り消す`);
+  if(!value&&(m=s.match(/^(\d{4}-\d{2}-\d{2}) 근무조 변경을 취소할까요\? 다음 변경일 전까지 이전 근무조를 적용해요\.$/)))value=copy(`Undo the team change on ${m[1]}? The previous team will apply until the next change.`,`撤销${m[1]}的班组变更吗？在下次变更前将沿用之前的班组。`,`${m[1]}の勤務組の変更を取り消しますか？次の変更日まで以前の勤務組を適用します。`);
+  if(!value&&(m=s.match(/^(\d+)월 (\d+)일 ([일월화수목금토])요일 ([ABC]조) (주간|야간|휴무)$/))){
+   const wd=days[language]['일월화수목금토'.indexOf(m[3])];
+   value=copy(`${wd} ${m[1]}/${m[2]}`,`${m[1]}月${m[2]}日 周${wd}`,`${m[1]}月${m[2]}日 ${wd}曜日`)+` · ${t(m[4])} · ${t(m[5])}`;
+  }
+  if(!value&&(m=s.match(/^([ABC]조) · 오늘 (주간|야간|휴무)$/)))value=copy(`${t(m[1])} · Today: ${t(m[2])}`,`${t(m[1])} · 今天${t(m[2])}`,`${t(m[1])}・今日の${t(m[2])}`);
+  if(!value&&(m=s.match(/^(주간|야간|휴무) (\d+)일 남음 · (\d+\/\d+)\(([일월화수목금토])\) (주간|야간|휴무)( 시작)?$/))){
+   const nextDay=days[language]['일월화수목금토'.indexOf(m[4])];
+   value=copy(`${t(m[1])} · ${t(m[2]+'일')} left · ${m[3]} (${nextDay}) ${t(m[5])}`,`${t(m[1])}还剩${m[2]}天 · ${m[3]}（${nextDay}）${t(m[5])}`,`${t(m[1])} 残り${m[2]}日・${m[3]}（${nextDay}）${t(m[5])}`);
+  }
+  if(!value&&(m=s.match(/^현재 사용 중인 근무조 \(([ABC]조)\)$/)))value=copy(`Current team (${t(m[1])})`,`当前班组（${t(m[1])}）`,`現在の勤務組（${t(m[1])}）`);
+  if(!value&&(m=s.match(/^([ABC]조)로 변경하기$/)))value=copy(`Switch to ${t(m[1])}`,`切换至${t(m[1])}`,`${t(m[1])}に変更`);
+  if(s==='일'&&el?.matches?.('.work-day-unit'))value=copy(el.previousElementSibling?.textContent==='1'?' day':' days','天','日');
+  if(!value&&(m=s.match(/^(\d{4})년 특근$/)))value=copy(m[1]+' total ·',m[1]+'年加班',m[1]+'年の休日出勤');
+  if(!value&&(m=s.match(/^(\d{1,2})\.(\d{1,2})–(\d{1,2})\.(\d{1,2}) 근무 기준$/)))value=copy(`Pay period ${m[1]}/${m[2]}–${m[3]}/${m[4]}`,`计薪期 ${m[1]}月${m[2]}日–${m[3]}月${m[4]}日`,`算定期間 ${m[1]}月${m[2]}日〜${m[3]}月${m[4]}日`);
+  if(!value&&(m=s.match(/^특근 (\d+일) · ([\d,]+원) 포함$/)))value=copy(`Includes extra shifts · ${t(m[1])} · ${t(m[2])}`,`包含加班 ${t(m[1])} · ${t(m[2])}`,`休日出勤 ${t(m[1])}・${t(m[2])}を含む`);
   if(!value&&(m=s.match(/^(\d{4})년 급여 결산( 보기)?$/)))value=m[2]?copy(`View the ${m[1]} pay recap`,`查看${m[1]}年薪资回顾`,`${m[1]}年の給与まとめを見る`):copy(`${m[1]} pay recap`,`${m[1]}年薪资回顾`,`${m[1]}年の給与まとめ`);
   if(!value&&(m=s.match(/^(\d{4})\. 1\. 1\.–12\. 31\.$/)))value=copy(`Jan 1–Dec 31, ${m[1]}`,`${m[1]}年1月1日至12月31日`,`${m[1]}年1月1日〜12月31日`);
   const date=(y,month,day)=>new Intl.DateTimeFormat(languages[language][0],{month:'long',day:'numeric',weekday:'short',...(y?{year:'numeric'}:{})}).format(new Date(Number(y)||2026,Number(month)-1,Number(day)));
@@ -111,9 +142,19 @@
  // Reading a translated select label must not turn its display text into the next source.
  function sourceText(element){const walker=document.createTreeWalker(element,NodeFilter.SHOW_TEXT);let node,result='';while(node=walker.nextNode()){const record=sources.get(node);result+=record&&node.nodeValue===record.rendered?record.source:node.nodeValue;}return result;}
  function observe(){observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-label','placeholder','title','alt']})}
+ let hasTranslated=false;
  function refresh(){
   if(frame){cancelAnimationFrame(frame);frame=0;}observer.disconnect();
   document.documentElement.lang=languages[language][0];document.body.dataset.uiLanguage=language;
+  // Korean is the source language. Until a translation is actually applied,
+  // there is no need to rescan every label after every calendar or timer update.
+  if(language!=='ko')hasTranslated=true;
+  if(hasTranslated)translateDocument();
+  const label=document.getElementById('settings-language-name');if(label)label.textContent=languages[language][1];
+  document.querySelectorAll('[data-language]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.language===language)));
+  if(hasTranslated)observe();
+ }
+ function translateDocument(){
   const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;
   while(node=walker.nextNode()){
    const el=node.parentElement;if(!el||el.closest(skip)||el.tagName==='OPTION'&&!el.hasAttribute('value'))continue;
@@ -127,9 +168,6 @@
    for(const name of ['aria-label','placeholder','title','alt'])if(el.hasAttribute(name)){const value=el.getAttribute(name);let r=records[name];if(!r||value!==r.rendered)r={source:value};r.rendered=t(r.source,el,true);if(r.rendered!==value)el.setAttribute(name,r.rendered);records[name]=r;}
    attrs.set(el,records);
   }
-  const label=document.getElementById('settings-language-name');if(label)label.textContent=languages[language][1];
-  document.querySelectorAll('[data-language]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.language===language)));
-  observe();
  }
  const observer=new MutationObserver(()=>{if(!frame)frame=requestAnimationFrame(refresh)});
  function setLanguage(next){
@@ -140,5 +178,13 @@
  }
  for(const method of ['alert','confirm']){const original=window[method].bind(window);window[method]=message=>original(t(String(message)))}
  window.addEventListener('storage',e=>{if(e.key==='shift_display_language'){language=languages[e.newValue]?e.newValue:'ko';refresh()}});
- window.AppI18n={setLanguage,refresh,t,sourceText,get language(){return language}};refresh();
+ const calendarFormats=new Map();
+ function calendarDate(key){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(key))return key;
+  const date=new Date(key+'T12:00:00+09:00');
+  if(!Number.isFinite(date.getTime()))return key;
+  if(!calendarFormats.has(language))calendarFormats.set(language,new Intl.DateTimeFormat(languages[language][0],{timeZone:'Asia/Seoul',dateStyle:'long'}));
+  return calendarFormats.get(language).format(date);
+ }
+ window.AppI18n={calendarDate,setLanguage,refresh,t,sourceText,get language(){return language}};refresh();
 })();

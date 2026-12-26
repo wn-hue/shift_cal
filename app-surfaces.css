@@ -374,7 +374,6 @@ body:not([data-pref-theme=dark])[data-view=all]{background:#f7f9fb}
 #view-all .menu-brand-icon{width:38px;height:38px;border-radius:12px}
 #view-all .menu-brand-subtitle{grid-column:1/-1;grid-row:2;font-size:11px;letter-spacing:-.2px;color:var(--menu-sub);margin:3px 0 0 1px;line-height:1.6}
 #view-all .account-sheet-open{grid-column:2;grid-row:1;background:transparent;border:1px solid var(--menu-line);font-size:11px;padding:8px 11px;min-height:40px}
-#view-all .menu-preferences{grid-column:3;grid-row:1;background:transparent;width:40px;height:40px}
 #view-all #menu-group-settings{position:relative;border:1px solid var(--menu-line);border-radius:20px;padding:18px;gap:13px;box-shadow:0 2px 4px #182b4a02}
 #view-all #menu-group-settings .drawer-section-label{font-size:13px;font-weight:600;gap:9px}
 #view-all #menu-group-settings .drawer-section-label svg{padding:0;width:20px;height:20px;background:transparent;border-radius:0;color:var(--menu-sub)}
@@ -412,3 +411,48 @@ body[data-pref-theme=dark] #view-all .menu-group-choices button[aria-pressed=tru
 #lost-found-dialog .life-header{isolation:isolate}
 #lost-found-dialog .life-header::before{content:'';position:absolute;inset:-24px -24px 0;background:var(--ui-page);z-index:-1;pointer-events:none}
 #lost-found-dialog.lost-inline-writing>:is(#lost-intro,#lost-auth,.lost-toolbar){display:none!important}
+
+/* The same compact sections as the native More screen. */
+#view-all .all-topline { grid-template-columns: minmax(0, 1fr) auto; }
+#view-all .menu-brand-icon, #view-all .menu-brand-subtitle, #view-all #account-sheet-label { display: none; }
+#view-all .account-sheet-open { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; }
+#view-all .profile-photo-header { width: 42px; height: 42px; }
+#view-all .app-menu-card { padding: 14px 18px 8px; }
+#view-all .app-menu-card > h2 { margin: 0 0 4px; }
+#view-all .app-menu-card :is(.life-entry,.group-summary) { min-height: 52px; padding: 8px 0; border: 0; }
+#view-all .app-menu-card .group-summary { gap: 14px; }
+#view-all .app-menu-card .group-selection-status { margin: 0; }
+#view-all .app-menu-card .group-selection-status:empty { display: none; }
+#view-all .app-menu-card #onboarding-reopen { width: 100%; text-align: left; border-radius: 0; margin: 0; }
+#view-all .app-menu-card #onboarding-reopen { display: flex; padding-inline: 0; }
+#view-all .app-menu-card .menu-linked-settings { margin: 0; padding: 0; background: transparent; }
+#view-all .menu-linked-settings > summary { list-style: none; cursor: pointer; }
+#view-all .menu-linked-settings > summary::-webkit-details-marker { display: none; }
+#view-all .menu-linked-settings .all-shortcut-grid { padding-inline-start: 44px; }
+#view-all .menu-linked-settings .all-shortcut { min-height: 48px; padding-block: 6px; }
+
+#modal-calendar-link .modal-sheet { gap: 10px; }
+#modal-calendar-link .calendar-export-preview, #modal-calendar-link .calendar-export-destinations,
+#modal-calendar-link .calendar-export-options { padding: 12px 14px; }
+#calendar-link-group { margin-inline-start: .75em; color: var(--ui-muted); }
+.calendar-export-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: .75em; }
+.calendar-export-day { display: grid; justify-items: center; gap: 2px; padding-block: 4px; min-width: 0; font-size: .8em; }
+.calendar-export-day .group-shift { font-size: .85em; min-width: 0; }
+.calendar-export-destinations { border: 0; }
+.calendar-export-destinations legend { padding-inline: 4px; font-weight: 650; }
+.calendar-export-destinations label, .calendar-export-options label { display: flex; gap: 10px; align-items: center; min-height: 44px; cursor: pointer; }
+.calendar-export-destinations input, .calendar-export-options label input { margin-inline-start: auto; }
+.calendar-export-brand { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; background: var(--ui-field); }
+.calendar-export-brand svg { width: 22px; height: 22px; }
+#share-calendar-open { width: 100%; margin-block: 6px; }
+
+#yearly-work-recap { color: var(--ui-ink); background: var(--ui-card); }
+.recap-year-choice { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; }
+.recap-year-choice select { font: inherit; padding: 8px 12px; border-radius: 10px; }
+.work-recap-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.work-recap-metrics > div { background: var(--ui-field); color: var(--ui-ink); border-radius: 12px; padding: 12px; }
+.work-recap-metrics dt { font-size: .82em; color: var(--ui-muted); }
+.work-recap-metrics dd { margin: 4px 0 0; font-size: 1.25em; font-weight: 700; }
+#view-all .app-menu-card > h2 { display: block; }
+#view-all .app-menu-card .group-summary { grid-template-columns: 30px minmax(0, 1fr) minmax(0, 1fr); }
+#view-all .app-menu-card .upcoming-menu-chevron { display: none; }

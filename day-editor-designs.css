@@ -21,6 +21,7 @@ body[data-pref-theme=dark] #modal-override#modal-override[data-editor-design] {
 body[data-pref-theme] #modal-override#modal-override[data-editor-design] > .override-sheet {
   display: flex;
   flex-direction: column;
+  align-self: flex-end;
   height: auto;
   min-height: 0;
   max-height: min(100%, 660px, var(--editor-sheet-limit, 88dvh));
@@ -212,7 +213,7 @@ body[data-pref-theme] #modal-override#modal-override[data-editor-design] #work-p
   background: transparent;
 }
 #modal-override[data-editor-design] .design-extra,
-#modal-override[data-editor-design] .design-attendance {
+#modal-override[data-editor-design] :is(.design-attendance, .design-holiday) {
   width: 100%;
   border: 0;
   border-radius: 18px;
@@ -325,7 +326,7 @@ body[data-pref-theme] #modal-override#modal-override[data-editor-design] :is(#wo
 #modal-override[data-editor-design] [aria-pressed=true] .selection-check svg {
   visibility: visible;
 }
-#modal-override[data-editor-design] .design-attendance {
+#modal-override[data-editor-design] :is(.design-attendance, .design-holiday) {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -334,12 +335,12 @@ body[data-pref-theme] #modal-override#modal-override[data-editor-design] :is(#wo
   text-align: start;
   cursor: pointer;
 }
-#modal-override[data-editor-design] .design-attendance svg {
+#modal-override[data-editor-design] :is(.design-attendance, .design-holiday) svg {
   flex: 0 0 20px;
   height: 20px;
   color: #168374;
 }
-#modal-override[data-editor-design] .design-attendance small {
+#modal-override[data-editor-design] :is(.design-attendance, .design-holiday) small {
   margin-inline-start: auto;
   color: var(--ed-sub);
   font-size: 12px;
@@ -396,8 +397,13 @@ body[data-pref-theme] #attendance-picker .sheet-dismiss-handle {
   justify-content: space-between;
   gap: 8px;
 }
-#attendance-picker header { flex: none; }
-#attendance-picker h2 { margin: 0; font-size: 18px; }
+#attendance-picker header {
+  flex: none;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  margin-inline: -8px;
+}
+#attendance-picker h2 { margin: 0; font-size: 18px; text-align: center; }
 #attendance-picker header button,
 .attendance-picker-meta button {
   min-width: 44px;
@@ -409,7 +415,7 @@ body[data-pref-theme] #attendance-picker .sheet-dismiss-handle {
   font: inherit;
   cursor: pointer;
 }
-#attendance-picker header button { font-size: 22px; }
+#attendance-picker header button { display: grid; place-items: center; padding: 0; }
 .attendance-picker-meta { color: var(--ed-sub); font-size: 12px; }
 .attendance-picker-meta button {
   padding: 0 4px;
@@ -438,4 +444,38 @@ body[data-pref-theme] #modal-override#modal-override[data-editor-design] #attend
 }
 @media (prefers-reduced-motion: reduce) {
   #modal-override[data-editor-design] #design-ot-toggle > span { transition: none; }
+}
+
+#modal-override[data-editor-design] .design-holiday-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: #16a08518;
+}
+#modal-override[data-editor-design] .design-holiday-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #ea404d;
+}
+#modal-override[data-editor-design] .design-special {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 10px;
+  padding: 12px 14px;
+}
+#modal-override[data-editor-design] .design-special .design-overtime {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+#modal-override[data-editor-design] #design-special-state {
+  grid-column: 1;
+  margin: 0;
+  font-size: 14px;
+}
+#modal-override[data-editor-design] :is(.design-attendance, .design-holiday) strong {
+  font-size: 15px;
+  font-weight: 600;
 }

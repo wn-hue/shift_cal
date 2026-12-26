@@ -20,7 +20,7 @@
    Object.assign(document.body.style,savedBody);
    window.scrollTo({top:scrollYBefore,left:0,behavior:'instant'});
    for(const name of ['height','width','top','left'])overlay.style.removeProperty('--memo-viewport-'+name);
-   overlay.style.removeProperty('--editor-sheet-limit');delete overlay.dataset.editorKeyboard;delete overlay.dataset.editorFocus;keyboardOpen=false;
+   overlay.style.removeProperty('--editor-sheet-limit');delete overlay.dataset.memoExpanded;delete overlay.dataset.editorKeyboard;delete overlay.dataset.editorFocus;keyboardOpen=false;
   }
  }
  function fit(){
@@ -40,7 +40,13 @@
   const focused=document.activeElement,editing=overlay.contains(focused)&&focused.matches('input,textarea,select,[contenteditable=true]');
   const height=viewport?.height||innerHeight;
   if(!editing&&!keyboardOpen)normalHeight=height;
+  const wasOpen=keyboardOpen;
   keyboardOpen=(editing||keyboardOpen)&&normalHeight-height>120;
+  const inline=focused.id==='memo-inline-input';
+  // Android can dismiss the keyboard while leaving the textarea focused.
+  if(inline && wasOpen && !keyboardOpen)focused.blur();
+  const expand=inline && document.activeElement===focused;
+  overlay.dataset.memoExpanded=String(expand);
   // Opening the keyboard during the entry animation must not translate the sheet below it.
   if(keyboardOpen)overlay.querySelector('.override-sheet').getAnimations().forEach(animation=>animation.cancel());
   const values={height,width:viewport?.width||innerWidth,top:viewport?.offsetTop||0,left:viewport?.offsetLeft||0};
@@ -50,7 +56,7 @@
   // Only cap the available viewport. CSS lays out the real content at its intrinsic height.
   // Measuring a panel that is hidden or mid-layout can report zero and clip every choice below the tabs.
   const restingLimit=normalHeight<540?normalHeight-24:overlay.dataset.editorDesign==='toss'?Math.min(720,normalHeight*.84):overlay.dataset.editorDesign?normalHeight-Math.max(12,parseFloat(getComputedStyle(overlay).getPropertyValue('--editor-top-inset'))||0):Math.min(740,normalHeight*.78);
-  const limit=Math.ceil(Math.max(0,keyboardOpen?height-12:Math.min(restingLimit,height)));
+  const limit=Math.ceil(Math.max(0,(keyboardOpen||expand)?height-12:Math.min(restingLimit,height)));
   if(limit!==previousLimit){previousLimit=limit;overlay.style.setProperty('--editor-sheet-limit',limit+'px');}
   // Scroll the editable pane, never the fixed sheet or its backdrop, to reveal a field.
   if(keyboardOpen&&editing&&content.contains(focused)){

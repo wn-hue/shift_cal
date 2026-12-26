@@ -40,12 +40,8 @@ body:is([data-pref-theme=test1],[data-pref-theme=test3],[data-pref-theme=test4])
 body:is([data-pref-theme=test1],[data-pref-theme=test3],[data-pref-theme=test4]) .theme-year { color:var(--test-muted); font-size:13px; font-weight:550; line-height:20px; letter-spacing:0; }
 body:is([data-pref-theme=test1],[data-pref-theme=test3],[data-pref-theme=test4]) .theme-month { font-size:32px; font-weight:750; line-height:42px; letter-spacing:-1.2px; }
 body:is([data-pref-theme=test1],[data-pref-theme=test3],[data-pref-theme=test4]) .header-calendar-actions { gap:2px; align-items:center; }
-body:is([data-pref-theme=test1],[data-pref-theme=test3],[data-pref-theme=test4]) .header-calendar-actions .icon-button:not(.weather-trigger) { width:44px; min-width:44px; height:44px; padding:11px; border:0; border-radius:16px; background:transparent; color:var(--test-copy); }
-body:is([data-pref-theme=test1],[data-pref-theme=test3],[data-pref-theme=test4]) .header-calendar-actions .icon-button:not(.weather-trigger) svg { width:22px; height:22px; stroke-width:1.7; }
-body:is([data-pref-theme=test1],[data-pref-theme=test3],[data-pref-theme=test4]) .header-calendar-actions .weather-trigger { min-width:48px; min-height:44px; height:auto; padding:5px; color:var(--test-copy); }
-body:is([data-pref-theme=test1],[data-pref-theme=test3],[data-pref-theme=test4]) #weather-temperature { font-size:15px; font-weight:550; font-variant-numeric:tabular-nums; }
-body:is([data-pref-theme=test1],[data-pref-theme=test3],[data-pref-theme=test4]) #weather-icon { font-size:19px; }
-body:is([data-pref-theme=test1],[data-pref-theme=test3],[data-pref-theme=test4]) #weather-alert { max-width:100px; white-space:normal; overflow-wrap:anywhere; font-size:9px; line-height:12px; }
+body:is([data-pref-theme=test1],[data-pref-theme=test3],[data-pref-theme=test4]) .header-calendar-actions .icon-button { width:44px; min-width:44px; height:44px; padding:11px; border:0; border-radius:16px; background:transparent; color:var(--test-copy); }
+body:is([data-pref-theme=test1],[data-pref-theme=test3],[data-pref-theme=test4]) .header-calendar-actions .icon-button svg { width:22px; height:22px; stroke-width:1.7; }
 body:is([data-pref-theme=test1],[data-pref-theme=test3],[data-pref-theme=test4])[data-view=calendar] #view-calendar .calendar-card { margin:10px 0 12px; padding:0 8px 12px; background:var(--test-surface); border:1px solid #ffffffb3; border-radius:var(--theme-card-radius); box-shadow:0 4px 18px #25304904; overflow:hidden; }
 body:is([data-pref-theme=test1],[data-pref-theme=test3],[data-pref-theme=test4]) #view-calendar .cal-weekdays { padding:16px 0 12px; font-size:12px; font-weight:550; line-height:18px; color:var(--test-muted); }
 body:is([data-pref-theme=test1],[data-pref-theme=test3],[data-pref-theme=test4]) .cal-grid { gap:0; background:transparent; }
@@ -83,7 +79,7 @@ body:is([data-pref-theme=test1],[data-pref-theme=test3],[data-pref-theme=test4])
 body:is([data-pref-theme=test1],[data-pref-theme=test3],[data-pref-theme=test4]) .cal-grid .memo-tag { word-break:keep-all; overflow-wrap:anywhere; }
 /* Test 1: a strong month anchor, quiet rows, and useful blue feedback. */
 body[data-pref-theme=test1] .theme-month { font-weight:800; }
-body[data-pref-theme=test1] .header-calendar-actions .icon-button:not(.weather-trigger) { background:#fff; border-radius:15px; }
+body[data-pref-theme=test1] .header-calendar-actions .icon-button { background:#fff; border-radius:15px; }
 body[data-pref-theme=test1] .header-calendar-actions { gap:4px; }
 body[data-pref-theme=test1] .cal-grid .memo-tag { background:#f2f5f9; }
 body[data-pref-theme=test1] .nav-capsule { border-radius:26px; }
@@ -92,7 +88,7 @@ body[data-pref-theme=test1] .bottom-nav .nav-item.active .nav-visual { border-ra
 body[data-pref-theme=test3] .theme-year { color:var(--test-accent); font-weight:500; }
 body[data-pref-theme=test3] .theme-month { font-size:34px; font-weight:700; letter-spacing:-1.5px; }
 body[data-pref-theme=test3] .header-calendar-actions { padding:2px; border:1px solid #e4e4e9; border-radius:26px; background:#ffffffb3; }
-body[data-pref-theme=test3] .header-calendar-actions .icon-button:not(.weather-trigger) { color:var(--test-accent); border-radius:50%; }
+body[data-pref-theme=test3] .header-calendar-actions .icon-button { color:var(--test-accent); border-radius:50%; }
 body[data-pref-theme=test3][data-view=calendar] #view-calendar .calendar-card { border-color:#e7e7ec; box-shadow:0 2px 8px #1c1c1e03; }
 body[data-pref-theme=test3] .cal-grid .day-meta { justify-content:center; }
 body[data-pref-theme=test3] .cal-grid .cal-day.holiday .day-meta { justify-content:flex-start; }
@@ -103,7 +99,7 @@ body[data-pref-theme=test3] .bottom-nav .nav-item.active .nav-visual { backgroun
 body[data-pref-theme=test3] .bottom-nav .nav-item svg { stroke-width:1.65; }
 /* Test 3: a warm paper surface and compact, friendly message-like details. */
 body[data-pref-theme=test4] .theme-month { background:linear-gradient(transparent 76%,#fee785 76%,#fee785 94%,transparent 94%); }
-body[data-pref-theme=test4] .header-calendar-actions .icon-button:not(.weather-trigger) { background:#fffefa; border:1px solid #ede8df; border-radius:50%; }
+body[data-pref-theme=test4] .header-calendar-actions .icon-button { background:#fffefa; border:1px solid #ede8df; border-radius:50%; }
 body[data-pref-theme=test4][data-view=calendar] #view-calendar .calendar-card { padding-top:8px; border-color:#ebe7df; box-shadow:0 5px 16px #5b473408; }
 body[data-pref-theme=test4] #view-calendar .cal-weekdays { padding:9px 0; margin:0 0 5px; border-radius:20px; background:#f4f1e9; }
 body[data-pref-theme=test4] #view-calendar .cal-grid .cal-day { border-bottom:0; }
@@ -134,7 +130,7 @@ body:is([data-pref-theme=test1],[data-pref-theme=test3],[data-pref-theme=test4])
  body:is([data-pref-theme=test1],[data-pref-theme=test3],[data-pref-theme=test4]) .bottom-nav { padding-left:12px; padding-right:12px; }
  body:is([data-pref-theme=test1],[data-pref-theme=test3],[data-pref-theme=test4]) .cal-grid .holiday-bar { font-size:7px; }
 }
-/* Let the title and weather/actions keep their intrinsic width, rather than overlap. Warmth shares this sizing contract. */
+/* Let the title and actions keep their intrinsic width, rather than overlap. Warmth shares this sizing contract. */
 body:is([data-pref-theme=test],[data-pref-theme=test1],[data-pref-theme=test3],[data-pref-theme=test4]):is([data-view=calendar],[data-view=groups]) .reference-header{flex-wrap:wrap;column-gap:8px;row-gap:4px;overflow:visible}
 body:is([data-pref-theme=test],[data-pref-theme=test1],[data-pref-theme=test3],[data-pref-theme=test4]) .header-title-area{flex:1 0 max-content;min-width:0;max-width:100%;padding:3px 4px;box-sizing:border-box;overflow:visible}
 body:is([data-pref-theme=test],[data-pref-theme=test1],[data-pref-theme=test3],[data-pref-theme=test4]) .reference-header .month-title-btn{max-width:100%;min-height:44px;padding:4px 2px;box-sizing:border-box;line-height:1.35;border-radius:10px;white-space:normal;overflow:visible;text-align:left}

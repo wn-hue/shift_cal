@@ -1,0 +1,88 @@
+/* The date-first crew editor shares the calendar's existing sheet theme tokens. */
+body[data-pref-theme] #settings-options[data-sheet-kind=group] {
+  --crew-line:light-dark(#d8d9dd,#454951);
+  --crew-red:light-dark(#c03f5c,#ff8099);
+  --crew-soft:color-mix(in srgb,var(--gs-accent) 10%,var(--gs-sheet));
+  background:var(--gs-soft)!important;
+  padding:0 clamp(12px,4vw,18px) max(20px,env(safe-area-inset-bottom))!important;
+  height:var(--sheet-limit,88dvh);
+  text-align:left;
+}
+#settings-options[data-sheet-kind=group] .sheet-dismiss-handle {height:20px;min-height:20px;margin:0}
+#settings-options[data-sheet-kind=group] .settings-options-heading {
+  position:relative;min-height:44px;align-items:center;justify-content:center;text-align:center;margin:0 0 13px;
+}
+#settings-options[data-sheet-kind=group] #settings-options-title {font-size:16px;margin:0}
+#settings-options[data-sheet-kind=group] .gs-close {
+  position:absolute;left:0;width:44px;height:44px;color:var(--gs-ink);background:var(--gs-sheet);
+}
+#settings-options[data-sheet-kind=group] #settings-options-body {display:grid;grid-template-columns:minmax(0,1fr);gap:13px}
+#settings-options .crew-card {
+  display:grid;grid-template-columns:minmax(0,1fr);gap:12px;background:var(--gs-sheet);
+  padding:clamp(12px,3.8vw,16px);border-radius:21px;line-height:1.35;font-size:14px;color:var(--gs-ink);
+}
+#settings-options .crew-card strong {font-size:15px;font-weight:650;letter-spacing:-.025em}
+#settings-options .crew-line,#settings-options .crew-date {
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+}
+#settings-options .crew-line {justify-content:space-between}
+#settings-options .crew-card [hidden] {display:none!important}
+#settings-options .crew-input {
+  margin-left:auto;min-width:0;max-width:100%;width:auto;min-height:36px;height:36px;line-height:34px;
+  padding:0 10px;box-sizing:border-box;border:0;border-radius:20px;font:inherit;font-size:16px;
+  color:var(--gs-ink)!important;background:var(--gs-soft)!important;cursor:pointer;
+}
+#settings-options .crew-input::-webkit-date-and-time-value {text-align:center;line-height:34px}
+#settings-options .crew-card .gs-rhythm-sub,#settings-options .crew-current,#settings-options .crew-card .gs-rhythm-head span {
+  color:var(--gs-muted);font-size:11px;line-height:1.45;margin:0;
+}
+#settings-options .crew-card .gs-seg {margin:0;border:0;border-radius:15px;gap:3px}
+#settings-options .crew-card .gs-seg-btn {min-height:44px;border-radius:12px;font-weight:500}
+#settings-options .crew-card .gs-seg-btn[aria-selected=true] {font-weight:700;box-shadow:none}
+#settings-options .crew-week,#settings-options .crew-toggle {border-top:1px solid var(--crew-line);padding-top:12px}
+#settings-options .crew-week {display:grid;gap:12px}
+#settings-options .crew-week .gs-rhythm-head {margin:0}
+#settings-options .crew-week .gs-strip {gap:0}
+#settings-options .crew-week .gs-day {
+  gap:6px;padding:0;color:var(--gs-muted);
+}
+#settings-options .crew-week [data-day=일] {color:light-dark(#e62c38,#ff817f)}
+#settings-options .crew-week [data-day=토] {color:var(--gs-accent-ink)}
+#settings-options .crew-week .gs-dow {font-size:12px;color:inherit;font-weight:500}
+#settings-options .crew-day-box {
+  display:grid;justify-items:center;gap:5px;width:100%;border-radius:12px;padding:6px 0;
+}
+#settings-options .crew-day-box .gs-num {font-size:15px;color:inherit;font-weight:500}
+#settings-options .gs-day:first-child .crew-day-box {background:var(--crew-soft)}
+#settings-options .gs-day:first-child .gs-num {color:var(--gs-accent-ink);font-weight:700}
+#settings-options .crew-day-box .gs-lbl {
+  display:grid;place-items:center;font-size:12px;width:25px;height:25px;border-radius:50%;
+}
+#settings-options .crew-day-box .gs-lbl.day {background:var(--clean-day,var(--gs-day-bar));color:var(--clean-day-ink,#171c24)}
+body:is([data-pref-theme=current],[data-pref-theme=dark]) #settings-options .crew-day-box .day {background:#ffd600}
+#settings-options .crew-day-box .gs-lbl.night {background:var(--clean-night,var(--gs-night-bar));color:var(--clean-night-ink,light-dark(#fff,#14151a))}
+#settings-options .crew-day-box .gs-lbl.off {color:var(--crew-red)}
+#settings-options[data-sheet-kind=group] .gs-cta.is-current {background:var(--gs-sheet)}
+#settings-options[data-sheet-kind=group] .gs-foot {margin:0}
+#settings-options .crew-toggle {cursor:pointer}
+#settings-options .crew-toggle input {
+  appearance:none;width:60px;height:30px;padding:3px;margin:0;background:light-dark(#c7c7cc,#4d4d51);
+  border:0;border-radius:20px;cursor:pointer;
+}
+#settings-options .crew-toggle input::before {
+  content:"";display:block;width:24px;height:24px;background:white;border-radius:50%;
+}
+#settings-options .crew-toggle input:checked {background:var(--gs-accent)}
+#settings-options .crew-toggle input:checked::before {transform:translateX(30px)}
+#settings-options .crew-line button {
+  min-height:44px;padding:0;background:none;border:0;font:inherit;cursor:pointer;
+}
+#settings-options .crew-jump {
+  display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums;color:inherit;flex:1;flex-wrap:wrap;
+}
+#settings-options :is(.crew-undo,.crew-pending) {color:var(--gs-accent-ink)}
+@media(max-width:360px){
+  #settings-options .crew-date {gap:5px}
+  #settings-options .crew-date strong {font-size:13px}
+  #settings-options .crew-input {max-width:145px;padding:0 6px}
+}

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>교대생활 가이드 · 근무 루틴</title>
+<meta name="description" content="교대근무 출근 준비와 통근버스 정류장 검색, 주간·야간 휴게 및 식사 시간, 퇴근 후 휴식 팁을 확인하세요.">
+<link rel="canonical" href="https://20261104.xyz/shift-life-guide">
+<link rel="icon" href="/work-routine-icon.png">
+<link rel="stylesheet" href="/life-feature.css?v=68f163d2ea944997652a3361">
+<style>
+main { padding-block: 20px 28px; }
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(78px, 30%);
+  align-items: center;
+  gap: 6px;
+  padding: 20px 16px 20px 20px;
+  border-radius: var(--radius);
+  background: var(--tint);
+}
+.hero-art { width: 100%; height: auto; max-width: 132px; justify-self: end; }
+.hero .intro { max-width: 20ch; }
+
+.steps { margin-top: 12px; padding-inline: 18px; background: var(--surface); border-radius: var(--radius); }
+.step {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  padding: 16px 0;
+}
+.step + .step { border-top: 1px solid var(--line); }
+.step-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--control);
+  background: var(--page);
+  color: var(--blue);
+}
+.step h2 { margin-bottom: 4px; }
+.step p { color: var(--sub); font-size: .875rem; line-height: 1.6; }
+.step p + p { margin-top: 5px; }
+.step .route { margin-top: 10px; }
+.schedule { margin-top: 4px; }
+.route a, .schedule summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: var(--control);
+  background: var(--tint);
+  color: var(--blue);
+  font-size: .875rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+.schedule summary {
+  padding-inline: 0 3px;
+  background: transparent;
+  list-style: none;
+  cursor: pointer;
+}
+.route .route-icon, .schedule summary img { flex: none; padding: 4px; border-radius: 9px; background: var(--page); }
+.route .route-icon { color: #2579e7; }
+.route .chevron, .schedule .chevron { margin-inline-start: auto; }
+.schedule summary::-webkit-details-marker { display: none; }
+.schedule[open] .chevron { rotate: 180deg; }
+.schedule:not([open]) .summary-close, .schedule[open] .summary-open { display: none; }
+.break-times { display: grid; gap: 8px; margin-top: 4px; }
+.break-panel { min-width: 0; background: var(--page); border-radius: var(--control); padding: 9px 10px; }
+.break-panel table { width: 100%; border-collapse: collapse; font-size: .8125rem; }
+.break-panel th, .break-panel td { padding-block: 5px; text-align: right; }
+.break-panel tr > :first-child { text-align: left; }
+.break-panel thead th { color: var(--sub); font-weight: 650; }
+.break-panel thead th:first-child { color: var(--ink); }
+.break-panel tbody th { font-weight: 500; }
+.break-panel td { font-variant-numeric: tabular-nums; }
+.break-panel tbody tr { border-top: 1px solid #dfe5eb; }
+.break-panel p, .step .schedule-note { margin-top: 7px; font-size: .75rem; color: var(--quiet); }
+footer { padding-bottom: 20px; color: var(--quiet); font-size: .75rem; }
+@media (hover: hover) {
+  .route a:hover { background: #dcecff; }
+  .schedule summary:hover span { text-decoration: underline; text-underline-offset: 3px; }
+}
+@media (min-width: 640px) {
+  main { padding-top: 30px; }
+  .hero { padding: 20px 24px; }
+  .hero-break { display: none; }
+  .steps { padding-inline: 24px; }
+  .break-times { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="shell top-inner">
+  <a class="back" href="/#all"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>전체</a>
+  <span class="top-title">교대생활 가이드</span>
+  <img class="brand-icon" src="/work-routine-icon.png" width="24" height="24" alt="근무 루틴">
+</div></header>
+<main class="shell">
+  <div class="hero">
+    <div>
+      <h1>출근부터 <br class="hero-break">퇴근까지</h1>
+      <p class="intro">통근버스, 휴게·식사 시간<br>퇴근 후 휴식까지 한눈에.</p>
+    </div>
+    <svg class="hero-art" width="120" height="112" viewBox="0 0 120 112" fill="none" aria-hidden="true">
+      <circle cx="60" cy="57" r="49" fill="#d3e7ff"/>
+      <path d="M17 80c18 12 55 5 78-15 9-7 13-15 12-21" stroke="#a3c9f8" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 6"/>
+      <circle cx="44" cy="43" r="17" fill="#ffca59"/>
+      <path d="M44 19v-4m0 56v-4M20 43h-4m56 0h-4M27 26l-3-3m40 40-3-3m0-34 3-3M27 60l-3 3" stroke="#eeaa30" stroke-width="2" stroke-linecap="round"/>
+      <path d="M81 49a24 24 0 1 0 20 34A24 24 0 0 1 81 49Z" fill="#3679e6"/>
+      <path d="M97 38v10m-5-5h10" stroke="#4089eb" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="104" cy="61" r="3" fill="#fff"/><circle cx="32" cy="85" r="3" fill="#fff"/>
+    </svg>
+  </div>
+  <section class="steps" aria-label="교대근무 하루 안내">
+    <div class="step">
+      <span class="step-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M9 7V5a3 3 0 0 1 6 0v2M4 13h16m-9 0v2h2v-2"/></svg></span>
+      <div>
+        <h2>출근 전</h2>
+        <p>출근 전 사원증, 옷장 키, 작업복을 챙기고 근무 시간을 확인해요.</p>
+        <p class="route"><a href="/#small-routines"><svg class="route-icon" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/routine-icons.svg?v=20261218#Sprout"/></svg><span>작은 루틴에서 출근 준비 체크하기</span><svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></p>
+        <p class="route"><a href="/?open=bus-search"><svg class="route-icon" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/app-icons.svg?v=native-133#MenuBus"/></svg><span>통근버스 정류장 찾기</span><svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></p>
+      </div>
+    </div>
+    <div class="step" id="break-schedule">
+      <span class="step-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3 2"/></svg></span>
+      <div>
+        <h2>근무 중</h2>
+        <p>현장 안전수칙을 지키고, 오늘도 무사히 퇴근해요.</p>
+        <p>취식물은 반입할 수 없어요. 휴게·식사 시작 시간을 미리 확인해요.</p>
+        <p>교대표에 맞춘 기상·휴게·식사 알람은 iPhone 앱에서 설정할 수 있어요.</p>
+        <details class="schedule">
+          <summary><img src="/assets/menu-break-time.svg" width="30" height="30" alt=""><span class="summary-open">휴게·식사 시간표 보기</span><span class="summary-close">휴게·식사 시간표 접기</span> <svg class="chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></summary>
+          <div class="break-times">
+            <div class="break-panel">
+              <table aria-label="주간 휴게·식사 시작 시간">
+                <thead><tr><th scope="col">주간</th><th scope="col">1차</th><th scope="col">2차</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">쉬는 시간 1</th><td>10:30</td><td>10:45</td></tr>
+                  <tr><th scope="row">점심</th><td>12:00</td><td>12:50</td></tr>
+                  <tr><th scope="row">쉬는 시간 2</th><td>15:30</td><td>15:45</td></tr>
+                  <tr><th scope="row">석식</th><td>17:30</td><td>18:00</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="break-panel">
+              <table aria-label="야간 휴게·식사 시작 시간" aria-describedby="night-next-day">
+                <thead><tr><th scope="col">야간</th><th scope="col">1차</th><th scope="col">2차</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">쉬는 시간 1</th><td>23:00</td><td>23:20</td></tr>
+                  <tr><th scope="row">야식</th><td>01:20</td><td>02:00</td></tr>
+                  <tr><th scope="row">쉬는 시간 2</th><td>04:30</td><td>04:50</td></tr>
+                  <tr><th scope="row">쉬는 시간 3</th><td>06:30</td><td>06:50</td></tr>
+                </tbody>
+              </table>
+              <p id="night-next-day">자정 이후는 다음 날 시간이에요.</p>
+            </div>
+          </div>
+          <p class="schedule-note">표는 실제 시작 시간이에요.</p>
+        </details>
+      </div>
+    </div>
+    <div class="step">
+      <span class="step-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 15a8.9 8.9 0 0 1-11.6-11A8.9 8.9 0 1 0 20.5 15Z"/></svg></span>
+      <div>
+        <h2>퇴근 후</h2>
+        <p>야간근무 뒤 낮에 잘 때는 암막커튼이나 안대로 빛을 줄여요. 소음이 신경 쓰이면 수면용 귀마개를 써보세요.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="shell">근무 루틴</footer>
+</body>
+</html>

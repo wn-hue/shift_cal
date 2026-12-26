@@ -1,0 +1,99 @@
+body[data-pref-theme="clean-card"] {
+  --clean-page:#f2f4f6; --clean-card:#fff; --clean-ink:#191f28; --clean-sub:#536071;
+  --clean-blue:#216bd3; --clean-tint:#e8f3ff; --clean-line:#d9e1e8;
+  --clean-day:#fff4d6; --clean-day-ink:#855300; --clean-night:#eaedf5; --clean-night-ink:#333d4b;
+  --clean-special:#e3f6f0; --clean-special-ink:#08624c; --clean-holiday:#f04452;
+}
+@media (prefers-color-scheme:dark) {
+  body[data-pref-theme="clean-card"] {
+    --clean-page:#101318; --clean-card:#1b2028; --clean-ink:#f3f6fa; --clean-sub:#b0bdcd;
+    --clean-blue:#80b9ff; --clean-tint:#23374f; --clean-line:#3c4755;
+    --clean-day:#3f3219; --clean-day-ink:#fde68a; --clean-night:#2f3447; --clean-night-ink:#d5dcff;
+    --clean-special:#17362e; --clean-special-ink:#78e9c2; --clean-holiday:#fb7185;
+  }
+}
+body[data-pref-theme="clean-card"][data-view="calendar"] {
+  --home-page:var(--clean-page); --home-card:var(--clean-card); color:var(--clean-ink);
+}
+body[data-pref-theme="clean-card"][data-view="calendar"] #header-calendar-actions {
+  border:0;box-shadow:none;background:transparent;backdrop-filter:none;color:var(--clean-ink);
+}
+body[data-pref-theme="clean-card"][data-view="calendar"] #cal-month-title-btn {visibility:hidden}
+#view-calendar .clean-only[hidden], #clean-picker[hidden] {display:none!important}
+#clean-today {
+  padding:clamp(18px,4vw,26px); margin-bottom:12px; background:var(--clean-card);
+  color:var(--clean-ink);border-radius:24px;text-align:left;
+}
+#clean-today p, #clean-today h2 {margin:0}
+#clean-today-date,#clean-today-detail {color:var(--clean-sub);font-size:14px;line-height:1.5}
+#clean-today h2 {font-size:clamp(22px,5.2vw,30px);letter-spacing:-.035em;line-height:1.3;margin:6px 0}
+.clean-actions,.clean-month,.clean-variants {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.clean-actions {margin-top:14px}
+#clean-today button,.clean-month button,#clean-picker button {border:0;font:inherit;cursor:pointer;border-radius:12px}
+#clean-today button {min-height:44px;padding:7px 14px;background:var(--clean-page);color:var(--clean-ink);font-weight:650}
+#clean-today #clean-today-edit {color:var(--clean-blue);background:var(--clean-tint)}
+.clean-month {justify-content:space-between;padding:0 6px 8px}
+.clean-month button {min-height:44px;background:transparent;color:var(--clean-sub);font-size:13px}
+.clean-month #clean-month {font-weight:750;font-size:18px;color:var(--clean-ink)}
+body[data-pref-theme="clean-card"][data-view="calendar"] #view-calendar .calendar-card {
+  height:auto;min-height:0;padding:12px 8px 14px;color:var(--clean-ink)
+}
+body[data-pref-theme="clean-card"] #view-calendar .routine-calendar-toolbar {display:none!important}
+body[data-pref-theme="clean-card"][data-view="calendar"] #view-calendar :is(#calendar-grid,.month-swipe-track) {min-height:0;flex:0 0 auto}
+body[data-pref-theme="clean-card"] #view-calendar #calendar-grid {grid-auto-rows:minmax(48px,auto);grid-template-rows:none!important}
+body[data-pref-theme="clean-card"] #view-calendar #calendar-grid .cal-day {
+  min-width:0;min-height:50px;height:auto;border:0;box-shadow:none;background:transparent;color:var(--clean-ink);
+  display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 1px;
+}
+body[data-pref-theme="clean-card"] #calendar-grid .day-meta {width:100%;justify-content:center;text-align:center}
+body[data-pref-theme="clean-card"] #calendar-grid .day-num {display:inline-grid;place-items:center;justify-content:center;min-width:23px;height:23px;border-radius:50%;color:var(--clean-ink);font-size:13px}
+body[data-pref-theme="clean-card"] #calendar-grid .cal-day.holiday :is(.day-num,.holiday-bar) {color:var(--clean-holiday)}
+body[data-pref-theme="clean-card"] #calendar-grid .cal-day.today .day-num {background:var(--clean-blue)!important;color:var(--clean-card)!important}
+body[data-pref-theme="clean-card"] #calendar-grid .shift-badge {border:0!important;border-radius:7px!important;min-width:22px;width:auto;min-height:18px;height:auto;flex:0 0 auto;line-height:1.25;margin:0;padding:2px 5px;font-size:11px}
+body[data-pref-theme="clean-card"] #calendar-grid .shift-badge.day {background:var(--clean-day)!important;color:var(--clean-day-ink)!important}
+body[data-pref-theme="clean-card"] #calendar-grid .shift-badge.night {background:var(--clean-night)!important;color:var(--clean-night-ink)!important}
+body[data-pref-theme="clean-card"] #calendar-grid .shift-badge.special {background:var(--clean-special)!important;color:var(--clean-special-ink)!important}
+body[data-pref-theme="clean-card"] #calendar-grid .shift-badge.off {display:none}
+body[data-pref-theme="clean-card"] .cal-weekdays {color:var(--clean-sub)}
+body[data-pref-theme="clean-card"] #calendar-grid .other-month {opacity:.45}
+body[data-pref-theme="clean-card"] #modal-override#modal-override[data-editor-design] {
+  --ed-bg:var(--clean-page);--ed-card:var(--clean-card);--ed-text:var(--clean-ink);--ed-sub:var(--clean-sub);
+  --ed-line:var(--clean-line);--ed-selected:var(--clean-tint);--ed-blue:var(--clean-blue);
+}
+body[data-pref-theme="clean-card"] #modal-override[data-design-pane="work"] :is(.design-hero,.design-extra,.design-extra-empty,.design-attendance,.design-holiday,.design-reset) {display:none!important}
+body[data-pref-theme="clean-card"] #modal-override[data-editor-design] :is(.design-toolbar,#design-title,#design-back) {color:var(--clean-ink)!important}
+body[data-pref-theme="clean-card"] #modal-override#modal-override .memo-chat-bar textarea {background:var(--clean-page)!important;color:var(--clean-ink)!important}
+body[data-pref-theme="clean-card"] #modal-override .memo-chat-bar textarea::placeholder {color:var(--clean-sub);opacity:1}
+#clean-picker {color:var(--clean-ink);margin-bottom:12px}
+#clean-question {font-weight:750;font-size:21px;letter-spacing:-.03em;margin:4px 0 14px}
+.clean-tiles {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#clean-picker .clean-tiles button {min-height:58px;background:var(--clean-card);color:var(--clean-ink);font-weight:650}
+#clean-picker button[aria-pressed="true"] {background:var(--clean-tint);color:var(--clean-blue);box-shadow:inset 0 0 0 2px var(--clean-blue)}
+#clean-picker button:disabled {opacity:.48;cursor:default}
+.clean-variants {margin:8px 0}
+#clean-picker :is(.clean-variants,.clean-special-choices) button {min-height:44px;padding:6px 12px;background:var(--clean-card);color:var(--clean-ink)}
+.clean-overtime {display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;color:var(--clean-ink);font-weight:600}
+.clean-overtime input {width:22px;height:22px;accent-color:var(--clean-blue)}
+.clean-warning {color:var(--clean-sub);font-size:13px;line-height:1.45}
+#clean-picker button.clean-save {background:#216bd3;color:white;min-height:52px;width:100%;font-weight:700;margin-top:8px}
+body[data-pref-theme] #small-routines-open .routine-sprout {background:#f2f4f6!important;border:1px solid #e5e8eb!important;border-radius:11px}
+body[data-pref-theme="dark"] #small-routines-open .routine-sprout {background:#262b33!important;border-color:#353c48!important}
+@media(prefers-color-scheme:dark){body[data-pref-theme="clean-card"] #small-routines-open .routine-sprout{background:#262b33!important;border-color:#353c48!important}}
+.routine-sprout svg,#bnav-groups svg {width:24px;height:24px}
+body[data-pref-theme] .bottom-nav .nav-item.active .nav-visual {color:var(--clean-blue,var(--nav-active-ink,#216bd3))!important}
+body[data-pref-theme="clean-card"] .bottom-nav {--nav-selected:var(--clean-tint);--nav-ink:var(--clean-sub);color:var(--clean-sub);background:var(--clean-card)!important}
+
+#clean-save-confirmation button:not(.sheet-dismiss-handle) {
+  width:100%; min-height:44px; margin-top:6px; border:0; border-radius:12px;
+  background:var(--clean-page); color:var(--clean-ink); font:inherit;
+}
+#clean-save-confirmation button[value=save] {background:var(--clean-blue);color:white}
+
+#clean-picker :is(.clean-special-settings,.clean-special-list) {
+  margin-top:8px; padding:10px 14px; background:var(--clean-card); border-radius:14px;
+}
+#clean-picker :is(.clean-special-settings,.clean-special-list) h3 {margin:0;font-size:15px}
+#clean-picker .clean-special-state {margin:4px 0;color:var(--clean-sub);font-size:14px}
+#clean-save-confirmation {width:min(86vw,360px);box-sizing:border-box;padding:16px;border:0;border-radius:18px;background:var(--clean-card);color:var(--clean-ink)}
+#clean-save-confirmation h2 {font-size:18px}
+#clean-save-confirmation::backdrop {background:#0006}

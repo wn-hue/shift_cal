@@ -149,3 +149,13 @@ body[data-pref-theme] #payroll-sms-dialog .wage-allowance-switch input:checked::
 #payroll-sms-dialog .wage-allowance-switch input:focus-visible{outline:2px solid var(--ui-blue,#3182f6);outline-offset:3px}
 #payroll-sms-dialog[data-guided=true] .wage-allowance-switch{display:none}
 @media(prefers-reduced-motion:reduce){#payroll-sms-dialog .wage-allowance-switch input::before,#payroll-sms-dialog .wage-allowance-switch input::after{transition:none!important}}
+
+#payroll-sms-dialog #wage-correction:not([hidden]){
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ margin:12px 0;padding:12px 14px;border-radius:16px;
+ font-size:15px;font-weight:600;line-height:1.5;word-break:keep-all;
+ background:var(--ui-page,#f2f4f6);color:var(--ui-ink,#191f28)
+}
+#payroll-sms-dialog #wage-correction small{
+ display:block;margin-top:5px;font-size:13px;font-weight:400;color:var(--ui-muted,#596679)
+}

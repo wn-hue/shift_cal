@@ -33,7 +33,121 @@ const resultSection=n('section','lost-results'),resultHeading=n('div','lost-resu
 const browse=n('button','lost-browse-all','▶ 전체 게시물 보기');browse.type='button';browse.onclick=()=>{searchInput.value='';$('lost-type').value='';$('lost-state').value='all';$('lost-mine').checked=false;Object.keys(filterValues).forEach(k=>filterValues[k]='');syncBoardFilters();syncSearchFilters();resultsVisible=true;scrollResults=false;load();};filterBar.after($('lost-status'));
 const guidance=n('details','lost-page-guidance');guidance.append(n('summary','','이용 안내'),browse,$('lost-auth'),$('lost-unblock'),$('lost-local'));const support=[...pageBody.querySelectorAll(':scope>.lost-note')].find(p=>p!==$('lost-intro'));if(support)guidance.append(support);const infoSheet=n('dialog','lost-filter-sheet lost-info-sheet');infoSheet.id='lost-info-sheet';infoSheet.setAttribute('aria-label','이용 안내');infoSheet.append(n('h2','','이용 안내'),guidance);guidance.open=true;document.body.append(infoSheet);window.AppSheets?.attach(infoSheet);const info=n('button','lost-info-button');info.type='button';info.setAttribute('aria-label','이용 안내');info.setAttribute('aria-haspopup','dialog');info.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 10v7M12 6v2"/></svg>';info.onclick=()=>infoSheet.showModal();pageHeader.append(info);extra.hidden=true;$('lost-type').parentElement.hidden=true;
 const oldToolbar=pageBody.querySelector(':scope>.lost-toolbar');guidance.append($('lost-refresh'));oldToolbar?.remove();
-function writingLayout(writing){$('lost-status').hidden=writing;searchCard.hidden=writing;tabs.hidden=writing;quickDetails.hidden=writing;browse.hidden=writing;guidance.hidden=writing;resultSection.hidden=writing||!resultsVisible;filterBar.hidden=writing;if(writing){if(filters.open)filters.close();if(infoSheet.open)infoSheet.close();}}
+// A board response grants access to the controls for this session only.
+// The server rechecks permission for the queue and for every decision.
+let canModerate = false, reviewGeneration = 0;
+const manage = btn(pageBody,'신고 관리',() => {
+    if (!showing || !canModerate || !connected || !csrf || !form.hidden) return;
+    reviewSheet.showModal();
+    review();
+});
+manage.id = 'lost-moderate';
+manage.hidden = true;
+manage.setAttribute('aria-haspopup','dialog');
+manage.setAttribute('aria-controls','lost-moderation');
+filterBar.after(manage);
+const reviewSheet = n('dialog','lost-filter-sheet'), reviewHeader = n('div','review-header');
+const reviewTitle = n('h2','','신고 관리'), reviewStatus = n('p','review-status'), reviewList = n('div','review-list');
+reviewTitle.id = 'lost-moderation-title';
+reviewSheet.id = 'lost-moderation';
+reviewSheet.setAttribute('aria-labelledby',reviewTitle.id);
+reviewStatus.setAttribute('role','status');
+reviewHeader.append(reviewTitle);
+const refreshReview = btn(reviewHeader,'새로고침',() => review());
+btn(reviewHeader,'닫기',() => reviewSheet.close());
+reviewSheet.append(reviewHeader,reviewStatus,reviewList);
+document.body.append(reviewSheet);
+window.AppSheets?.attach(reviewSheet);
+function clearReview() {
+    ++reviewGeneration;
+    reviewList.replaceChildren();
+    reviewStatus.textContent = '';
+    refreshReview.disabled = false;
+}
+reviewSheet.addEventListener('close',() => { if (!reviewSheet.open) clearReview(); });
+function revokeReview() {
+    canModerate = false;
+    manage.hidden = true;
+    clearReview();
+    if (reviewSheet.open) reviewSheet.close();
+}
+function reviewCard(post) {
+    const card = n('article','review-post'), meta = n('div','review-meta');
+    meta.append(n('span','',post.hidden ? '숨김' : '공개 중'));
+    if (post.pendingCount > 0) {
+        meta.append(n('span','','미처리 신고'),n('strong','',post.pendingCount));
+    }
+    card.append(meta,n('h3','',post.item));
+    card.append(n('p','',[post.type,post.place,post.placeDetail,postDate(post.date)].filter(Boolean).join(' · ')));
+    if (post.storage) card.append(n('p','',post.storage));
+    if (post.reportReasons?.length) {
+        const reasons = n('div','review-reasons');
+        for (const reason of post.reportReasons) reasons.append(n('span','',reason));
+        card.append(reasons);
+    }
+    const actions = n('div','review-actions');
+    function decision(label,value) {
+        const button = btn(actions,label,() => {
+            if (!reviewList.contains(card) || refreshReview.disabled) return;
+            if (value === 'delete' && !confirm('글을 삭제할까요? 삭제한 글은 되돌릴 수 없어요.')) return;
+            review({action:'moderate',id:post.id,revision:post.revision,decision:value});
+        });
+        button.dataset.decision = value;
+    }
+    if (post.hidden) decision('다시 공개','restore');
+    else decision('글 숨기기','hide');
+    if (post.pendingCount > 0) decision('처리 완료','resolve');
+    decision('삭제','delete');
+    card.append(actions);
+    return card;
+}
+async function review(change) {
+    if (!reviewSheet.open || !canModerate || !csrf || refreshReview.disabled) return;
+    const id = ++reviewGeneration, token = csrf;
+    const active = () => reviewSheet.open && canModerate && id === reviewGeneration && csrf === token;
+    refreshReview.disabled = true;
+    reviewStatus.textContent = change ? '처리 중…' : '분실물 글을 불러오는 중…';
+    reviewList.replaceChildren();
+    let conflict = false;
+    try {
+        if (change) {
+            try { await api(change); }
+            catch (e) {
+                if (e.status !== 409) throw e;
+                conflict = true;
+            }
+            if (token === csrf && showing) load(false,true);
+            if (!active()) return;
+        }
+        const res = await fetch('/api/lost-found?moderation=1',{
+            cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(12000)
+        });
+        if (!res.ok) throw Object.assign(Error(),{status:res.status});
+        const data = await res.json();
+        if (!active()) return;
+        if (data.canModerate !== true || data.connected !== true || data.csrf !== token) {
+            throw Object.assign(Error(),{status:403});
+        }
+        reviewList.replaceChildren(...data.items.map(reviewCard));
+        reviewStatus.textContent = conflict ? '글이 변경됐어요. 최신 내용을 확인해 주세요.' :
+            !data.items.length ? '관리할 글이 없어요.' : change ? '변경 내용을 저장했어요.' : '';
+        window.AppI18n?.refresh();
+    } catch (e) {
+        if (!active()) return;
+        if (e.status === 401 || e.status === 403) {
+            ++generation;
+            revokeReview();
+            connected = false;
+            csrf = '';
+            status('신고 관리 권한을 확인할 수 없어요. 게시판을 다시 열어 주세요.');
+        } else {
+            reviewStatus.textContent = '요청을 처리하지 못했어요. 새로고침해 주세요.';
+        }
+    } finally {
+        if (active()) refreshReview.disabled = false;
+    }
+}
+function writingLayout(writing){manage.hidden=writing||!canModerate;$('lost-status').hidden=writing;searchCard.hidden=writing;tabs.hidden=writing;quickDetails.hidden=writing;browse.hidden=writing;guidance.hidden=writing;resultSection.hidden=writing||!resultsVisible;filterBar.hidden=writing;if(writing){if(filters.open)filters.close();if(infoSheet.open)infoSheet.close();}}
 const empty=n('div','lost-empty');empty.hidden=true;empty.setAttribute('role','status');
 empty.innerHTML='<svg class="lost-empty-art" viewBox="0 0 220 180" fill="none" aria-hidden="true"><path d="M31 45C48 16 73 9 109 22c26 9 57-12 78 13 25 31 4 47 4 74 0 39-41 58-81 57-52-2-103-51-79-87z" fill="#eef2ff"/><path d="m64 141 65 18 63-29-64-18z" fill="#e5e7eb"/><g stroke="#8492a6" stroke-width="2.5" stroke-linejoin="round"><path d="m77 73 57-24 56 29-57 28z" fill="#c3ccdb"/><path d="m76 82 57 24v55l-57-25z" fill="#e4eaf4"/><path d="m133 106 53-27v55l-53 27z" fill="#c8d7f5"/><path d="m76 82-20 24 55 22 22-22zM133 106l24 13 45-29-12-12z" fill="#f7f9fd"/><path d="m144 140 17-8m-17 15 11-5" stroke-linecap="round"/><circle cx="87" cy="70" r="40" fill="#b9cae8"/><circle cx="87" cy="70" r="32" fill="#f5f8ff" fill-opacity=".85"/><path d="M64 62c3-10 12-17 23-17" stroke="#a5b2c6" stroke-linecap="round"/><path d="m60 100-13 15" stroke-width="10"/><rect x="26" y="111" width="19" height="49" rx="7" transform="rotate(40 26 111)" fill="#b9c7dd"/></g></svg>';
 const emptyTitle=n('h2','','조회 결과 0개'),emptyCopy=n('p','','조건에 맞는 글이 없어요. 다른 검색어를 입력하거나 필터를 바꿔 보세요.'),emptyReset=n('button','lost-reset-filters','필터 초기화');emptyReset.type='button';emptyReset.onclick=resetFilters;empty.append(emptyTitle,emptyCopy,emptyReset);resultSection.append(empty);
@@ -44,14 +158,15 @@ function scheduleFit(){if(showing&&!fitFrame)fitFrame=requestAnimationFrame(fitP
 viewport?.addEventListener('resize',scheduleFit);viewport?.addEventListener('scroll',scheduleFit);window.addEventListener('resize',scheduleFit);window.addEventListener('pageshow',scheduleFit);
 function openPage(){if(showing)return;history.pushState({...history.state,shiftLostFound:true},'','#lost-found');showPage();}
 function showPage(){if(showing)return;showing=true;if(!pageActive){pageActive=true;returnScroll=scrollY;document.body.style.setProperty('--lost-scroll-top',-returnScroll+'px');locked=[...document.querySelectorAll('body>.container,body>.bottom-nav')].map(el=>[el,el.inert]);locked.forEach(([el])=>el.inert=true);pageBody.scrollTop=0;}dialog.hidden=false;fitPage();document.body.classList.add('lost-page-open');AppMotion.page(dialog,true);pageTitle.focus({preventScroll:true});load();renderLocal();window.AppI18n?.refresh();}
-function hidePage(){if(filters.open)filters.close();if(infoSheet.open)infoSheet.close();if(!pageActive||!showing)return;showing=false;scrollResults=false;++generation;clearTimeout(searchTimer);status('');AppMotion.page(dialog,false,()=>{if(showing)return;pageActive=false;dialog.hidden=true;setWriting(false);editing=null;dirty=false;document.body.classList.remove('lost-page-open');document.body.style.removeProperty('--lost-scroll-top');locked.forEach(([el,value])=>el.inert=value);window.scrollTo({top:returnScroll,behavior:'instant'});entry.focus({preventScroll:true});});}
+function hidePage(){revokeReview();if(filters.open)filters.close();if(infoSheet.open)infoSheet.close();if(!pageActive||!showing)return;showing=false;scrollResults=false;++generation;clearTimeout(searchTimer);status('');AppMotion.page(dialog,false,()=>{if(showing)return;pageActive=false;dialog.hidden=true;setWriting(false);editing=null;dirty=false;document.body.classList.remove('lost-page-open');document.body.style.removeProperty('--lost-scroll-top');locked.forEach(([el,value])=>el.inert=value);window.scrollTo({top:returnScroll,behavior:'instant'});entry.focus({preventScroll:true});});}
 function requestClose(){if(!allowLeave())return;dirty=false;if(!form.hidden){setWriting(false);editing=null;pageBody.scrollTop=0;return;}if(history.state?.shiftLostFound)history.back();else hidePage();}
 window.addEventListener('popstate',()=>{if(history.state?.shiftLostFound)showPage();else if(showing){if(!allowLeave()){history.pushState({...history.state,shiftLostFound:true},'','#lost-found');return;}dirty=false;hidePage();}});
 window.LostFoundPage={open:openPage};
 AppMotion.bindSwipeDismiss(dialog,requestClose,{header:'.lost-page-topbar',canStart:()=>showing&&!busy});
 const artPaths={이어폰:'<rect x="14" y="31" width="36" height="24" rx="9"/><path d="M14 40h36M22 25V14a5 5 0 0 1 10 0v4h-7m17 7V14a5 5 0 0 0-10 0v4h7"/>',지갑:'<rect x="10" y="18" width="43" height="32" rx="7"/><path d="M12 23h37M40 31h15v12H40z"/><circle cx="46" cy="37" r="1"/>',카드:'<rect x="10" y="17" width="44" height="32" rx="6"/><path d="M10 27h44M18 40h11"/>',사원증:'<rect x="17" y="21" width="30" height="34" rx="5"/><path d="M25 9h14v17H25zM24 47h16"/><circle cx="32" cy="35" r="5"/>',열쇠:'<circle cx="24" cy="24" r="12"/><path d="m33 33 19 19m-7-7 5-5m-12-2 5-5"/>',핸드폰:'<rect x="20" y="8" width="25" height="48" rx="6"/><path d="M27 15h11M30 49h5"/>',기타:'<path d="m12 23 20-11 20 11v24L32 58 12 47zM12 23l20 11 20-11M32 34v24M22 17l20 12"/>'};
 function itemArt(item){const box=n('div','lost-item-art');box.setAttribute('aria-hidden','true');box.innerHTML='<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'+(artPaths[item]||artPaths.기타)+'</svg>';return box;}
-function registeredAt(post){const t=Number(post.createdAt);if(!Number.isFinite(t))return post.date;const minutes=Math.max(0,Math.floor((Date.now()-t)/60000));return minutes<1?'방금 전':minutes<60?minutes+'분 전':minutes<1440?Math.floor(minutes/60)+'시간 전':post.date;}
+function postDate(key){return window.AppI18n?.calendarDate?.(key)||key;}
+function registeredAt(post){const t=Number(post.createdAt);if(!Number.isFinite(t))return postDate(post.date);const minutes=Math.max(0,Math.floor((Date.now()-t)/60000));return minutes<1?'방금 전':minutes<60?minutes+'분 전':minutes<1440?Math.floor(minutes/60)+'시간 전':postDate(post.date);}
 
 const dateKey=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const dayTime=key=>Date.parse(key+'T00:00:00Z');
@@ -71,18 +186,50 @@ function itemFields(){const other=field('itemType').value==='기타';$('lost-det
 function kindCopy(){const found=field('type').value==='습득';form.dataset.kind=found?'found':'lost';$('lost-form-title').textContent=editing?'내 글 수정':found?'주운 물건 등록':'잃어버린 물건 찾기';$('lost-intro').textContent=found?'무엇을 주웠는지, 어디에 두었는지 알려 주세요. 가능하면 경비실에 맡겨 주세요.':'무엇을 잃어버렸는지, 마지막으로 어디에서 봤는지 알려 주세요.';}
 function stageFields(initial){kindCopy();const found=field('type').value==='습득',selected=typeof initial==='string'?initial:field('stage').value;const stage=found?(selected==='주인에게 반환'?'주인에게 반환':field('storage').value==='경비실'?'경비실 보관 중':'현장 보관 중'):(selected==='찾았어요'?'찾았어요':'찾는 중');field('stage').replaceChildren(n('option','',stage));$('lost-storage-label').hidden=!found;$('lost-stage-label').hidden=true;field('storage').required=found;choices.get('place').heading.textContent=found?'습득장소':'분실장소';choices.get('place').buttons.setAttribute('aria-label',found?'습득장소':'분실장소');$('lost-date-options').hidden=found;if(found){$('lost-date-options').open=false;if(!editing)field('date').value=dateKey();}renderDate();$('lost-storage-help').hidden=!found;field('place').setAttribute('aria-label',found?'습득장소':'분실장소');}
 form.addEventListener('input',()=>dirty=true);field('type').onchange=()=>{stageFields('');syncChoices();};field('storage').onchange=()=>{stageFields();syncChoices();};field('itemType').onchange=()=>{itemFields();syncChoices();};
-function begin(post){if(!allowLeave())return;if(!connected){document.getElementById('account-sheet-open').click();return;}editing=post||null;requestId=crypto.randomUUID();form.reset();$('lost-date-options').open=false;field('type').value=post?.type||$('lost-type').value||'습득';field('type').disabled=!!post;field('date').value=post?.date||dateKey();renderDate();for(const name of['place','itemType','detail','storage'])field(name).value=post?.[name]||(name==='storage'?'경비실':'');if(!post){const hint=$('lost-search').value.trim();if([...field('itemType').options].some(o=>o.value===hint))field('itemType').value=hint;if([...field('place').options].some(o=>o.value===hint))field('place').value=hint;}itemFields();field('stage').value=post&&['현장 보관 중','경비실 보관 중'].includes(post.stage)?post.stage:'현장 보관 중';stageFields(post?.stage||'현장 보관 중');$('lost-form-title').textContent=post?'내 글 수정':'새 글 등록';form.querySelector('[type=submit]').textContent=post?'수정 저장':'게시물 등록';syncChoices();kindCopy();setWriting(true);if(!post)$('lost-form-title').textContent='간단 등록';$('lost-form-error').hidden=true;dirty=false;pageBody.scrollTop=0;}
+function begin(post){if(!allowLeave())return;if(!connected){document.getElementById('account-sheet-open').click();return;}if(!post && !window.confirm('만 14세부터 등록할 수 있어요. 이름이나 연락처는 적지 마세요.\n만 14세 이상이면 확인을 눌러 주세요.'))return;editing=post||null;requestId=crypto.randomUUID();form.reset();$('lost-date-options').open=false;field('type').value=post?.type||$('lost-type').value||'습득';field('type').disabled=!!post;field('date').value=post?.date||dateKey();renderDate();for(const name of['place','itemType','detail','storage'])field(name).value=post?.[name]||(name==='storage'?'경비실':'');if(!post){const hint=$('lost-search').value.trim();if([...field('itemType').options].some(o=>o.value===hint))field('itemType').value=hint;if([...field('place').options].some(o=>o.value===hint))field('place').value=hint;}itemFields();field('stage').value=post&&['현장 보관 중','경비실 보관 중'].includes(post.stage)?post.stage:'현장 보관 중';stageFields(post?.stage||'현장 보관 중');$('lost-form-title').textContent=post?'내 글 수정':'새 글 등록';form.querySelector('[type=submit]').textContent=post?'수정 저장':'게시물 등록';syncChoices();kindCopy();setWriting(true);if(!post)$('lost-form-title').textContent='간단 등록';$('lost-form-error').hidden=true;dirty=false;pageBody.scrollTop=0;}
 $('lost-new').onclick=()=>begin(null);$('lost-cancel').onclick=()=>{if(allowLeave()){dirty=false;setWriting(false);editing=null;pageBody.scrollTop=0;}};
-async function api(body){const r=await fetch('/api/lost-found',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Shift-CSRF':csrf},body:JSON.stringify(body),signal:AbortSignal.timeout(12000)});const d=await r.json();if(!r.ok){if(r.status===401){connected=false;csrf='';}throw Error(d.message||'요청을 처리하지 못했어요. 다시 시도해 주세요.');}return d;}
+async function api(body) {
+    const token = csrf;
+    const r = await fetch('/api/lost-found',{method:'POST',credentials:'same-origin',
+        headers:{'Content-Type':'application/json','X-Shift-CSRF':token},
+        body:JSON.stringify(body),signal:AbortSignal.timeout(12000)});
+    const d = await r.json().catch(() => null);
+    if (!r.ok) {
+        if (body.action !== 'moderate' && token === csrf && (r.status===401 || r.status===403)) {
+            revokeReview();
+            if (r.status===401) { connected=false; csrf=''; }
+        }
+        throw Object.assign(Error(d?.message || '요청을 처리하지 못했어요. 다시 시도해 주세요.'),{status:r.status});
+    }
+    if (!d) throw Error('서버 연결이 잠시 불안정해요. 잠시 후 다시 시도해 주세요.');
+    return d;
+}
 function lock(value){busy=value;for(const b of dialog.querySelectorAll('button'))if(b.id!=='lost-close')b.disabled=value;renderDate();syncChoices();}
 async function action(body,question){if(busy||question&&!confirm(question))return;lock(true);try{await api(body);await load(false,true);status(body.action==='report'?'신고를 받았어요. 서로 다른 계정에서 3번 신고하면 글이 자동으로 숨겨져요.':body.action==='delete'?'글을 삭제했어요.':'변경 내용을 저장했어요.');}catch(e){status(e.name==='TimeoutError'?'응답이 늦어지고 있어요. 새로고침해서 처리 결과를 확인해 주세요.':e.message);}finally{lock(false);}}
 form.onsubmit=async e=>{e.preventDefault();if(busy)return;if(!field('place').value||!field('itemType').value){status('장소와 물건을 선택해 주세요.');return;}const data=Object.fromEntries(new FormData(form));data.type=editing?.type||field('type').value;if(!editing&&data.type==='습득')data.date=dateKey();data.stage=field('stage').value;lock(true);try{await api({...data,action:editing?'update':'create',id:editing?.id||requestId,...(editing?{version:editing.version}:{})});dirty=false;editing=null;setWriting(false);requestId=crypto.randomUUID();$('lost-state').value='all';Object.keys(filterValues).forEach(k=>filterValues[k]='');$('lost-mine').checked=false;$('lost-type').value=data.type;$('lost-search').value='';resultsVisible=true;scrollResults=false;syncBoardFilters();await load(false,true);status('글을 저장했어요.');}catch(e){status(e.name==='TimeoutError'?'응답이 늦어지고 있어요. 새로고침해서 글이 올라갔는지 확인한 뒤 다시 시도해 주세요.':e.message);}finally{lock(false);}};
-async function load(append=false,internal=false){if(busy&&!internal)return;const g=++generation;status('분실물 글을 불러오는 중…');const params=new URLSearchParams({q:$('lost-search').value,type:$('lost-type').value,status:$('lost-state').value,...filterValues,...($('lost-mine').checked?{mine:'1'}:{}),...(append&&next?{after:next}:{})});try{const r=await fetch('/api/lost-found?'+params,{cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(12000)});const d=await r.json();if(g!==generation)return;if(!r.ok)throw Error(d.message||'분실물 글을 불러오지 못했어요. 새로고침해 주세요.');connected=d.connected;csrf=d.csrf||'';items=append?[...items,...d.items.filter(p=>!items.some(x=>x.id===p.id))]:d.items;next=d.next;render();if(scrollResults){scrollResults=false;if(form.hidden){const pane=pageBody.getBoundingClientRect(),target=resultSection.getBoundingClientRect();pageBody.scrollTo({top:pageBody.scrollTop+target.top-pane.top-12,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});}}$('lost-auth').textContent=connected?'같은 계정으로 로그인하면 다른 기기에서도 내 글을 관리할 수 있어요.':'누구나 글을 볼 수 있어요. 글을 올리거나 관리·신고하려면 Google 또는 Apple로 로그인해 주세요.';$('lost-new').textContent='등록';$('lost-new').setAttribute('aria-label',connected?'새 글 등록':'로그인 후 등록');$('lost-unblock').hidden=!d.blockedCount;status('');}catch(e){if(g!==generation)return;status(e.message);}}
+async function load(append=false,internal=false){if(busy&&!internal)return;const g=++generation;status('분실물 글을 불러오는 중…');const params=new URLSearchParams({q:$('lost-search').value,type:$('lost-type').value,status:$('lost-state').value,...filterValues,...($('lost-mine').checked?{mine:'1'}:{}),...(append&&next?{after:next}:{})});try{const r=await fetch('/api/lost-found?'+params,{cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(12000)});const d=await r.json().catch(()=>{throw Error('서버 연결이 잠시 불안정해요. 잠시 후 다시 시도해 주세요.');});if(g!==generation)return;if(!r.ok)throw Error(d.message||'분실물 글을 불러오지 못했어요. 새로고침해 주세요.');if(d.csrf!==csrf||d.connected!==true||d.canModerate!==true)revokeReview();connected=d.connected;csrf=d.csrf||'';canModerate=showing&&connected===true&&!!csrf&&d.canModerate===true;items=append?[...items,...d.items.filter(p=>!items.some(x=>x.id===p.id))]:d.items;next=d.next;render();if(scrollResults){scrollResults=false;if(form.hidden){const pane=pageBody.getBoundingClientRect(),target=resultSection.getBoundingClientRect();pageBody.scrollTo({top:pageBody.scrollTop+target.top-pane.top-12,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});}}$('lost-auth').textContent=connected?'같은 계정으로 로그인하면 다른 기기에서도 내 글을 관리할 수 있어요.':'누구나 글을 볼 수 있어요. 글을 올리거나 관리·신고하려면 Google 또는 Apple로 로그인해 주세요.';$('lost-new').textContent='등록';$('lost-new').setAttribute('aria-label',connected?'새 글 등록':'로그인 후 등록');$('lost-unblock').hidden=!d.blockedCount;status('');}catch(e){if(g!==generation)return;revokeReview();status(e.message);}}
 function btn(parent,label,fn){const b=n('button','lost-button',label);b.type='button';b.onclick=fn;parent.append(b);return b;}
-function render(){writingLayout(!form.hidden);syncSearchFilters();empty.hidden=!!items.length;resultHeading.hidden=!items.length;resultTitle.textContent='조회 결과 '+items.length+'개';const list=$('lost-items');list.replaceChildren();$('lost-more').hidden=!next;for(const p of items){const row=n('article','lost-card'),meta=n('div','lost-card-badges');const main=n('div','lost-card-main'),copy=n('div','lost-card-copy');row.append(main);main.append(itemArt(p.itemType||p.item),copy);const kind=n('span','lost-badge lost-kind-badge',p.type==='습득'?'주웠어요':'찾고 있어요');kind.dataset.kind=p.type==='습득'?'found':'lost';meta.append(kind,n('span','lost-badge',p.stage));if(p.hidden)meta.append(n('span','lost-badge','신고 누적 · 공개 숨김'));copy.append(meta,n('h3','',p.item),n('p','lost-card-place',p.place+' · '+p.date));if(p.storage)copy.append(n('p','lost-card-storage','보관·문의: '+p.storage));copy.append(n('p','lost-card-age',registeredAt(p)));const history=n('details','');history.append(n('summary','','처리 기록'));const ul=n('ul','lost-history');for(const h of p.history||[])ul.append(n('li','',new Date(h.at).toLocaleString('ko-KR')+' · '+h.stage));history.append(ul);const footer=n('div','lost-card-tools');footer.append(history);row.append(footer);const a=n('div','lost-toolbar');if(p.canManage){btn(a,'수정',()=>begin(p));btn(a,'삭제',()=>action({action:'delete',id:p.id,version:p.version},'글을 삭제할까요? 삭제한 글은 되돌릴 수 없어요.'));const stages=p.type==='습득'?p.stage==='현장 보관 중'?['경비실 보관 중','주인에게 반환']:p.stage==='경비실 보관 중'?['주인에게 반환']:['현장 보관 중']:p.stage==='찾는 중'?['찾았어요']:['찾는 중'];for(const stage of stages)btn(a,stage,()=>action({action:'update',id:p.id,version:p.version,stage},'실제 처리 상태를 ‘'+stage+'’로 기록할까요?'));}else{const report=n('details','lost-report');report.append(n('summary','',p.reported?'신고 접수됨':'신고·작성자 숨기기'));if(!connected)btn(report,'로그인 후 이용',()=>{document.getElementById('account-sheet-open').click();});else{if(!p.reported)for(const reason of['개인정보 노출','부적절한 내용','허위·스팸'])btn(report,reason+' 신고',()=>action({action:'report',id:p.id,reason},reason+' 사유로 신고할까요?'));btn(report,'이 작성자의 글 숨기기',()=>action({action:'block',id:p.id},'이 작성자의 글을 내 목록에서 숨길까요?'));}footer.append(report);}
+function render(){writingLayout(!form.hidden);syncSearchFilters();empty.hidden=!!items.length;resultHeading.hidden=!items.length;resultTitle.textContent='조회 결과 '+items.length+'개';const list=$('lost-items');list.replaceChildren();$('lost-more').hidden=!next;for(const p of items){const row=n('article','lost-card'),meta=n('div','lost-card-badges');const main=n('div','lost-card-main'),copy=n('div','lost-card-copy');row.append(main);main.append(itemArt(p.itemType||p.item),copy);const kind=n('span','lost-badge lost-kind-badge',p.type==='습득'?'주웠어요':'찾고 있어요');kind.dataset.kind=p.type==='습득'?'found':'lost';meta.append(kind,n('span','lost-badge',p.stage));if(p.hidden)meta.append(n('span','lost-badge','신고 누적 · 공개 숨김'));copy.append(meta,n('h3','',p.item),n('p','lost-card-place',p.place+' · '+postDate(p.date)));if(p.storage)copy.append(n('p','lost-card-storage','보관·문의: '+p.storage));copy.append(n('p','lost-card-age',registeredAt(p)));const history=n('details','');history.append(n('summary','','처리 기록'));const ul=n('ul','lost-history');for(const h of p.history||[])ul.append(n('li','',new Date(h.at).toLocaleString('ko-KR')+' · '+h.stage));history.append(ul);const footer=n('div','lost-card-tools');footer.append(history);row.append(footer);const a=n('div','lost-toolbar');if(p.canManage){btn(a,'수정',()=>begin(p));btn(a,'삭제',()=>action({action:'delete',id:p.id,version:p.version},'글을 삭제할까요? 삭제한 글은 되돌릴 수 없어요.'));const stages=p.type==='습득'?p.stage==='현장 보관 중'?['경비실 보관 중','주인에게 반환']:p.stage==='경비실 보관 중'?['주인에게 반환']:['현장 보관 중']:p.stage==='찾는 중'?['찾았어요']:['찾는 중'];for(const stage of stages)btn(a,stage,()=>action({action:'update',id:p.id,version:p.version,stage},'실제 처리 상태를 ‘'+stage+'’로 기록할까요?'));}else{const report=n('details','lost-report');report.append(n('summary','',p.reported?'신고 접수됨':'신고·작성자 숨기기'));if(!connected)btn(report,'로그인 후 이용',()=>{document.getElementById('account-sheet-open').click();});else{if(!p.reported)for(const reason of['개인정보 노출','부적절한 내용','허위·스팸'])btn(report,reason+' 신고',()=>action({action:'report',id:p.id,reason},reason+' 사유로 신고할까요?'));btn(report,'이 작성자의 글 숨기기',()=>action({action:'block',id:p.id},'이 작성자의 글을 내 목록에서 숨길까요?'));}footer.append(report);}
 row.append(a);list.append(row);}}
 $('lost-refresh').onclick=()=>load();$('lost-more').onclick=()=>load(true);$('lost-search').oninput=()=>{syncBoardFilters();clearTimeout(searchTimer);if(resultsVisible)searchTimer=setTimeout(()=>load(),300);};for(const id of['lost-type','lost-state','lost-mine'])$(id).onchange=()=>{syncBoardFilters();if(resultsVisible)load();};$('lost-unblock').onclick=()=>action({action:'unblockAll'},'숨긴 작성자를 모두 다시 표시할까요?');
-function renderLocal(){const root=$('lost-local').querySelector('div');root.replaceChildren();let posts=[];try{posts=JSON.parse(localStorage.getItem('shift_community_lab_v1')||'{}').posts?.filter(p=>p.kind==='lost')||[];}catch{}$('lost-local').hidden=!posts.length;for(const p of posts){const row=n('p','lost-note',(p.date||'')+' · '+(p.text||''));btn(row,'글쓰기에 불러오기',()=>{begin(null);if(!connected)return;field('type').value=p.type||'습득';field('date').value=p.date||field('date').value;field('place').value=['휴게실','흡연장','현장','화장실','옷장','신발장','사무실'].includes(p.place)?p.place:'';field('itemType').value='기타';field('detail').value=(p.text||'').slice(0,80);field('storage').value=p.storage==='경비실'?'경비실':'현장';itemFields();stageFields();renderDate();syncChoices();dirty=true;status('테스트 글을 불러왔어요. 게시물 등록을 누르면 앱에 공개돼요.');});root.append(row);}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&showing&&!dirty)load();});window.addEventListener('shift-account-changed',()=>{if(showing)load();});
+function renderLocal(){const root=$('lost-local').querySelector('div');root.replaceChildren();let posts=[];try{posts=JSON.parse(localStorage.getItem('shift_community_lab_v1')||'{}').posts?.filter(p=>p.kind==='lost')||[];}catch{}$('lost-local').hidden=!posts.length;for(const p of posts){const row=n('p','lost-note',postDate(p.date||'')+' · '+(p.text||''));btn(row,'글쓰기에 불러오기',()=>{begin(null);if(!connected)return;field('type').value=p.type||'습득';field('date').value=p.date||field('date').value;field('place').value=['휴게실','흡연장','현장','화장실','옷장','신발장','사무실'].includes(p.place)?p.place:'';field('itemType').value='기타';field('detail').value=(p.text||'').slice(0,80);field('storage').value=p.storage==='경비실'?'경비실':'현장';itemFields();stageFields();renderDate();syncChoices();dirty=true;status('테스트 글을 불러왔어요. 게시물 등록을 누르면 앱에 공개돼요.');});root.append(row);}}
+document.addEventListener('visibilitychange',() => {
+    if (document.hidden) { ++generation; revokeReview(); }
+    else if (showing && !dirty) load();
+});
+window.addEventListener('pagehide',() => { ++generation; revokeReview(); });
+window.addEventListener('shift-account-changed',() => {
+    ++generation;
+    revokeReview();
+    connected = false;
+    csrf = '';
+    items = [];
+    next = null;
+    $('lost-items').replaceChildren();
+    $('lost-more').hidden = true;
+    $('lost-unblock').hidden = true;
+    if (!form.hidden) { form.reset(); dirty = false; editing = null; setWriting(false); }
+    if (showing) load(false,true);
+});
 if(location.hash==='#lost-found'){history.replaceState({...history.state,shiftLostFound:true},'');showPage();}
 })();

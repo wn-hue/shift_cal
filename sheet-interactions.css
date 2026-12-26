@@ -1,5 +1,5 @@
 /* Leave a visible strip of the underlying screen above every sheet. */
-body[data-pref-theme] #modal-override.active[data-editor-tab]{padding:max(56px,8dvh,env(safe-area-inset-top)) 0 0!important;align-items:stretch}
+body[data-pref-theme] #modal-override.active[data-editor-tab]{padding:max(56px,8dvh,env(safe-area-inset-top)) 0 0!important;align-items:flex-end}
 @media(max-height:420px){body[data-pref-theme] #modal-override.active[data-editor-tab]{padding-top:24px!important}}
 body[data-pref-theme] dialog.app-bottom-sheet{position:fixed!important;inset:auto!important;left:var(--sheet-left,0px)!important;bottom:var(--sheet-bottom,0px)!important;top:auto!important;width:var(--sheet-width,100vw)!important;max-width:560px!important;max-height:var(--sheet-limit,88dvh)!important;margin:0!important;padding:8px 20px max(24px,env(safe-area-inset-bottom))!important;border:0!important;border-radius:28px 28px 0 0!important;box-sizing:border-box;transform:translateY(var(--sheet-drag,0px))!important;overflow-y:auto;overscroll-behavior:contain;background:var(--ui-card,#fff);color:var(--ui-ink,#191f28)}
 body[data-pref-theme] dialog.app-bottom-sheet:not([open]){display:none!important}
@@ -54,3 +54,93 @@ dialog.app-bottom-sheet[open]:not(.sheet-closing)::backdrop{animation:app-sheet-
 @keyframes app-sheet-overlay-in{from{background-color:transparent}}
 body[data-pref-theme] #payroll-sms-dialog.app-bottom-sheet[data-sheet-resizing=true][open]{height:var(--sheet-resize-height)!important;overflow:hidden!important;transition:height 320ms cubic-bezier(.22,1,.36,1)!important}
 @media(prefers-reduced-motion:reduce){dialog.app-bottom-sheet[open]::backdrop,.modal-overlay.active:not([data-sheet-closing=true]){animation:none!important}body[data-pref-theme] #payroll-sms-dialog.app-bottom-sheet[data-sheet-resizing=true][open]{transition:none!important}}
+
+/* Crew preview colors follow WorkCalendarTheme.groupSheetTheme in the native app. */
+body[data-pref-theme] #settings-options[data-sheet-kind="group"]{
+ --gs-sheet:light-dark(#ffffff,#1c1c1e);--gs-soft:light-dark(#f2f2f7,#262629);--gs-border:light-dark(#e5e5ea,#38383d);--gs-ink:light-dark(#171c24,#f4f4f6);--gs-muted:light-dark(#636b78,#aeaeb2);
+ --gs-accent:light-dark(#3182f6,#3182f6);--gs-accent-ink:light-dark(#185dad,#84b8ff);--gs-on-accent:light-dark(#ffffff,#ffffff);
+ --gs-day-bar:light-dark(#eac000,#ecca26);--gs-night-bar:light-dark(#424242,#9497a0);--gs-off-bar:light-dark(#d6889a,#fa95aa);
+ --gs-today-bg:light-dark(#ffffff,#1c1c1e);--gs-today-border:light-dark(#3182f6,#84b8ff);--gs-seg-bg:light-dark(#ffffff,#36363a);--gs-seg-ink:light-dark(#171c24,#f4f4f6);
+ color-scheme:light dark;background:var(--gs-sheet)!important;color:var(--gs-ink)!important;
+}
+body[data-pref-theme="gpt"] #settings-options[data-sheet-kind="group"]{
+ --gs-sheet:light-dark(#ffffff,#242425);--gs-soft:light-dark(#f3f4f6,#2e2e30);--gs-border:light-dark(#e2e4e8,#3e3e42);--gs-ink:light-dark(#1f2329,#f4f4f6);--gs-muted:light-dark(#646464,#b6b4ae);
+ --gs-accent:light-dark(#646464,#c4c2bd);--gs-accent-ink:light-dark(#515151,#d6d3cd);--gs-on-accent:light-dark(#ffffff,#181819);
+ --gs-day-bar:light-dark(#c9c3b6,#9e998d);--gs-night-bar:light-dark(#343434,#d6d3cd);--gs-off-bar:light-dark(#b3b2ad,#6c6b67);
+ --gs-today-bg:light-dark(#ffffff,#242425);--gs-today-border:light-dark(#646464,#c4c2bd);--gs-seg-bg:light-dark(#ffffff,#3b3b3e);--gs-seg-ink:light-dark(#1f2329,#f4f4f6);
+}
+body:is([data-pref-theme="toss"],[data-pref-theme="test1"]) #settings-options[data-sheet-kind="group"]{
+ --gs-sheet:light-dark(#ffffff,#1d2838);--gs-soft:light-dark(#f2f6fc,#253347);--gs-border:light-dark(#dce7f7,#354863);--gs-ink:light-dark(#191f28,#f3f6fa);--gs-muted:light-dark(#586a81,#a8bcd6);
+ --gs-accent:light-dark(#2272df,#78acff);--gs-accent-ink:light-dark(#1959b8,#a2c8ff);--gs-on-accent:light-dark(#ffffff,#0f1722);
+ --gs-day-bar:light-dark(#5a9bf6,#78acff);--gs-night-bar:light-dark(#344f78,#d0e2ff);--gs-off-bar:light-dark(#b0c0d4,#5a708f);
+ --gs-today-bg:light-dark(#ffffff,#1d2838);--gs-today-border:light-dark(#2272df,#78acff);--gs-seg-bg:light-dark(#ffffff,#31435e);--gs-seg-ink:light-dark(#1959b8,#f3f6fa);
+}
+body[data-pref-theme="test3"] #settings-options[data-sheet-kind="group"]{
+ --gs-sheet:light-dark(#ffffff,#1c1c1e);--gs-soft:light-dark(#faf5f4,#27242a);--gs-border:light-dark(#ede2e0,#3a3540);--gs-ink:light-dark(#1c1c1e,#f4f4f6);--gs-muted:light-dark(#64626c,#c5c2cd);
+ --gs-accent:light-dark(#d6313b,#ff696b);--gs-accent-ink:light-dark(#bd2732,#ff989b);--gs-on-accent:light-dark(#ffffff,#1a1416);
+ --gs-day-bar:light-dark(#e2b55a,#f6d79e);--gs-night-bar:light-dark(#363147,#a8a1c7);--gs-off-bar:light-dark(#c8b7bd,#6f6a7a);
+ --gs-today-bg:light-dark(#ffffff,#1c1c1e);--gs-today-border:light-dark(#d6313b,#ff696b);--gs-seg-bg:light-dark(#ffffff,#38333d);--gs-seg-ink:light-dark(#1c1c1e,#f4f4f6);
+}
+body[data-pref-theme="pastel-ribbon"] #settings-options[data-sheet-kind="group"]{
+ --gs-sheet:light-dark(#ffffff,#202731);--gs-soft:light-dark(#f4f6fa,#28313e);--gs-border:light-dark(#e5e9f2,#384456);--gs-ink:light-dark(#242830,#e6ecf4);--gs-muted:light-dark(#5f6a7a,#a5b3c6);
+ --gs-accent:light-dark(#327ce9,#8eb9fb);--gs-accent-ink:light-dark(#2f68ba,#a3caff);--gs-on-accent:light-dark(#ffffff,#151a22);
+ --gs-day-bar:light-dark(#e5be63,#f6d590);--gs-night-bar:light-dark(#557eb5,#8eb9fb);--gs-off-bar:light-dark(#74bea3,#74bfa5);
+ --gs-today-bg:light-dark(#ffffff,#202731);--gs-today-border:light-dark(#83adeb,#88b9fb);--gs-seg-bg:light-dark(#ffffff,#344052);--gs-seg-ink:light-dark(#242830,#e6ecf4);
+}
+body[data-pref-theme="mono-gray"] #settings-options[data-sheet-kind="group"]{
+ --gs-sheet:light-dark(#ffffff,#20201f);--gs-soft:light-dark(#f3f3f1,#2a2a28);--gs-border:light-dark(#e5e5e0,#3b3b37);--gs-ink:light-dark(#242424,#f4f4f2);--gs-muted:light-dark(#62625f,#b5b5ae);
+ --gs-accent:light-dark(#292929,#ececea);--gs-accent-ink:light-dark(#282826,#f0f0ed);--gs-on-accent:light-dark(#ffffff,#181817);
+ --gs-day-bar:light-dark(#b5b5ae,#8e8e87);--gs-night-bar:light-dark(#2c2c2a,#ececea);--gs-off-bar:light-dark(#c3c3bb,#686862);
+ --gs-today-bg:light-dark(#ffffff,#20201f);--gs-today-border:light-dark(#444440,#b9b9b0);--gs-seg-bg:light-dark(#ffffff,#343431);--gs-seg-ink:light-dark(#242424,#f4f4f2);
+}
+body[data-pref-theme="clean-card"] #settings-options[data-sheet-kind="group"]{
+ --gs-sheet:light-dark(#ffffff,#1b2028);--gs-soft:light-dark(#f2f4f6,#242b36);--gs-border:light-dark(#e5e8eb,#323b49);--gs-ink:light-dark(#191f28,#f1f5f9);--gs-muted:light-dark(#536071,#a8b3c2);
+ --gs-accent:light-dark(#3182f6,#60a5fa);--gs-accent-ink:light-dark(#1b64da,#93c5fd);--gs-on-accent:light-dark(#ffffff,#0b1524);
+ --gs-day-bar:light-dark(#f0b429,#fde68a);--gs-night-bar:light-dark(#333d4b,#cbd5e1);--gs-off-bar:light-dark(#c4cdd6,#556173);
+ --gs-today-bg:light-dark(#ffffff,#1b2028);--gs-today-border:light-dark(#3182f6,#60a5fa);--gs-seg-bg:light-dark(#ffffff,#2f3847);--gs-seg-ink:light-dark(#191f28,#f1f5f9);
+}
+body[data-pref-theme="dark"] #settings-options[data-sheet-kind="group"]{color-scheme:dark}
+#settings-options :is(.gs-sub,.gs-close){display:none}
+#settings-options[data-sheet-kind="group"] .settings-options-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:14px}
+#settings-options[data-sheet-kind="group"] #settings-options-title{margin:0 0 2px;color:var(--gs-ink);font-size:19px}
+#settings-options[data-sheet-kind="group"] .gs-sub{display:block;margin:0;font-size:12.5px;line-height:1.45;color:var(--gs-muted)}
+#settings-options[data-sheet-kind="group"] .gs-close{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:var(--gs-soft);color:var(--gs-muted);cursor:pointer}
+body[data-pref-theme] #settings-options[data-sheet-kind="group"] :is(.gs-close,.gs-seg-btn,.gs-cta):focus-visible{outline:2px solid var(--gs-accent-ink)!important;outline-offset:2px}
+#settings-options .gs-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:14px;background:var(--gs-soft);border:1px solid var(--gs-border);margin-bottom:12px}
+#settings-options .gs-seg-btn{min-height:42px;border:0;border-radius:10px;background:transparent;color:var(--gs-muted);font:inherit;font-size:14.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;touch-action:manipulation}
+#settings-options .gs-seg-btn[aria-selected="true"]{background:var(--gs-seg-bg);color:var(--gs-seg-ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+#settings-options .gs-cur-dot{width:6px;height:6px;border-radius:50%;background:var(--gs-accent-ink);flex:none}
+#settings-options .gs-rhythm-card{background:var(--gs-soft);border:1px solid var(--gs-border);border-radius:18px;padding:14px 13px;margin-bottom:13px}
+#settings-options .gs-rhythm-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:3px}
+#settings-options .gs-rhythm-head strong{font-size:16.5px;font-weight:750;letter-spacing:-.02em;color:var(--gs-ink)}
+#settings-options .gs-rhythm-head span{font-size:12px;color:var(--gs-muted);font-variant-numeric:tabular-nums}
+#settings-options .gs-rhythm-sub{margin:0 0 12px;font-size:12.5px;color:var(--gs-muted);font-variant-numeric:tabular-nums}
+#settings-options .gs-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;font-variant-numeric:tabular-nums}
+#settings-options .gs-day{display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 2px;border-radius:10px}
+#settings-options .gs-day.today{background:var(--gs-today-bg);box-shadow:inset 0 0 0 1px var(--gs-today-border)}
+#settings-options .gs-dow{font-size:10.5px;color:var(--gs-muted)}
+#settings-options .gs-num{font-size:13px;font-weight:700;color:var(--gs-ink)}
+#settings-options .gs-bar{width:100%;height:5px;border-radius:3px}
+#settings-options .gs-bar.day{background:var(--gs-day-bar)}
+#settings-options .gs-bar.night{background:var(--gs-night-bar)}
+#settings-options .gs-bar.off{height:0;border-top:2px dashed var(--gs-off-bar);margin:1.5px 0}
+#settings-options .gs-lbl{font-size:10.5px;font-weight:700;color:var(--gs-muted)}
+#settings-options .gs-day.today .gs-lbl{color:var(--gs-ink)}
+#settings-options .gs-legend{display:flex;justify-content:flex-end;gap:10px;margin-top:10px;font-size:11px;color:var(--gs-muted)}
+#settings-options .gs-legend-item{display:inline-flex;align-items:center;gap:4px}
+#settings-options .gs-legend-swatch{width:11px;height:4px;border-radius:2px;display:inline-block}
+#settings-options .gs-legend-swatch.day{background:var(--gs-day-bar)}
+#settings-options .gs-legend-swatch.night{background:var(--gs-night-bar)}
+#settings-options .gs-legend-swatch.off{height:0;border-top:2px dashed var(--gs-off-bar)}
+#settings-options .gs-cta{width:100%;min-height:48px;border:0;border-radius:14px;background:var(--gs-accent);color:var(--gs-on-accent);font:inherit;font-size:15px;font-weight:700;cursor:pointer;touch-action:manipulation}
+#settings-options .gs-cta.is-current{background:var(--gs-soft);color:var(--gs-muted);border:1px solid var(--gs-border)}
+#settings-options .gs-foot{margin:9px 2px 0;font-size:11.5px;color:var(--gs-muted);text-align:center}
+
+/* 근무조 적용일과 변경 내역 */
+#settings-options .gs-history-row {display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin:2px 0 10px;font-size:14px;color:var(--gs-ink);font-weight:600}
+#settings-options .gs-history-row :is(select,input) {font:inherit;max-width:65%;min-height:40px;box-sizing:border-box;padding:6px 10px;border-radius:12px;background:var(--gs-soft);color:var(--gs-ink);border:1px solid var(--gs-border)}
+#settings-options .gs-history {margin-top:10px;color:var(--gs-muted);font-size:13px}
+#settings-options .gs-history summary {padding:12px 2px;cursor:pointer}
+#settings-options .gs-history-row .gs-history-row {margin:0}
+#settings-options .gs-history-row button {padding:10px 4px;cursor:pointer;color:var(--gs-accent-ink);background:transparent;border:none;font:inherit}
+#settings-options .gs-history-row button:disabled,#settings-options .gs-cta:disabled {opacity:.55}

@@ -66,8 +66,15 @@
 
  const main = work.querySelector('.shift-scroll');
  const attendance = work.querySelector('.attendance-choices');
- const extra = make('section', 'design-extra', '<h3>특근 설정</h3><div class="shift-scroll design-extra-choices" role="group" aria-label="특근 선택"></div>');
+ const settings = make('section', 'design-extra design-special', '<h3>특근 설정</h3><p id="design-special-state"></p>');
+ const extra = make('section', 'design-extra', '<h3>변경 가능한 특근</h3><div class="shift-scroll design-extra-choices" role="group" aria-label="특근 선택"></div>');
  const noExtras = make('p', 'design-extra-empty', '연속 근무를 고려해 선택할 수 있는 특근이 없어요.');
+ const holidayAction = make('button', 'design-holiday', `
+  <span class="design-holiday-icon" aria-hidden="true"></span>
+  <strong></strong><small></small><span class="design-chevron" aria-hidden="true">›</span>`);
+ holidayAction.type = 'button';
+ holidayAction.hidden = true;
+ holidayAction.onclick = () => setDayOverride(selectedShift().type === 'OFF' ? null : 'FORCED_OFF');
  const attendanceButton = make('button', 'design-attendance', `
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="4"/><path d="M8 3v4m8-4v4M4 11h16m-11 5 2 2 4-4"/></svg>
   <strong>근태 · 휴가</strong><small id="design-attendance-value">선택 안 함</small><span class="design-chevron" aria-hidden="true">›</span>`);
@@ -75,7 +82,7 @@
  attendanceButton.setAttribute('aria-haspopup', 'dialog');
  attendanceButton.setAttribute('aria-controls', 'attendance-picker');
  const picker = make('dialog', 'attendance-picker', `
-  <header><h2 id="attendance-picker-title">근태 · 휴가</h2><button type="button" aria-label="뒤로" autofocus>×</button></header>
+  <header><button type="button" aria-label="뒤로" autofocus><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><h2 id="attendance-picker-title">근태 · 휴가</h2></header>
   <div class="attendance-picker-content">
    <div class="attendance-picker-meta"><p id="attendance-picker-balance"></p><button type="button" id="attendance-picker-settings">연차 설정</button></div>
    <div class="attendance-unpaid shift-scroll" role="group" aria-label="무급 근태 선택"></div>
@@ -88,7 +95,8 @@
  unpaid.before(attendance);
  const memoLink = make('button', 'design-memo-link');
  memoLink.type = 'button';
- main.after(extra, noExtras, attendanceButton, memoLink);
+ extra.append(noExtras);
+ main.after(settings, extra, holidayAction, attendanceButton, memoLink);
  overlay.append(picker);
  window.AppSheets?.attach(picker);
  for (const button of [...main.querySelectorAll('.opt-btn'), ...attendance.querySelectorAll('.opt-btn')]) {
@@ -133,6 +141,7 @@
   return save(undefined, {keepOpen: true, stayPane: true});
  }
  function moveDate(direction) {
+  if (window.CleanCard?.confirmLeaving(() => moveDate(direction))) return false;
   if (!selectedDateStr || !flush()) return false;
   const next = dateObj(selectedDateStr);
   next.setDate(next.getDate() + direction);
@@ -160,15 +169,22 @@
  }
  function update() {
   if (!selectedDateStr) return;
+  window.CleanCard?.renderEditor();
   const date = dateObj(selectedDateStr);
-  const base = getBaseShift(date, currentGroup).type;
+  const base = getBaseShift(date, myGroupOn(date)).type;
   const shift = selectedShift();
   const automatic = ShiftTools.shiftAt(selectedDateStr, {[selectedDateStr]: null});
   const type = regularType(shift.type, base);
   const label = labels[type] || shift.name;
   overlay.dataset.designPane = pane;
   text('design-title', pane === 'memo' ? tr('메모') : tr('근무 변경'));
+  const holiday = HOLIDAYS[selectedDateStr];
   text('design-date', dateLabel(date));
+  if (holiday) {
+   const badge = make('span', 'design-holiday-name');
+   badge.textContent = tr(holiday.name);
+   $('design-date').append(' ', badge);
+  }
   text('design-base-name', tr(labels[base]));
   $('design-current').hidden = type === base;
   text('design-current-name', tr(label));
@@ -176,6 +192,20 @@
   const showsBolt = type.startsWith('SPECIAL_');
   if (showsBolt && !currentIcon.firstChild) currentIcon.innerHTML = bolt;
   currentIcon.hidden = !showsBolt;
+  const holidayShift = Boolean(holiday) && base !== 'OFF';
+  const resting = type === 'OFF';
+  settings.hidden = !showsBolt && !(holidayShift && resting);
+  settings.querySelector('h3').textContent = tr(holidayShift && resting ? '공휴일 휴무' : '특근 설정');
+  text('design-special-state', showsBolt ? tr(label) : holidayShift ? tr('연차를 쓰지 않아요.') : '');
+  holidayAction.hidden = !holidayShift;
+  if (holidayShift) {
+   holidayAction.querySelector('strong').textContent = tr(resting ? labels['SPECIAL_' + base] + '으로 변경' : '휴무로 변경');
+   holidayAction.querySelector('small').textContent = resting ? '' : tr('연차 차감 없음');
+   holidayAction.querySelector('.design-holiday-icon').innerHTML = resting ? bolt :
+    '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 5h2v9h17V9h1v10h-2v-2H4v2H2zM5 11a2.5 2.5 0 1 0 5 0 2.5 2.5 0 0 0-5 0m6-2h6a3 3 0 0 1 3 3v1h-9z"/></svg>';
+  }
+  const overtimeParent = showsBolt ? settings : hero;
+  if (overtime.parentElement !== overtimeParent) overtimeParent.append(overtime);
   currentIcon.dataset.shift = type;
   reset.hidden = shift.type === automatic.type && shift.origType === automatic.origType;
   const eligible = canToggleOT(type, base);
@@ -186,8 +216,8 @@
   text('design-attendance-value', paidTypes.includes(type) || unpaidTypes.includes(type) ? tr(label) : tr('선택 안 함'));
   WorkEditor.filterOptions(selectedDateStr, type);
   main.hidden = true;
-  extra.hidden = extra.querySelector('.shift-scroll').hidden;
-  noExtras.hidden = !extra.hidden || showsBolt;
+  noExtras.hidden = !extra.querySelector('.shift-scroll').hidden;
+  extra.hidden = Boolean(holidayShift) || (!noExtras.hidden && !(base === 'OFF' && resting));
   for (const button of picker.querySelectorAll('[data-override]')) {
    button.setAttribute('aria-pressed', String(button.dataset.override === type));
   }
@@ -195,10 +225,8 @@
   const remaining = new Intl.NumberFormat(locale()).format(balance.remaining);
   text('attendance-picker-balance', tr('남은 연차 {days}일').replace('{days}', remaining));
   const note = $('attendance-picker-note');
-  note.hidden = balance.unpaidAvailable;
-  text('attendance-picker-note', tr(balance.remaining === 0
-   ? '이날 쓴 연차를 취소하면 잔여 연차가 다시 생겨요.'
-   : '연차를 모두 쓰면 무급 항목을 선택할 수 있어요.'));
+  note.hidden = !balance.unpaidAvailable;
+  text('attendance-picker-note', tr('한 달에 무급휴무 1번 또는 무급반차 2번까지 쓸 수 있어요.'));
  }
  function showPane(next) {
   if (next !== 'memo' && !$('event-form').hidden) {
@@ -256,6 +284,7 @@
  const open = openOverrideModal;
  openOverrideModal = function(...args) {
   pane = 'work';
+  window.CleanCard?.begin(args[0]);
   saveFailed = false;
   clearErrors();
   dateNavigation.open = false;
@@ -287,8 +316,9 @@
  setDayOverride = function(type) {
   if (!selectedDateStr) return;
   if (!overlay.classList.contains('active')) return choose(type);
+  if (window.CleanCard?.enabled() && type === null) return CleanCard.reset();
   const shift = selectedShift();
-  const base = getBaseShift(dateObj(selectedDateStr), currentGroup).type;
+  const base = getBaseShift(dateObj(selectedDateStr), myGroupOn(selectedDateStr)).type;
   if (['SPECIAL_DAY', 'SPECIAL_NIGHT'].includes(type) && canToggleOT(regularType(shift.type, base), base) && !shift.hasOt) {
    type += '_NO_OT';
   }
@@ -296,7 +326,7 @@
  };
  shiftOption.onclick = () => {
   const shift = selectedShift();
-  const base = getBaseShift(dateObj(selectedDateStr), currentGroup).type;
+  const base = getBaseShift(dateObj(selectedDateStr), myGroupOn(selectedDateStr)).type;
   const type = regularType(shift.type, base);
   if (!canToggleOT(type, base)) return;
   const automatic = ShiftTools.shiftAt(selectedDateStr, {[selectedDateStr]: null});
@@ -313,11 +343,15 @@
   if(options.memoItems&&(!DayMemosCore.valid(options.memoItems)||DayMemosCore.text(options.memoItems)!==val))return false;
   if(val.length>16000)return failSave('하루 메모는 총 16,000자까지 저장할 수 있어요.');
   if(!saveFailed&&!holidayConfig&&!options.bundle&&!options.memoItems&&!pending&&val===(dayMemos[selectedDateStr]||'').trim()){if(!options.keepOpen)closeModalDirect();return true;}
-  const keys=new Set(['shift_overrides_'+currentGroup,'shift_day_memos',...(options.memoItems?[DayMemosCore.key]:[]),...Object.keys(options.bundle||{}),...(holidayConfig?['shift_salary_config_master']:[])]);
+  const keys=new Set(['shift_overrides_'+myGroupOn(selectedDateStr),'shift_day_memos',...(options.memoItems?[DayMemosCore.key]:[]),...Object.keys(options.bundle||{}),...(holidayConfig?['shift_salary_config_master']:[])]);
   const previousStorage=Object.fromEntries([...keys].map(key=>[key,localStorage.getItem(key)])),previousMemos=dayMemos,previousOverrides={...overrides},previousConfig=config;
   function rollback(){config=previousConfig;dayMemos=previousMemos;overrides=previousOverrides;for(const [key,value] of Object.entries(previousStorage)){try{value===null?localStorage.removeItem(key):localStorage.setItem(key,value);}catch{}}if(pending&&!ShiftTools.pending())choose(pending.type);}
+  function writeChanged(key,value){
+   const raw=JSON.stringify(value);
+   if(raw!==previousStorage[key])localStorage.setItem(key,raw);
+  }
   saving=true;try{
-   if(options.bundle){for(const [key,value]of Object.entries(options.bundle))localStorage.setItem(key,JSON.stringify(value));dayMemos=options.bundle.shift_day_memos;}
+   if(options.bundle){for(const [key,value]of Object.entries(options.bundle))if(key!=='shift_day_memos')writeChanged(key,value);dayMemos=options.bundle.shift_day_memos;}
    if(!ShiftTools.commit()){rollback();return false;}
    if(holidayConfig){localStorage.setItem('shift_salary_config_master',JSON.stringify(holidayConfig));config=holidayConfig;}
    if(options.memoItems){let items;try{items=JSON.parse(localStorage.getItem(DayMemosCore.key)||'{}')}catch{items={}}
@@ -325,15 +359,28 @@
     localStorage.setItem(DayMemosCore.key,JSON.stringify(items));
    }
    const nextMemos={...dayMemos};if(val)nextMemos[selectedDateStr]=val;else delete nextMemos[selectedDateStr];
-   localStorage.setItem('shift_day_memos',JSON.stringify(nextMemos));dayMemos=nextMemos;$('modal-memo-input').value=val;saveFailed=false;clearErrors();
+   writeChanged('shift_day_memos',nextMemos);dayMemos=nextMemos;$('modal-memo-input').value=val;saveFailed=false;clearErrors();
    window.AccountSync?.changed();window.GoogleSync?.changed(selectedDateStr);renderCalendar();if(holidayConfig){syncFromCalendar();window.HolidayWorkPay?.didSave();}if(options.keepOpen){if(options.stayPane)update();else showPane('memo');}else closeModalDirect();return true;
   }catch(error){rollback();return failSave('저장하지 못했어요. 작성한 내용은 그대로 남아 있어요. 다시 시도해 주세요.');}finally{saving=false;}
  }
+ window.CleanCard?.attach(work, (type, changed) => {
+  if (changed) {
+   const error = validateDayOverride(selectedDateStr, type);
+   if (error) return failSave(error);
+   choose(type);
+  }
+  // Keep the shift draft private until this explicit save. Closing or editing
+  // a memo must never flush an abandoned work selection.
+  if (save(undefined, {keepOpen: true, stayPane: true})) return true;
+  ShiftTools.discard();
+  return false;
+ });
  $('apply-preview').onclick = () => closeModalDirect();
  saveMemoDirect = save;
  const close = closeModalDirect;
  closeModalDirect = function() {
   if ($('memo-compose-dialog')?.open) return window.MemoComposer?.saveAndClose('calendar');
+  if (window.CleanCard?.confirmLeaving(() => closeModalDirect())) return false;
   if (!saving && !flush()) return false;
   if (picker.open) picker.close();
   close();
@@ -347,8 +394,14 @@
   else closeModalDirect();
  });
  $('modal-memo-input').addEventListener('input', update);
- new MutationObserver(() => {
-  if (overlay.classList.contains('active')) update();
- }).observe(document.body, {attributes: true, attributeFilter: ['data-pref-theme', 'data-ui-language']});
- window.DayEditorDesigns = {save, flush, showPane, moveDate};
+ new MutationObserver(records => {
+  if (overlay.classList.contains('active') && records.some(r => r.oldValue !== document.body.getAttribute(r.attributeName))) update();
+ }).observe(document.body, {attributes: true, attributeOldValue: true, attributeFilter: ['data-pref-theme', 'data-ui-language']});
+ function memoShift(day) {
+  const date = dateObj(day);
+  const shift = day === selectedDateStr ? selectedShift() : getActualShift(date, currentGroup);
+  const type = regularType(shift.type, getBaseShift(date, myGroupOn(date)).type);
+  return {type, label: tr(labels[type] || shift.name)};
+ }
+ window.DayEditorDesigns = {save, flush, showPane, moveDate, memoShift};
 })();

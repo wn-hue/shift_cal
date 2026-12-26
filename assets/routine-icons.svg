@@ -1,0 +1,225 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- Artwork from ios-app/Sources/Assets.xcassets/RoutineEmoji*.imageset. -->
+  <symbol id="Badge" viewBox="0 0 24 24">
+      <rect x="2.5" y="4.5" width="19" height="15" rx="3.4" fill="#F5F8FC" stroke="#C9DCFA" stroke-width="1.2"/>
+      <path d="M2.5 7.9A3.4 3.4 0 0 1 5.9 4.5h12.2a3.4 3.4 0 0 1 3.4 3.4v1.6H2.5V7.9Z" fill="#3182F6"/>
+      <rect x="10" y="6.2" width="4" height="1.2" rx="0.6" fill="#FFFFFF" opacity="0.9"/>
+      <rect x="4.5" y="11.2" width="6" height="6.2" rx="1.6" fill="#DCEBFF"/>
+      <circle cx="7.5" cy="13.2" r="1.3" fill="#3182F6"/>
+      <path d="M5.4 16.9c.4-1.2 1.2-1.7 2.1-1.7s1.7.5 2.1 1.7H5.4Z" fill="#3182F6"/>
+      <rect x="12.2" y="12.1" width="7" height="1.7" rx="0.85" fill="#4E5968"/>
+      <rect x="12.2" y="15.1" width="5" height="1.6" rx="0.8" fill="#B0B8C1"/>
+  </symbol>
+  <symbol id="Bag" viewBox="0 0 24 24">
+      <path d="M9.2 5.6V4.2A2.2 2.2 0 0 1 11.4 2h1.2a2.2 2.2 0 0 1 2.2 2.2v1.4" fill="none" stroke="#1B64DA" stroke-width="2.1"/>
+      <rect x="5.2" y="5.4" width="13.6" height="15.8" rx="4.4" fill="#3182F6"/>
+      <path d="M5.2 9.8A4.4 4.4 0 0 1 9.6 5.4h4.8a4.4 4.4 0 0 1 4.4 4.4v1.8c0 1-.8 1.8-1.8 1.8H7c-1 0-1.8-.8-1.8-1.8V9.8Z" fill="#1B64DA"/>
+      <rect x="7.4" y="14" width="9.2" height="5.2" rx="1.8" fill="#70AEFF"/>
+      <rect x="10.8" y="12.2" width="2.4" height="1.5" rx="0.7" fill="#FFFFFF"/>
+  </symbol>
+  <symbol id="Battery" viewBox="0 0 24 24">
+      <rect x="9" y="2.2" width="6" height="2.6" rx="1.1" fill="#B0B8C1"/>
+      <rect x="6" y="4.3" width="12" height="17.2" rx="3.3" fill="#00C471"/>
+      <rect x="7.8" y="6.2" width="8.4" height="13.4" rx="1.9" fill="#00A862"/>
+      <rect x="8.8" y="7.5" width="6.4" height="3.1" rx="1" fill="#A3F0CA"/>
+      <rect x="8.8" y="11.4" width="6.4" height="3.1" rx="1" fill="#A3F0CA"/>
+      <rect x="8.8" y="15.3" width="6.4" height="3.1" rx="1" fill="#FFFFFF"/>
+  </symbol>
+  <symbol id="Bed" viewBox="0 0 24 24">
+      <rect x="4" y="17.2" width="2.2" height="3" rx="0.9" fill="#9C6644"/>
+      <rect x="17.8" y="17.2" width="2.2" height="3" rx="0.9" fill="#9C6644"/>
+      <path d="M4.2 7.2a2.2 2.2 0 0 1 2.2-2.2h11.2a2.2 2.2 0 0 1 2.2 2.2v5.4H4.2V7.2Z" fill="#5444D1"/>
+      <rect x="5.8" y="8" width="5.4" height="3.2" rx="1.4" fill="#FFFFFF"/>
+      <rect x="12.8" y="8" width="5.4" height="3.2" rx="1.4" fill="#FFFFFF"/>
+      <rect x="2.8" y="11" width="18.4" height="6.8" rx="2" fill="#7B6BFF"/>
+      <rect x="2.8" y="14.5" width="18.4" height="3.3" rx="1.3" fill="#5C4CE0"/>
+  </symbol>
+  <symbol id="Books" viewBox="0 0 24 24">
+      <path d="M5.5 4h11a1.5 1.5 0 0 1 1.5 1.5v3H5.5A2.2 2.2 0 0 1 5.5 4Z" fill="#7B61FF"/>
+      <rect x="6.5" y="5.1" width="10.3" height="2.2" rx="0.8" fill="#FFFFFF"/>
+      <path d="M7.2 9h11.5a1.5 1.5 0 0 1 1.5 1.5v3H7.2A2.2 2.2 0 0 1 7.2 9Z" fill="#3182F6"/>
+      <rect x="8.2" y="10.1" width="10.6" height="2.2" rx="0.8" fill="#FFFFFF"/>
+      <path d="M4.2 14h12.3a1.5 1.5 0 0 1 1.5 1.5v3H4.2A2.2 2.2 0 0 1 4.2 14Z" fill="#00C471"/>
+      <rect x="5.2" y="15.1" width="11.4" height="2.2" rx="0.8" fill="#FFFFFF"/>
+      <path d="M13 15.1h2.2v4.6l-1.1-.8-1.1.8v-4.6Z" fill="#F04452"/>
+  </symbol>
+  <symbol id="Coffee" viewBox="0 0 24 24">
+      <path d="M9.5 5.2c-.8-1.1.7-2 0-3M13.8 5.2c-.8-1.1.7-2 0-3" stroke="#9EA7B2" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+      <path d="M17.2 9.4h1.6a2.6 2.6 0 0 1 0 5.2h-1.6" fill="none" stroke="#CDBBA7" stroke-width="2.3"/>
+      <path d="M4.6 8.4h12.8v5.5a6.4 6.4 0 0 1-12.8 0V8.4Z" fill="#F9F4EE" stroke="#CBB8A4" stroke-width="1.1"/>
+      <ellipse cx="11" cy="8.5" rx="6.1" ry="1.9" fill="#8C5230"/>
+      <ellipse cx="10.2" cy="8.4" rx="3.4" ry="0.9" fill="#B0744E"/>
+      <rect x="3.5" y="19.6" width="15" height="2" rx="1" fill="#C7B6A3"/>
+  </symbol>
+  <symbol id="Drained" viewBox="0 0 24 24">
+      <rect x="9" y="2.2" width="6" height="2.6" rx="1.1" fill="#8B95A1"/>
+      <rect x="6" y="4.3" width="12" height="17.2" rx="3.3" fill="#B8C0CA"/>
+      <rect x="7.8" y="6.2" width="8.4" height="13.4" rx="1.9" fill="#FFFFFF"/>
+      <rect x="8.8" y="15.3" width="6.4" height="3.2" rx="1" fill="#F04452"/>
+  </symbol>
+  <symbol id="Fasting" viewBox="0 0 24 24">
+      <path d="M7 4.8h10c0 3.6-2.4 5.6-5 7.2-2.6-1.6-5-3.6-5-7.2Zm0 14.4h10c0-3.6-2.4-5.6-5-7.2-2.6 1.6-5 3.6-5 7.2Z" fill="#EDE9FF" stroke="#B9A6FF" stroke-width="1"/>
+      <path d="M8.5 7.5h7c-.4 1.8-1.9 3-3.5 3.9-1.6-.9-3.1-2.1-3.5-3.9Z" fill="#FFB800"/>
+      <path d="M8 18.6c1.2-2 2.5-3 4-3.7 1.5.7 2.8 1.7 4 3.7H8Z" fill="#FFB800"/>
+      <rect x="5.4" y="2.8" width="13.2" height="2.4" rx="1.2" fill="#7B61FF"/>
+      <rect x="5.4" y="18.8" width="13.2" height="2.4" rx="1.2" fill="#7B61FF"/>
+  </symbol>
+  <symbol id="Fresh" viewBox="0 0 24 24">
+      <path d="M10.4 3.2c.6 4.4 2 5.8 6.4 6.4-4.4.6-5.8 2-6.4 6.4-.6-4.4-2-5.8-6.4-6.4 4.4-.6 5.8-2 6.4-6.4Z" fill="#FFB800"/>
+      <path d="M10.4 6.2c.3 2.1 1 2.8 3.1 3.1-2.1.3-2.8 1-3.1 3.1-.3-2.1-1-2.8-3.1-3.1 2.1-.3 2.8-1 3.1-3.1Z" fill="#FFE07D"/>
+      <path d="M18.2 14.2c.3 2 1 2.7 3 3-2 .3-2.7 1-3 3-.3-2-1-2.7-3-3 2-.3 2.7-1 3-3Z" fill="#FFC83D"/>
+      <path d="M17.5 3.6c.2 1.2.6 1.6 1.8 1.8-1.2.2-1.6.6-1.8 1.8-.2-1.2-.6-1.6-1.8-1.8 1.2-.2 1.6-.6 1.8-1.8Z" fill="#FFD666"/>
+  </symbol>
+  <symbol id="Herb" viewBox="0 0 24 24">
+      <path d="M5.2 19.6C8.8 14.5 12.6 10.6 18.4 5.6" stroke="#0C8F59" stroke-width="2" stroke-linecap="round" fill="none"/>
+      <path d="M11 12.8C6.6 12.5 4.8 9.7 5.4 6.6c3.2-.2 5.6 2.2 5.6 6.2Z" fill="#15C47E"/>
+      <path d="M12.3 11.4c.1-4.1 2.7-6.4 6-6.2.4 3.2-1.8 6.2-6 6.2Z" fill="#4CE09D"/>
+      <path d="M9.1 16.2c-3.9-.3-5.3-2.6-4.7-5.2 2.8-.2 4.8 1.9 4.7 5.2Z" fill="#0FA968"/>
+      <path d="M10.4 15.2c3.5.3 5.5 2.4 5.3 5-3 .3-5.2-1.7-5.3-5Z" fill="#15C47E"/>
+  </symbol>
+  <symbol id="Meditation" viewBox="0 0 24 24">
+      <ellipse cx="12" cy="19.6" rx="7.6" ry="2" fill="#9DECE7"/>
+      <circle cx="12" cy="6.1" r="2.4" fill="#FFD8BE"/>
+      <path d="M9.6 5.9c0-1.4 1.1-2.3 2.4-2.3s2.4.9 2.4 2.3c-.6-.6-1.4-.9-2.4-.9s-1.8.3-2.4.9Z" fill="#333D4B"/>
+      <path d="M9 11.2c0-1.3 1.2-2.2 3-2.2s3 .9 3 2.2l.8 4.4H8.2L9 11.2Z" fill="#00B8B0"/>
+      <path d="M5.5 16.5c1.5-1.8 3.6-2 6.5-2s5 .2 6.5 2c.6.8.1 1.9-.9 1.9H6.4c-1 0-1.5-1.1-.9-1.9Z" fill="#333D4B"/>
+      <path d="M9.1 11.5L6.5 15.2M14.9 11.5l2.6 3.7" stroke="#FFD8BE" stroke-width="2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="MeditationDark" viewBox="0 0 24 24">
+      <ellipse cx="12" cy="19.6" rx="7.6" ry="2" fill="#9DECE7"/>
+      <circle cx="12" cy="6.1" r="2.4" fill="#FFD8BE"/>
+      <path d="M9.6 5.9c0-1.4 1.1-2.3 2.4-2.3s2.4.9 2.4 2.3c-.6-.6-1.4-.9-2.4-.9s-1.8.3-2.4.9Z" fill="#D5DDE7"/>
+      <path d="M9 11.2c0-1.3 1.2-2.2 3-2.2s3 .9 3 2.2l.8 4.4H8.2L9 11.2Z" fill="#00B8B0"/>
+      <path d="M5.5 16.5c1.5-1.8 3.6-2 6.5-2s5 .2 6.5 2c.6.8.1 1.9-.9 1.9H6.4c-1 0-1.5-1.1-.9-1.9Z" fill="#9AA7B8"/>
+      <path d="M9.1 11.5L6.5 15.2M14.9 11.5l2.6 3.7" stroke="#FFD8BE" stroke-width="2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="Moon" viewBox="0 0 24 24">
+      <path d="M15.8 3.5a8.6 8.6 0 1 0 5.3 15.2 7.2 7.2 0 0 1-5.3-15.2Z" fill="#5C6BF2"/>
+      <path d="M13.8 4.4a7.7 7.7 0 0 0-5.4 11.4 7.7 7.7 0 0 1 5.4-11.4Z" fill="#8C99FF"/>
+      <path d="M17.8 5.6l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6.6-1.5Z" fill="#FFD666"/>
+  </symbol>
+  <symbol id="Okay" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9.2" fill="#FFD24C"/>
+      <circle cx="8.8" cy="10.4" r="1.15" fill="#4E3B16"/>
+      <circle cx="15.2" cy="10.4" r="1.15" fill="#4E3B16"/>
+      <circle cx="7.4" cy="13.2" r="1.3" fill="#FF9E9E" opacity="0.65"/>
+      <circle cx="16.6" cy="13.2" r="1.3" fill="#FF9E9E" opacity="0.65"/>
+      <path d="M8.6 14.3c.9 1.6 2.1 2.2 3.4 2.2s2.5-.6 3.4-2.2" stroke="#4E3B16" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+  </symbol>
+  <symbol id="Pill" viewBox="0 0 24 24">
+      <g transform="rotate(-45 12 12)">
+        <rect x="7.8" y="3.2" width="8.4" height="17.6" rx="4.2" fill="#FFFFFF" stroke="#CBD2D9" stroke-width="0.9"/>
+        <path d="M7.8 7.4a4.2 4.2 0 0 1 8.4 0V12H7.8V7.4Z" fill="#F04452"/>
+        <rect x="9.4" y="5.2" width="1.6" height="4.8" rx="0.8" fill="#FF858F"/>
+        <rect x="9.4" y="13.4" width="1.6" height="4" rx="0.8" fill="#E5E8EB"/>
+      </g>
+  </symbol>
+  <symbol id="Pin" viewBox="0 0 24 24">
+      <path d="M11.3 14.5h1.4l-.7 7.3-.7-7.3Z" fill="#8B95A1"/>
+      <path d="M6.4 14.5c0-1.9 2.3-3.2 5.6-3.2s5.6 1.3 5.6 3.2c0 .8-.7 1.3-1.6 1.3H8c-.9 0-1.6-.5-1.6-1.3Z" fill="#D12D3C"/>
+      <path d="M8.7 7.5h6.6l-.9 4.5H9.6l-.9-4.5Z" fill="#F04452"/>
+      <rect x="6.8" y="3.2" width="10.4" height="4.8" rx="2.4" fill="#F04452"/>
+      <rect x="8.2" y="4.2" width="7.6" height="1.5" rx="0.75" fill="#FF858F"/>
+  </symbol>
+  <symbol id="Run" viewBox="0 0 24 24">
+      <path d="M3 10.5h3.5M2 14h4" stroke="#FFB84D" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="15" cy="5.2" r="2.2" fill="#333D4B"/>
+      <path d="M13.6 8.1L11 13l3.6 1 2.2-4.4c.3-.8-.2-1.6-1-1.8-.9-.2-1.8-.1-2.2.3Z" fill="#FF7A00"/>
+      <path d="M11.2 13L7.2 16l-2.1 2.7" stroke="#333D4B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M14 13.7l3.6 2.2-1.4 3.6" stroke="#4E5968" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M13.2 9l-3.4.5-1.2 2.4" stroke="#FFA94D" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M15.8 9.2l2.8 1.5" stroke="#FF7A00" stroke-width="2.1" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="RunDark" viewBox="0 0 24 24">
+      <path d="M3 10.5h3.5M2 14h4" stroke="#FFB84D" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="15" cy="5.2" r="2.2" fill="#D5DDE7"/>
+      <path d="M13.6 8.1L11 13l3.6 1 2.2-4.4c.3-.8-.2-1.6-1-1.8-.9-.2-1.8-.1-2.2.3Z" fill="#FF7A00"/>
+      <path d="M11.2 13L7.2 16l-2.1 2.7" stroke="#9AA7B8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M14 13.7l3.6 2.2-1.4 3.6" stroke="#CBD5E1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M13.2 9l-3.4.5-1.2 2.4" stroke="#FFA94D" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M15.8 9.2l2.8 1.5" stroke="#FF7A00" stroke-width="2.1" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="Sleep" viewBox="0 0 24 24">
+      <circle cx="11.2" cy="13" r="8.4" fill="#FFD24C"/>
+      <path d="M11.2 4.6a8.4 8.4 0 0 1 0 16.8c3.6 0 6.8-3.8 6.8-8.4s-3.2-8.4-6.8-8.4Z" fill="#FFB800" opacity="0.32"/>
+      <path d="M7.2 12.2c.7.9 2.1.9 2.8 0M12.4 12.2c.7.9 2.1.9 2.8 0" stroke="#4E3B16" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+      <circle cx="11.2" cy="16.2" r="1.4" fill="#B45309"/>
+      <path d="M15.6 4.2h3.2l-3 3.3h3.2M19 8.2h2.4l-2.2 2.4h2.4" stroke="#5C6BF2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </symbol>
+  <symbol id="Sprout" viewBox="0 0 24 24">
+      <path d="M5.5 19.5c0-2 2.9-3 6.5-3s6.5 1 6.5 3c0 1-.8 1.5-1.8 1.5H7.3c-1 0-1.8-.5-1.8-1.5Z" fill="#9C6644"/>
+      <path d="M12 18.2V10.5" stroke="#00A862" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M11.8 13.8C6.6 14 4.2 10.7 4.4 6.6c4.2-.2 7.4 2.4 7.4 7.2Z" fill="#00C471"/>
+      <path d="M10.4 12.2C7.4 12 5.9 10 5.8 7.8c2.6.2 4.3 1.7 4.6 4.4Z" fill="#4CE09D"/>
+      <path d="M12.2 11.6C12.2 6.8 15.4 4.2 19.6 4.4c.2 4.1-2.2 7.4-7.4 7.2Z" fill="#00B265"/>
+      <path d="M13.6 10c.3-2.7 2-4.2 4.6-4.4-.1 2.2-1.6 4.2-4.6 4.4Z" fill="#4CE09D"/>
+  </symbol>
+  <symbol id="Stretch" viewBox="0 0 24 24">
+      <path d="M6.2 13.8C4.4 10 6.8 4.2 12 4.2s7.6 5.8 5.8 9.6" fill="none" stroke="#FFCEAE" stroke-width="2.9" stroke-linecap="round"/>
+      <path d="M7.2 21c.4-3.8 2.2-5.4 4.8-5.4s4.4 1.6 4.8 5.4H7.2Z" fill="#00B8B0"/>
+      <circle cx="12" cy="10.8" r="3.4" fill="#FFD8BE"/>
+      <path d="M8.6 10.5c0-2 1.5-3.4 3.4-3.4s3.4 1.4 3.4 3.4c-.9-.9-2-1.2-3.4-1.2s-2.5.3-3.4 1.2Z" fill="#333D4B"/>
+      <circle cx="10.8" cy="11.2" r="0.45" fill="#333D4B"/>
+      <circle cx="13.2" cy="11.2" r="0.45" fill="#333D4B"/>
+      <path d="M11 12.6c.6.5 1.4.5 2 0" stroke="#D4745E" stroke-width="0.9" stroke-linecap="round" fill="none"/>
+  </symbol>
+  <symbol id="StretchDark" viewBox="0 0 24 24">
+      <path d="M6.2 13.8C4.4 10 6.8 4.2 12 4.2s7.6 5.8 5.8 9.6" fill="none" stroke="#FFCEAE" stroke-width="2.9" stroke-linecap="round"/>
+      <path d="M7.2 21c.4-3.8 2.2-5.4 4.8-5.4s4.4 1.6 4.8 5.4H7.2Z" fill="#00B8B0"/>
+      <circle cx="12" cy="10.8" r="3.4" fill="#FFD8BE"/>
+      <path d="M8.6 10.5c0-2 1.5-3.4 3.4-3.4s3.4 1.4 3.4 3.4c-.9-.9-2-1.2-3.4-1.2s-2.5.3-3.4 1.2Z" fill="#D5DDE7"/>
+      <circle cx="10.8" cy="11.2" r="0.45" fill="#333D4B"/>
+      <circle cx="13.2" cy="11.2" r="0.45" fill="#333D4B"/>
+      <path d="M11 12.6c.6.5 1.4.5 2 0" stroke="#D4745E" stroke-width="0.9" stroke-linecap="round" fill="none"/>
+  </symbol>
+  <symbol id="Sunglasses" viewBox="0 0 24 24">
+      <path fill="#3182F6" d="M2 10.7 4.6 5.5C5.1 4.5 6 4 7 4H9a1 1 0 0 1 0 2H7.2c-.4 0-.6.1-.8.5L4.7 10.7ZM22 10.7l-2.6-5.2A2.6 2.6 0 0 0 17 4h-2a1 1 0 0 0 0 2h1.8q.6 0 .8.5l1.7 4.2Z"/>
+      <path fill="#263C5C" d="M1 9.9c0-.8.5-1.3 1.3-1.4q5.1-.8 9 .6a2 2 0 0 0 1.4 0q3.9-1.4 9-.6C22.5 8.6 23 9.1 23 9.9v1c0 .5-.5.8-.8 1.2l-.7 3.5c-.4 2.3-2.1 3.7-4.4 3.7-2.4 0-4-1.4-4.5-4.1l-.3-1.9a.3.3 0 0 0-.6 0l-.3 1.9c-.5 2.7-2.1 4.1-4.5 4.1-2.3 0-4-1.4-4.4-3.7l-.7-3.5c-.3-.4-.8-.7-.8-1.2Z"/>
+      <path fill="#516C94" d="M3.6 10.6q3.6-.6 6.5.3l-.6 3.8a2.7 2.7 0 0 1-5.4.1Zm10.3.3q2.9-.9 6.5-.3l-.5 4.2a2.7 2.7 0 0 1-5.4-.1Z"/>
+      <path fill="#BEDCFF" d="M5 13.2 6.8 11.4a.7.7 0 0 1 1 1L6 14.2a.7.7 0 0 1-1-1Zm10.8 0 1.8-1.8a.7.7 0 0 1 1 1l-1.8 1.8a.7.7 0 0 1-1-1Z"/>
+  </symbol>
+  <symbol id="Sun" viewBox="0 0 24 24">
+      <g stroke="#FFB800" stroke-width="2.2" stroke-linecap="round">
+        <path d="M12 2.4v2M12 19.6v2M2.4 12h2M19.6 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/>
+      </g>
+      <circle cx="12" cy="12" r="5.6" fill="#FFB800"/>
+      <circle cx="11.2" cy="11.2" r="3.6" fill="#FFD666"/>
+  </symbol>
+  <symbol id="Target" viewBox="0 0 24 24">
+      <circle cx="11.4" cy="12.6" r="8.6" fill="#F04452"/>
+      <circle cx="11.4" cy="12.6" r="5.7" fill="#FFFFFF"/>
+      <circle cx="11.4" cy="12.6" r="2.8" fill="#F04452"/>
+      <path d="M11.6 12.4l7.6-7.6" stroke="#3182F6" stroke-width="2.1" stroke-linecap="round"/>
+      <path d="M17.2 4.6l2.4-.6.6 2.4-1.8 1.2-1.8-.6.6-2.4Z" fill="#FFD24C"/>
+  </symbol>
+  <symbol id="Tired" viewBox="0 0 24 24">
+      <circle cx="11.5" cy="12" r="8.8" fill="#FFD24C"/>
+      <path d="M7.6 11.4c.7.7 1.8.7 2.4 0M13 11.4c.7.7 1.8.7 2.4 0" stroke="#4E3B16" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+      <ellipse cx="11.5" cy="15.5" rx="1.6" ry="1.1" fill="#8C5230"/>
+      <path d="M17.5 14.5c1.5 1.8 2.6 3.1 2.6 4.4a2.6 2.6 0 0 1-5.2 0c0-1.3 1.1-2.6 2.6-4.4Z" fill="#5C6BF2"/>
+      <circle cx="16.8" cy="18.6" r="0.7" fill="#B8C2FF"/>
+  </symbol>
+  <symbol id="Walk" viewBox="0 0 24 24">
+      <ellipse cx="12" cy="20.8" rx="6" ry="1.3" fill="#D1D6DB" opacity="0.55"/>
+      <circle cx="13" cy="5.2" r="2.3" fill="#333D4B"/>
+      <path d="M11.6 8.2l-1.5 5.4 3.5.7 1.4-4.7c.2-.9-.4-1.7-1.3-1.8-.9-.1-1.8.1-2.1.4Z" fill="#FF9500"/>
+      <path d="M10.1 13.6L7.5 19.6" stroke="#333D4B" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M13.2 13.8l2.5 3.1.8 2.8" stroke="#4E5968" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M11.5 9.3L8.2 12.2" stroke="#FFB84D" stroke-width="2.1" stroke-linecap="round"/>
+      <path d="M14.2 9.4l2.7 2.4" stroke="#FF9500" stroke-width="2.1" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="WalkDark" viewBox="0 0 24 24">
+      <ellipse cx="12" cy="20.8" rx="6" ry="1.3" fill="#9AA7B8" opacity="0.55"/>
+      <circle cx="13" cy="5.2" r="2.3" fill="#D5DDE7"/>
+      <path d="M11.6 8.2l-1.5 5.4 3.5.7 1.4-4.7c.2-.9-.4-1.7-1.3-1.8-.9-.1-1.8.1-2.1.4Z" fill="#FF9500"/>
+      <path d="M10.1 13.6L7.5 19.6" stroke="#9AA7B8" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M13.2 13.8l2.5 3.1.8 2.8" stroke="#CBD5E1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M11.5 9.3L8.2 12.2" stroke="#FFB84D" stroke-width="2.1" stroke-linecap="round"/>
+      <path d="M14.2 9.4l2.7 2.4" stroke="#FF9500" stroke-width="2.1" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="Water" viewBox="0 0 24 24">
+      <path d="M12 2.6C9.2 6.4 5.5 10.6 5.5 14.8a6.5 6.5 0 0 0 13 0c0-4.2-3.7-8.4-6.5-12.2Z" fill="#3182F6"/>
+      <path d="M12 2.6c2.8 3.8 6.5 8 6.5 12.2a6.5 6.5 0 0 1-6.5 6.5c2.2-1.5 3.3-4 3.3-6.6 0-3.3-1.8-7.4-3.3-12.1Z" fill="#1B64DA"/>
+      <path d="M8.5 14.5c0 1.8 1 3 2.3 3.5" stroke="#90C2FF" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+  </symbol>
+</svg>

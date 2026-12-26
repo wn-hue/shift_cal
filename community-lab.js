@@ -1,17 +1,18 @@
 /* Isolated local prototype: no community API, account upload, or raw salary access. */
 (()=>{'use strict';
 const KEY='shift_community_lab_v1',features=[['cover','대치 모집'],['caffeine','카페인'],['feed','교대 시간 한마디']];
-let data={votes:{},posts:[],decisions:{},caffeine:null,bus:[],parking:null},active='cover',preview=false,timer,feedLane='arrive';
+let data={votes:{},posts:[],decisions:{},caffeine:null,bus:[]},active='cover',preview=false,timer,feedLane='arrive';
 try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&typeof saved==='object')data={...data,...saved};}catch{}
 const $=id=>document.getElementById(id),el=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;},save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data));$('lab-status').textContent='이 기기에 저장했어요.';}catch{$('lab-status').textContent='이 기기에 저장하지 못했어요. 화면을 닫으면 바꾼 내용이 사라질 수 있어요.';}};
 const date=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()),hour=()=>Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',hourCycle:'h23'}).format(new Date()));
 const minuteOfDay=()=>{const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());return Number(parts.find(p=>p.type==='hour').value)*60+Number(parts.find(p=>p.type==='minute').value);};
-const parkingWindow=m=>m>=410&&m<=450;
 const caffeineMessage=()=>{if(!data.caffeine)return '☕ 다음 수면을 위해, 지금부터 카페인 대신 물이나 디카페인은 어때요?';const remaining=Math.max(0,Math.ceil((data.caffeine.sleep-Date.now())/60000));return `☕ 예정 취침까지 ${Math.floor(remaining/60)}시간 ${remaining%60}분. 지금부터 카페인 대신 물이나 디카페인은 어때요?`;};
 const group=()=>typeof currentGroup==='string'?currentGroup:'C';
-const dialog=el('dialog');dialog.id='community-lab';dialog.setAttribute('aria-label','새 기능 체험');dialog.innerHTML='<div class="lab-header"><h2>새 기능 체험</h2><button type="button" aria-label="새 기능 체험 닫기">×</button></div><p class="lab-note">여기서 쓴 글과 설정은 이 기기에만 저장돼요. 다른 이용자에게 보내지 않아요. 식단 평가는 오늘 메뉴에서, 통근버스·주차장·분실물은 전체 메뉴에서 이용할 수 있어요.</p><div class="lab-tabs" role="tablist" aria-label="테스트 기능"></div><label class="lab-preview"><input type="checkbox" id="lab-preview">예시 보기 (작성 시간 제한 없이)</label><div id="lab-panel"></div><p id="lab-status" class="lab-status" role="status"></p><section class="lab-decision"><strong>이 기능을 어떻게 할까요?</strong><div id="lab-decisions" class="lab-actions"></div><div class="lab-actions"><button id="lab-export">검토 결과 저장</button><button id="lab-clear">테스트 기록 지우기</button></div></section>';document.body.append(dialog);
+const dialog=el('dialog');dialog.id='community-lab';dialog.setAttribute('aria-label','새 기능 체험');dialog.innerHTML='<div class="lab-header"><h2>새 기능 체험</h2><button type="button" aria-label="새 기능 체험 닫기">×</button></div><p class="lab-note">여기서 쓴 글과 설정은 이 기기에만 저장돼요. 다른 이용자에게 보내지 않아요. 식단 평가는 오늘 메뉴에서, 통근버스와 분실물은 전체 메뉴에서 이용할 수 있어요.</p><div class="lab-tabs" role="tablist" aria-label="테스트 기능"></div><label class="lab-preview"><input type="checkbox" id="lab-preview">예시 보기 (작성 시간 제한 없이)</label><div id="lab-panel"></div><p id="lab-status" class="lab-status" role="status"></p><section class="lab-decision"><strong>이 기능을 어떻게 할까요?</strong><div id="lab-decisions" class="lab-actions"></div><div class="lab-actions"><button id="lab-export">검토 결과 저장</button><button id="lab-clear">테스트 기록 지우기</button></div></section>';document.body.append(dialog);
 dialog.querySelector('.lab-header button').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
-const entry=el('button','새 기능 체험  ›');entry.className='lab-entry';entry.type='button';let opener=entry;entry.onclick=()=>{opener=entry;render();dialog.showModal();dialog.scrollTop=0;};document.querySelector('#view-all .all-shortcuts').after(entry);dialog.addEventListener('close',()=>opener.focus());
+const entry=el('button','새 기능 체험  ›');entry.className='lab-entry';entry.type='button';let opener=entry;entry.onclick=()=>{opener=entry;render();dialog.showModal();dialog.scrollTop=0;};
+$('onboarding-reopen').before(entry);
+dialog.addEventListener('close',()=>opener.focus());
 
 for(const [key,label]of features){const b=el('button',label);b.type='button';b.setAttribute('role','tab');b.id='lab-tab-'+key;b.onclick=()=>{active=key;render();};dialog.querySelector('.lab-tabs').append(b);}
 $('lab-preview').onchange=e=>{preview=e.target.checked;render();};
@@ -42,7 +43,7 @@ function schedule(){clearTimeout(timer);if(!data.caffeine||data.caffeine.sent)re
 // Render must not cancel a scheduled reminder when exploring another feature.
 dialog.addEventListener('close',schedule);document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule();});
 $('lab-export').onclick=()=>{const blob=new Blob([JSON.stringify({version:1,decisions:data.decisions},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='shift-feature-review.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
-$('lab-clear').onclick=()=>{if(!confirm('이 기기의 글, 설정, 검토 결과를 지울까요? 식단 평가는 그대로 남아요. 평가를 취소하려면 오늘 메뉴에서 선택한 버튼을 다시 눌러 주세요.'))return;data={votes:{},posts:[],decisions:{},caffeine:null,bus:[],parking:null};save();render();schedule();};
+$('lab-clear').onclick=()=>{if(!confirm('이 기기의 글, 설정, 검토 결과를 지울까요? 식단 평가는 그대로 남아요. 평가를 취소하려면 오늘 메뉴에서 선택한 버튼을 다시 눌러 주세요.'))return;data={votes:{},posts:[],decisions:{},caffeine:null,bus:[]};save();render();schedule();};
 dialog.querySelector('.lab-tabs').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();let i=features.findIndex(([key])=>key===active);i=(i+(e.key==='ArrowRight'?1:-1)+features.length)%features.length;active=features[i][0];render();$('lab-tab-'+active).focus();});
 schedule();
 })();

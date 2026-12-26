@@ -125,3 +125,13 @@ body[data-pref-theme] #modal-override[data-memo-compact=true][data-editor-keyboa
  body[data-pref-theme] #modal-override[data-editor-keyboard=false] .editor-content{padding-left:20px;padding-right:20px}
  body[data-pref-theme] #modal-override[data-editor-tab]>.override-sheet>.editor-tabs{padding-left:20px!important;padding-right:20px!important}
 }
+
+/* Keep the same header, shift controls and composer; only the centre scrolls. */
+body[data-pref-theme] #modal-override.active[data-editor-tab][data-memo-expanded=true]>.override-sheet {
+  height:min(var(--editor-sheet-limit), calc(100% - env(safe-area-inset-top, 0px)))!important;
+  max-height:100%!important;
+  min-height:0!important;
+}
+body[data-pref-theme] #modal-override.active[data-memo-expanded=true]>.override-sheet>.editor-content {
+  flex:1 1 0!important;min-height:0!important;overflow-y:auto;overscroll-behavior:contain;
+}

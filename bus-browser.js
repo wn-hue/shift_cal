@@ -24,13 +24,49 @@
   const followRow=el('div','bus-follow-shift'),followCopy=el('div','bus-follow-copy'),followDetail=el('small','',followDescription());followCopy.append(el('strong','','내 근무'),followDetail);const follow=el('button','bus-shift-switch');follow.type='button';follow.setAttribute('role','switch');follow.setAttribute('aria-label','내 근무 자동 설정');follow.setAttribute('aria-checked',String(followShift));follow.onclick=()=>{const previous=period;saveFollowShift(!followShift);if(followShift)syncShift();if(previous!==period){mount(root);root.querySelector('.bus-shift-switch').focus({preventScroll:true});}else{follow.setAttribute('aria-checked',String(followShift));followDetail.textContent=followDescription();updateForm();draw();}};followDetail.id='bus-follow-description';follow.setAttribute('aria-describedby',followDetail.id);followRow.append(followCopy,follow);top.append(followRow);
   const locationRow=el('div','bus-booking-row bus-location-row'),locationButton=el('button','bus-location-open bus-search-open');locationButton.type='button';locationButton.setAttribute('aria-label','통합 검색 열기');const searchOpen=locationButton,locationCopy=el('span','bus-field-copy'),locationCaption=el('small','',direction==='in'?'출발':'도착'),locationValue=el('strong','','');locationCopy.append(locationCaption,locationValue);locationButton.append(icon('place'),locationCopy);locationRow.append(locationButton);
   const gps=el('button','bus-use-gps');gps.type='button';gps.setAttribute('aria-label','현재 위치로 찾기');gps.append(icon('gps'));locationRow.append(gps);
-  const plantLabel=el('label','bus-booking-row bus-select-row'),plantCopy=el('span','bus-field-copy');plantCopy.append(el('small','',direction==='in'?'도착':'출발'));const plant=el('select','bus-plant-select');plant.id='bus-factory';plant.setAttribute('aria-label',direction==='in'?'도착 공장':'출발 공장');for(const value of['1','2','4']){const o=el('option','',factories.find(p=>p.id===value)?.name||value+'공장');o.value=value;plant.append(o);}plant.value=factory;plantCopy.append(plant);plantLabel.append(icon('factory'),plantCopy,el('span','bus-field-chevron','⌄'));plant.onchange=()=>{factory=plant.value;submitted=false;showAll=false;try{localStorage.setItem('shift_bus_factory_v1',factory);}catch{}mount(root);};
-  const timeLabel=el('label','bus-booking-row bus-select-row'),timeCopy=el('span','bus-field-copy');timeCopy.append(el('small','','탑승 시간'));const time=el('select','bus-period-select');time.id='bus-period';time.setAttribute('aria-label','탑승 시간');for(const[value,text]of periods[direction]){const o=el('option','',text);o.value=value;time.append(o);}time.value=period;timeCopy.append(time);timeLabel.append(icon('clock'),timeCopy,el('span','bus-field-chevron','⌄'));time.onchange=()=>{period=time.value;saveFollowShift(false);submitted=false;showAll=false;if(period==='shuttle')routeSearch=false;if(!routeSearch)query='';mount(root);};
+  // Both pickers use the same sheet gestures, keyboard focus and dismissal as the calendar.
+  function choiceRow(id,caption,heading,kind,options,current,apply){
+   const launch=el('button','bus-booking-row bus-select-row'),copy=el('span','bus-field-copy'),arrow=el('span','bus-field-chevron','›');
+   launch.type='button';launch.id=id;launch.value=current;launch.setAttribute('aria-haspopup','dialog');
+   copy.append(el('small','',caption),el('strong','',options.find(([key])=>key===current)?.[1]));
+   arrow.setAttribute('aria-hidden','true');launch.append(icon(kind),copy,arrow);
+   launch.onclick=()=>{
+    const sheet=el('dialog','bus-choice-sheet'),header=el('header',''),back=el('button',''),title=el('h2','',heading),list=el('div','bus-choices');
+    title.id='bus-choice-title';sheet.setAttribute('aria-labelledby',title.id);
+    back.type='button';back.setAttribute('aria-label','뒤로가기');
+    back.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+    back.onclick=()=>sheet.close();header.append(back,title);list.setAttribute('role','radiogroup');list.setAttribute('aria-labelledby',title.id);
+    let picked=false;
+    for(const [value,text] of options){
+     const row=el('label','settings-radio-row'),radio=el('input','');
+     radio.type='radio';radio.name='bus-selection';radio.value=value;radio.checked=value===current;
+     // Clicking the current time is an explicit manual choice, even when it was auto-selected.
+     radio.onclick=radio.onchange=()=>{
+      if(picked||!radio.checked||!sheet.open||sheet.dataset.sheetClosing)return;
+      picked=true;apply(value);sheet.close();
+     };
+     const label=kind==='factory'&&value==='1'?'본사 · 1공장':text;
+     row.append(el('span','',label),radio);list.append(row);
+    }
+    sheet.append(header,list);document.body.append(sheet);window.AppSheets.attach(sheet);
+    sheet.addEventListener('close',()=>{sheet.remove();root.querySelector('#'+id)?.focus({preventScroll:true});},{once:true});
+    sheet.showModal();list.querySelector(':checked')?.focus({preventScroll:true});window.AppI18n?.refresh();
+   };
+   return launch;
+  }
+  const plantLabel=choiceRow('bus-factory',direction==='in'?'도착':'출발',direction==='in'?'도착 공장':'출발 공장','factory',
+   ['1','2','4'].map(value=>[value,factories.find(p=>p.id===value)?.name||value+'공장']),factory,value=>{
+    if(value===factory)return;
+    factory=value;submitted=false;showAll=false;try{localStorage.setItem('shift_bus_factory_v1',factory);}catch{}mount(root);
+   });
+  const timeLabel=choiceRow('bus-period','탑승 시간','탑승 시간','clock',periods[direction],period,value=>{
+   period=value;saveFollowShift(false);submitted=false;showAll=false;if(period==='shuttle')routeSearch=false;if(!routeSearch)query='';mount(root);
+  });
   if(direction==='in')card.append(locationRow,plantLabel);else card.append(plantLabel,locationRow);card.append(timeLabel);
   const shuttleHint=el('p','bus-shuttle-hint','안산역에서 공장으로 출발하는 출근 전용 셔틀이에요.');card.append(shuttleHint);
   const status=el('p','bus-booking-status');status.setAttribute('role','status');card.append(status);const find=el('button','bus-query-button','버스 찾기');find.type='submit';card.append(find);root.append(card);
   const browse=el('button','bus-browse-all'),browseMarker=el('span','bus-browse-marker','▶'),browseLabel=el('span','','전체 노선 보기');browseMarker.setAttribute('aria-hidden','true');browse.append(browseMarker,browseLabel);browse.type='button';browse.setAttribute('aria-expanded',String(showAll));browse.setAttribute('aria-controls','bus-route-results');browse.onclick=()=>{showAll=!showAll;submitted=false;routeSearch=false;query='';onlyFavorites=false;mount(root);if(showAll){history.pushState({...history.state,shiftCommute:true,shiftBusSearch:false,shiftBusResults:true},'',location.href);mounted.sync();}};
-  const results=el('section','bus-search-results');results.setAttribute('aria-label','조회 결과');const toolbar=el('div','bus-result-toolbar'),dateLabel=el('span','bus-result-date',new Intl.DateTimeFormat('ko-KR',{month:'long',day:'numeric',weekday:'short'}).format(new Date())),conditions=el('button','bus-result-conditions',(periods[direction].find(([key])=>key===period)?.[1]||'')+' ⌄');conditions.type='button';conditions.setAttribute('aria-label','조회 조건 변경');conditions.onclick=()=>history.back();toolbar.append(dateLabel,conditions);results.append(toolbar);const resultHeading=el('div','bus-results-heading'),count=el('h3','bus-result-count');count.tabIndex=-1;resultHeading.append(count);const fav=el('label','bus-favorite-filter'),check=el('input','');check.type='checkbox';check.checked=onlyFavorites;fav.append(check,document.createTextNode('즐겨찾기'));resultHeading.append(fav);results.append(resultHeading);
+  const results=el('section','bus-search-results');results.setAttribute('aria-label','조회 결과');const toolbar=el('div','bus-result-toolbar'),dateLabel=el('span','bus-result-date',new Intl.DateTimeFormat(document.documentElement.lang||'ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'short'}).format(new Date())),conditions=el('button','bus-result-conditions',(periods[direction].find(([key])=>key===period)?.[1]||'')+' ⌄');conditions.type='button';conditions.setAttribute('aria-label','조회 조건 변경');conditions.onclick=()=>history.back();toolbar.append(dateLabel,conditions);results.append(toolbar);const resultHeading=el('div','bus-results-heading'),count=el('h3','bus-result-count');count.tabIndex=-1;resultHeading.append(count);const fav=el('label','bus-favorite-filter'),check=el('input','');check.type='checkbox';check.checked=onlyFavorites;fav.append(check,document.createTextNode('즐겨찾기'));resultHeading.append(fav);results.append(resultHeading);
   const searchContext=el('p','bus-route-search-context');results.append(searchContext);
   const ranges=el('div','bus-result-ranges');ranges.setAttribute('role','group');ranges.setAttribute('aria-label','직선거리 범위');for(const radius of[500,1000,2000]){const b=el('button','',radius<1000?'500m':radius/1000+'km');b.type='button';b.dataset.radius=radius;b.onclick=()=>discovery.setRadius(radius);ranges.append(b);}results.append(ranges);
   const distanceNote=el('p','bus-result-distance-note','직선거리로 가까운 순서대로 보여 드려요. 걸어서 얼마나 걸리는지는 길찾기에서 확인해 주세요.');results.append(distanceNote);
@@ -79,7 +115,8 @@
     const details=el('details','bus-details'),summary=el('summary','',''),main=el('span','bus-result-main'),timeRow=el('span','bus-result-time-row'),nearest=nearby?discovery.nearest(r):null;timeRow.append(el('strong','bus-departure-time',(direction==='in'?(nearby?discovery.boardingTime(r)||r.stops[0]?.time:r.stops[0]?.time):r.depart)||'시간 정보 없음'),el('span','bus-result-time-label',direction==='out'?'1공장 기준':nearby?'승차':'첫 출발'));main.append(timeRow,el('span','bus-result-stop',direction==='out'?(nearest?.name||r.destination):nearest?.name||r.stops[0]?.name||''));if(nearest)main.append(el('span','bus-result-distance',(nearest.distance<1000?Math.round(nearest.distance/10)*10+'m':(nearest.distance/1000).toFixed(1)+'km')+' · 직선거리'));const action=el('small','bus-result-action','노선 보기');summary.append(main,action);details.append(summary);if(nearby)discovery.decorate(details,r);details.ontoggle=()=>action.textContent=details.open?'접기':'노선 보기';
     const timeline=el('ol','bus-timeline');for(const s of r.stops){const row=el('li','bus-stop');if(q&&s.name.replace(/\s/g,'').toLowerCase().includes(q))row.classList.add('bus-stop-match');row.append(el('span','bus-stop-time',s.time||'시간 정보 없음'),el('span','bus-stop-name',s.name));if(nearby)discovery.highlight(row,r,s);
      if(!/공장|본사/.test(s.name)){const links=el('span','bus-map-links'),point=C.lookup(window.BusStopLocations.points,s.name),app=el('a','','지도 앱'),web=el('a','','웹 지도'),appname=encodeURIComponent(location.origin),search=encodeURIComponent((/시화|시흥|배곧|정왕/.test(s.name)?'시흥 ':'안산 ')+s.name);app.href='nmap://search?query='+search+'&appname='+appname;web.href='https://map.naver.com/p/search/'+search;
-      if(point){const params='lat='+point.lat+'&lng='+point.lon+'&name='+encodeURIComponent(s.name)+'&appname='+appname;app.href=/Android/i.test(navigator.userAgent)?'intent://place?'+params+'#Intent;scheme=nmap;package=com.nhn.android.nmap;end':'nmap://place?'+params;web.href=point.mapSource||(point.provider==='kakao'||point.precision==='shared-pin'?point.source:'https://map.kakao.com/link/map/'+point.lat+','+point.lon);web.textContent=point.precision==='shared-pin'?'공유 위치':'등록 위치';}
+      if(point){const params='lat='+point.lat+'&lng='+point.lon+'&name='+encodeURIComponent(s.name)+'&appname='+appname;app.href='nmap://place?'+params;web.href=point.mapSource||(point.provider==='kakao'||point.precision==='shared-pin'?point.source:'https://map.kakao.com/link/map/'+point.lat+','+point.lon);web.textContent=point.precision==='shared-pin'?'공유 위치':'등록 위치';}
+      if(/Android/i.test(navigator.userAgent))app.href=app.href.replace(/^nmap:/,'intent:')+'#Intent;scheme=nmap;package=com.nhn.android.nmap;S.browser_fallback_url='+encodeURIComponent(web.href)+';end';
       web.target='_blank';web.rel='noopener noreferrer';links.append(app,web);row.append(links);}
      else{const places=C.factoryPlaces(factories,s.name),links=el('span','bus-map-links bus-factory-links');for(const place of places){const a=el('a','',place.name+' 위치 확인');a.dataset.factoryId=place.id;a.href=place.mapSource;a.title=place.address;a.target='_blank';a.rel='noopener noreferrer';links.append(a);}if(places.length)row.append(links);}
      timeline.append(row);
@@ -91,5 +128,5 @@
  }
  function refreshSchedule(){if(mounted?.root.isConnected&&!document.getElementById('commute-dialog').hidden&&mounted.version!==data.version)mount(mounted.root);}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSchedule();});setInterval(()=>{if(!document.hidden)refreshSchedule();},30000);
- window.ShiftBusBrowser={mount,syncHistory(){mounted?.sync();},get isResults(){return resultsActive;},dismiss(){activeDiscovery?.cancel();window.BusUnifiedSearch.hide();}};
+ window.ShiftBusBrowser={mount,syncHistory(){mounted?.sync();},get isResults(){return resultsActive;},dismiss(){document.querySelector(".bus-choice-sheet[open]")?.close();activeDiscovery?.cancel();window.BusDiscovery.forgetCurrentLocation();window.BusUnifiedSearch.hide();}};
 })();

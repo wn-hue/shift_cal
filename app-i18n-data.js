@@ -1,5 +1,145 @@
 /* UI-only translations. User notes, event names, meals and source documents stay untouched. */
 window.AppTranslations=Object.fromEntries(`
+지금 단식을 끝낼까요?|End your fast now?|现在结束禁食吗？|今、断食を終了しますか？
+단식 종료|End fast|结束禁食|断食を終了
+목표 시간 전에 끝내면 완료 기록은 남지 않아요.|Ending early won’t count as a completed fast.|提前结束不会计入完成记录。|目標時刻より前に終了すると、完了として記録されません。
+근무별 설정|Shift settings|按班次设置|勤務別設定
+먹은 시간부터 시작|Start from my last meal|从上次进食开始|最後の食事から開始
+종료 예정|Ends at|预计结束|終了予定
+시간 수정|Edit time|修改时间|時間を変更
+마지막 식사|Last meal|上次进食|最後の食事
+끝난 시간|Ended at|结束时间|終了時刻
+끝나는 시간|End time|结束时间|終了時刻
+이날은 이미 단식을 완료했어요.|A fast is already recorded for this day.|这天已完成禁食。|この日はすでに断食を完了しています。
+이미 목표 시간이 지났어요. 알림 없이 완료 기록만 남겨요.|Your goal time has passed. Save a completed fast without an alert.|已过目标时间。仅保存完成记录，不发送提醒。|目標時刻を過ぎています。通知せず完了記録のみを保存します。
+어제나 오늘 마지막으로 식사한 시간을 선택해 주세요.|Select when you last ate yesterday or today.|请选择昨天或今天最后一次进食的时间。|昨日か今日の最後の食事時刻を選んでください。
+루틴을 다시 확인해 주세요.|Check your routine again.|请重新检查习惯。|ルーティンをもう一度確認してください。
+기록 남기기|Save record|保存记录|記録を残す
+시간 수정하기|Save time|保存时间|時間を保存
+마지막으로 언제 드셨나요?|When did you last eat?|上次进食是什么时候？|最後に食べたのはいつですか？
+근무마다 다르게 설정|Use a goal for each shift|按班次设置目标|勤務別に設定
+시작할 때 근무표에 맞는 시간을 불러와요. 진행 중인 단식은 바뀌지 않아요.|Your shift at the start sets your goal. A fast already in progress stays the same.|会根据开始时的班次设置时长。进行中的禁食不受影响。|開始時の勤務に合わせます。進行中の断食は変わりません。
+직접 시작할 때만 타이머가 돌아가요. 이 설정은 이 기기에만 저장돼요.|The timer starts only when you choose. This setting stays on this device.|计时器只在手动启动后运行。此设置仅保存在本设备上。|手動で開始したときのみ計時します。この設定はこの端末だけに保存されます。
+잠시 연결이 끊겼어요|Temporarily disconnected|连接暂时中断|接続が一時的に切れました
+이 기기의 기록은 그대로예요.|Your records are still on this device.|本设备上的记录已保留。|この端末の記録は残っています。
+잠시 연결이 끊겼어요. 기기에 저장한 기록은 그대로예요.|Connection interrupted. Your records are still on this device.|连接暂时中断，设备上的记录已保留。|接続が切れました。この端末の記録は残っています。
+계정을 다시 확인하고 있어요.|Checking your account again.|正在重新检查账户。|アカウントを再確認しています。
+계정 연결|Connect account|连接账户|アカウントを連携
+근무 루틴 계정을 확인하고 있어요.|Checking your Work Routine account.|正在检查工作日程账户。|勤務ルーティンのアカウントを確認しています。
+로그인 상태를 다시 확인해 주세요.|Check your sign-in status again.|请重新检查登录状态。|ログイン状態を再確認してください。
+지금은 새 사진을 확인할 수 없어 이전 사진을 보여드려요.|Showing your previous photo until we can check for updates.|暂时无法获取新照片，先显示之前的照片。|新しい写真を取得できないため、前の写真を表示しています。
+프로필 사진을 불러오지 못했어요.|Couldn’t load your profile photo.|无法加载头像。|プロフィール写真を読み込めませんでした。
+다시 시도|Try again|重试|再試行
+동기화 중…|Syncing…|正在同步…|同期中…
+앞으로 30일 안에 기상 알람이 없어요.|No wake-up alarms in the next 30 days.|未来30天内没有起床闹钟。|今後30日間に起床アラームはありません。
+웹 미리보기|Web preview|网页预览|ウェブプレビュー
+근무표를 불러오지 못했어요.|Couldn’t load your schedule.|无法加载排班表。|勤務表を読み込めませんでした。
+다시 확인|Check again|重新检查|再確認
+오늘 메뉴 보기|View today’s menu|查看今日菜单|今日の献立を見る
+1일|1 day|1天|1日
+2일|2 days|2天|2日
+3일|3 days|3天|3日
+위젯 미리보기|Widget preview|小组件预览|ウィジェットのプレビュー
+오늘 · 7일 · 월간|Today · Week · Month|今天 · 7天 · 月|今日・7日間・月間
+알람 미리보기|Preview alarms|闹钟预览|アラームのプレビュー
+교대 맞춤 루틴 챙기기|Routines for your shift|适合轮班的习惯|シフト別の習慣
+생활편의|Everyday tools|生活工具|生活ツール
+이전 탭으로 돌아가기|Return to previous tab|返回上一个标签页|前のタブに戻る
+작은 루틴|Routines|小习惯|小さな習慣
+일정|Events|日程|予定
+근무 알람|Shift alarms|上班闹钟|勤務アラーム
+휴대폰에서 근무 알람 설정|Set shift alarms on your phone|在手机上设置上班闹钟|スマートフォンで勤務アラームを設定
+실제 기상 알람은 근무 루틴 앱의 전체 → 근무 알람에서 설정해 주세요. 웹 테스트는 휴대폰에 저장되지 않아요.|Set wake alarms in the app under All → Shift alarms. Web tests are not saved on your phone.|请在应用的「全部 → 上班闹钟」中设置起床闹钟。网页测试不会保存到手机。|起床アラームはアプリの「すべて → 勤務アラーム」で設定してください。ウェブのテストはスマホに保存されません。
+알람 소리|Alarm sound|闹钟铃声|アラーム音
+이름을 눌러 선택하거나 재생 버튼으로 3초간 들어보세요.|Choose a name or press play for a 3-second preview.|点按名称选择，或按播放键试听3秒。|名前をタップして選ぶか、再生ボタンで3秒間試聴できます。
+맑은 차임|Clear chime|清脆风铃|澄んだチャイム
+잔잔한 종|Gentle bell|柔和铃声|優しいベル
+경쾌한 리듬|Upbeat rhythm|轻快节奏|軽快なリズム
+파일에서 알람음 선택|Choose an audio file|从文件选择铃声|ファイルから選択
+내 파일은 이 화면에서만 사용해요. 기기 기본음은 앱에서 들어보세요.|Files stay on this screen. Preview your phone’s default sound in the app.|文件仅在本页面使用。请在应用中试听手机默认铃声。|ファイルはこの画面でのみ使用します。端末の標準音はアプリで試聴してください。
+재생 중지|Stop playback|停止播放|再生を停止
+미리 듣기|Preview|试听|試聴
+테스트 알람|Test alarm|测试闹钟|テストアラーム
+이 화면을 보고 있을 때만 울려요. 화면을 닫거나 다른 탭으로 이동하면 테스트가 끝나요.|Keep this screen visible. Closing it or switching tabs ends the test.|仅在此页面可见时响铃。关闭页面或切换标签页会结束测试。|この画面を開いたままにしてください。閉じたりタブを切り替えたりするとテストが終了します。
+추가 알람|Extra alarms|追加闹钟|追加アラーム
+없음|None|无|なし
+1회 더|1 more|再响1次|あと1回
+2회 더|2 more|再响2次|あと2回
+3회 더|3 more|再响3次|あと3回
+알람 간격|Interval|间隔|間隔
+3분|3 min|3分钟|3分
+5분|5 min|5分钟|5分
+10분|10 min|10分钟|10分
+알람 끄기|Stop this alarm|关闭本次闹钟|今のアラームを止める
+1분 뒤 테스트 알람|Test in 1 minute|1分钟后测试|1分後にテスト
+테스트 종료|End test|结束测试|テスト終了
+테스트를 마쳤어요.|Test complete.|测试完成。|テストが完了しました。
+1분 뒤에 첫 알람이 울려요.|The first alarm will sound in 1 minute.|1分钟后首次响铃。|1分後に最初のアラームが鳴ります。
+추가 알람을 기다리고 있어요.|Waiting for the next alarm.|正在等待下一次闹钟。|次のアラームを待っています。
+테스트가 중단됐어요.|Test interrupted.|测试已中断。|テストが中断されました。
+지금 꺼도 추가 알람은 울려요.|Stopping this alarm keeps the next ones.|关闭本次闹钟不会取消后续闹钟。|今止めても追加アラームは鳴ります。
+마지막 알람이에요.|This is the last alarm.|这是最后一次闹钟。|最後のアラームです。
+테스트를 종료했어요.|Test ended.|测试已结束。|テストを終了しました。
+소리를 재생하지 못했어요. 다른 소리를 선택하거나 브라우저의 소리 설정을 확인해 주세요.|Could not play audio. Choose another sound or check the browser’s sound settings.|播放失败。请选择其他铃声或检查浏览器声音设置。|再生できません。別の音を選ぶか、ブラウザの音声設定を確認してください。
+파일을 재생할 수 없어요. 소리가 있는 20MB 이하의 오디오 파일을 선택해 주세요.|Choose a playable audio file up to 20 MB with audible sound.|请选择不超过20MB且有声音的音频文件。|音声のある20MB以下のオーディオファイルを選んでください。
+iPhone 앱 보기|View iPhone app|查看 iPhone 应用|iPhoneアプリを見る
+Android 앱 보기|View Android app|查看 Android 应用|Androidアプリを見る
+iPhone 시계 단축어|iPhone Clock shortcut|iPhone 时钟快捷指令|iPhone時計のショートカット
+근무조별 단축어 설정 방법|Set up your team's shortcut|设置班组快捷指令|勤務班のショートカットを設定
+주소·장소 검색 결과|Address and place results|地址和地点搜索结果|住所・場所の検索結果
+주소·장소 더 검색|Find more addresses and places|搜索更多地址和地点|住所・場所をさらに検索
+일정과 알람|Events and alarms|日程和闹钟|予定とアラーム
+근무와 급여|Work and pay|工作与工资|勤務と給与
+출퇴근과 생활|Commute and daily life|通勤与生活|通勤と暮らし
+식단과 맛집|Meals and dining|餐食与餐厅|食事と飲食店
+앱 설정|App settings|应用设置|アプリ設定
+소리 미리 듣기·추가 알람|Preview sounds and extra alarms|试听铃声和追加闹钟|音の試聴・追加アラーム
+연차·시급 설정|Leave and wage settings|年假和时薪设置|有休・時給設定
+올해 근무 리캡|Yearly work recap|年度工作回顾|年間勤務まとめ
+총 근무일|Total workdays|总工作天数|勤務日数
+완료한 루틴|Completed routines|已完成的习惯|完了したルーティン
+캘린더로 보내기|Export to calendar|导出到日历|カレンダーに書き出す
+어디로 보낼까요?|Choose a calendar|选择日历|書き出し先を選択
+Apple 캘린더|Apple Calendar|Apple 日历|Apple カレンダー
+Google 캘린더|Google Calendar|Google 日历|Google カレンダー
+근무 메모도 함께 보내기|Include shift notes|同时导出班次备忘|勤務メモも含める
+Apple 캘린더 파일 내보내기|Export Apple Calendar file|导出 Apple 日历文件|Apple カレンダーファイルを書き出す
+한 달 근무표를 종일 일정 파일(.ics)로 내보내요. Apple 캘린더에서 파일을 가져오면 돼요.|Export this month as an all-day .ics file and import it in Apple Calendar.|将本月班表导出为全天日程 .ics 文件，然后在 Apple 日历中导入。|今月の勤務表を終日予定の .ics ファイルで書き出し、Apple カレンダーに読み込めます。
+클린 카드|Clean Card|简洁卡片|クリーンカード
+소프트 블루|Soft Blue|柔和蓝|ソフトブルー
+로즈 크림|Rose Cream|玫瑰奶油|ローズクリーム
+파스텔 리본|Pastel Ribbon|柔彩缎带|パステルリボン
+모노 그레이|Mono Gray|单色灰|モノグレー
+적용 시작일|Effective date|生效日期|適用開始日
+이전 근무 기록과 급여는 그대로 유지돼요.|Earlier shift records and pay will stay the same.|之前的排班记录和工资不会改变。|それ以前の勤務記録と給与は変わりません。
+변경할 근무조|New shift team|新班组|変更後の勤務組
+근무조 변경 내역|Shift team history|班组变更记录|勤務組の変更履歴
+처음 근무조|Original team|初始班组|最初の勤務組
+아직 변경한 내역이 없어요.|No changes yet.|暂无变更记录。|変更履歴はまだありません。
+예정|Scheduled|已安排|予定
+변경 취소|Undo change|撤销变更|変更を取り消す
+처음 근무조 수정|Correct original team|修改初始班组|最初の勤務組を修正
+첫 변경일 전까지의 근무표와 예상 급여가 달라져요.|This changes the schedule and estimated pay before the first team change.|首次变更前的排班和预计工资将发生变化。|最初の変更日より前の勤務表と予想給与が変わります。
+각 조의 근무 기록과 메모는 그대로 보관해요.|Each team’s shift records and notes are kept.|保留各班组的排班记录和备忘录。|各組の勤務記録とメモはそのまま残ります。
+적용 시작일을 확인해 주세요|Check the effective date|请检查生效日期|適用開始日を確認してください
+이전 근무조를 수정할까요? 해당 기간의 근무표와 연차, 예상 급여를 다시 계산해요.|Correct the previous team? This recalculates shifts, leave and estimated pay for that period.|要修改之前的班组吗？将重新计算该期间的排班、年假和预计工资。|以前の勤務組を修正しますか？該当期間の勤務表、有休、予想給与を再計算します。
+저장하지 못했어요. 적용일과 저장 공간을 확인해 주세요.|Couldn’t save. Check the effective date and available storage.|保存失败。请检查生效日期和可用存储空间。|保存できませんでした。適用日と空き容量を確認してください。
+근무조 미리보기|Preview team schedules|预览班组排班|勤務組をプレビュー
+일주일 교대 리듬을 보고 변경해 보세요|Preview the next seven days before switching teams.|切换班组前可预览未来七天的排班。|今後7日間の勤務を確認してから変更できます。
+변경 시 각 조에 저장한 근무 변경·메모는 그대로 유지돼요.|Shift changes and notes saved for each team are kept.|每个班组的班次变更和备忘会保留。|各組に保存した勤務変更・メモはそのまま残ります。
+메모 · 일정|Notes · Events|备忘录 · 日程|メモ・予定
+오늘은 주간 근무예요|You’re on the day shift today|今天上白班|今日は日勤です
+오늘은 야간 근무예요|You’re on the night shift today|今天上夜班|今日は夜勤です
+오늘은 휴무예요|You have today off|今天休息|今日は休みです
+오늘은 주간 특근이에요|Extra day shift today|今天白班加班|今日は日勤の休日出勤です
+오늘은 야간 특근이에요|Extra night shift today|今天夜班加班|今日は夜勤の休日出勤です
+오늘은 연차예요|You’re on leave today|今天休年假|今日は有給休暇です
+오늘은 무급휴무예요|Unpaid leave today|今天无薪休假|今日は無給休暇です
+오늘은 반차 근무예요|You’re working a half day today|今天上半天班|今日は半日勤務です
+{date} 근무를 바꿀까요?|Change your shift for {date}?|更改{date}的班次？|{date}の勤務を変更しますか？
+기본 근무 외에는 특근을 선택해 주세요.|Choose an extra shift for work outside your regular schedule.|非正常排班请选择加班。|通常勤務以外は休日出勤を選んでください。
+잔업 없이 8시간만 근무해요|Work 8 hours without overtime|工作8小时，不加班|残業なしで8時間勤務
+저장하기|Save changes|保存更改|変更を保存
 달력 근무 기준|Based on your work calendar|根据排班日历|勤務カレンダーに基づく
 올해|This year|今年|今年
 지난해|Last year|去年|昨年
@@ -101,6 +241,10 @@ window.AppTranslations=Object.fromEntries(`
 이날 쓴 연차를 취소하면 잔여 연차가 다시 생겨요.|Cancel this day's paid leave to restore your balance.|取消当天的带薪休假即可恢复余额。|この日の有休を取り消すと残りの有休が戻ります。
 연속 근무를 고려해 선택할 수 있는 특근이 없어요.|No extra shift is available with the surrounding schedule.|因前后班次安排，没有可选的加班班次。|前後の勤務の都合で選べる特別勤務がありません。
 케이크|Cake|蛋糕|ケーキ
+변경 가능한 특근|Available extra shifts|可选加班|選べる特別勤務
+변경한 근무를 저장할까요?|Save the shift change?|要保存班次更改吗？|勤務の変更を保存しますか？
+저장 안 함|Discard|不保存|保存しない
+계속 편집|Keep editing|继续编辑|編集を続ける
 특근 설정|Extra shifts|加班设置|特別勤務の設定
 추가 근무 선택|Choose an extra shift|选择加班班次|追加勤務を選択
 O.T (잔업)|Overtime|延时加班|残業
@@ -197,6 +341,20 @@ O.T (잔업)|Overtime|延时加班|残業
 한글날|Hangul Day|韩文日|ハングルの日
 추석|Chuseok|中秋节|秋夕
 성탄절|Christmas|圣诞节|クリスマス
+임시공휴일|Temporary public holiday|临时公休日|臨時祝日
+대통령선거일|Presidential election|总统选举日|大統領選挙日
+지방선거일|Local elections|地方选举日|地方選挙日
+제헌절|Constitution Day|制宪节|制憲節
+노동절|Labor Day|劳动节|労働節
+공휴일 휴무|Holiday off|公休日休息|祝日の休み
+연차를 쓰지 않아요.|No annual leave used.|不扣年假。|有給休暇は消化しません。
+연차 차감 없음|No leave used|不扣年假|有給消化なし
+휴무로 변경|Take the day off|改为休息|休みに変更
+주간 특근으로 변경|Restore extra day shift|恢复白班加班|日勤の休日出勤に戻す
+야간 특근으로 변경|Restore extra night shift|恢复夜班加班|夜勤の休日出勤に戻す
+연차가 부족해요. 무급 항목을 선택해 주세요.|Not enough annual leave. Choose unpaid leave.|年假不足，请选择无薪休假。|有給休暇が足りません。無給休暇を選んでください。
+남은 연차를 먼저 사용해 주세요.|Use your remaining annual leave first.|请先使用剩余年假。|残っている有給休暇を先に使ってください。
+무급 반차|Unpaid half day|无薪半天假|無給半休
 대체공휴일|Substitute holiday|补休日|振替休日
 기본 근무표|Base schedule|基本班表|基本勤務表
 선택|Select|选择|選択
@@ -368,6 +526,15 @@ O.T 해제|No overtime|取消延时|残業なし
 캘린더로 내보내기|Export to calendar|导出到日历|カレンダーに書き出す
 종일|All day|全天|終日
 일정 알림|Event reminder|日程提醒|予定の通知
+나의 메모|My notes|我的备忘|自分のメモ
+메모가 있는 날|Days with notes|有备忘的日期|メモがある日
+달력 접기|Collapse calendar|收起日历|カレンダーを閉じる
+이전 달|Previous month|上个月|前月
+다음 달|Next month|下个月|翌月
+계속 작성|Keep writing|继续编辑|編集を続ける
+저장 후 이동|Save and switch|保存并切换|保存して移動
+날짜 선택|Select date|选择日期|日付を選択
+작성 중인 메모를 저장하고 이동할까요?|Save your note before changing the date?|要先保存备忘再切换日期吗？|メモを保存してから日付を変更しますか？
 작성 중인 메모를 저장하지 않고 이동할까요?|Leave without saving this note?|不保存备忘就离开吗？|メモを保存せずに移動しますか？
 작성 중인 일정을 저장하지 않고 닫을까요?|Close without saving this event?|不保存日程就关闭吗？|予定を保存せずに閉じますか？
 선택한 근무 변경을 적용하지 않고 이동할까요?|Leave without applying this shift change?|不应用班次变更就离开吗？|勤務変更を適用せずに移動しますか？
@@ -412,6 +579,21 @@ Apple 계정으로 계속하기|Continue with Apple|使用 Apple 继续|Appleで
 상여금 예상 공제|Estimated bonus deductions|预估奖金扣除|賞与の予想控除
 전체 예상 공제액|Total estimated deductions|预估扣除合计|予想控除額の合計
 추정값이며 실제 실수령액과 다를 수 있어요.|Estimates may differ from your actual take-home pay.|预估金额可能与实际实发工资不同。|実際の手取り額と異なる場合があります。
+특근 주간|Extra day|白班加班|日勤休出
+특근 야간|Extra night|夜班加班|夜勤休出
+세전|Gross|税前|税引前
+특근 수당 합계 (세전)|Gross extra shift pay|加班工资合计（税前）|休日出勤手当の合計（税引前）
+예상 급여에 이미 포함된 금액이에요.|Included in your estimated pay.|已计入预计工资。|予想給与に含まれています。
+연간 특근 보기|View annual extra shifts|查看全年加班|年間の休日出勤を見る
+급여 결산|Pay summary|薪资回顾|給与まとめ
+연간 급여 결산 · 연간 특근|Annual pay and extra shifts|年度薪资和加班|年間給与まとめ・休日出勤
+연간 급여 결산|Annual pay|年度薪资回顾|年間給与まとめ
+연간 특근|Annual extra shifts|全年加班|年間の休日出勤
+1월 1일 ~ 12월 31일 · 예정된 특근 포함|Jan 1–Dec 31 · Includes scheduled extra shifts|1月1日至12月31日 · 包含已安排的加班|1月1日〜12月31日・予定の休日出勤を含む
+근무 월|Month|月份|勤務月
+특근 일수|Days|加班天数|休出日数
+특근 수당|Extra shift pay|加班工资|休出手当
+급여에 포함된 특근·특근 연장·특근 야간수당의 세전 합계예요.|Gross pay for extra shifts, including overtime and night premiums.|工资中加班、加班延时和夜班津贴的税前合计。|給与に含まれる休日出勤・休日残業・休日深夜手当の税引前合計です。
 근무일수|Work days|工作天数|勤務日数
 달력에서 변경|Edit in calendar|在日历中修改|カレンダーで変更
 달력의 근무가 자동으로 반영돼요.|Shifts are linked automatically from the calendar.|自动关联日历中的班次。|カレンダーの勤務が自動で反映されます。
@@ -426,6 +608,7 @@ Apple 계정으로 계속하기|Continue with Apple|使用 Apple 继续|Appleで
 상여금 포함|Include bonus|包含奖金|賞与を含める
 입력값 저장|Save values|保存输入值|入力値を保存
 초기화|Reset|重置|リセット
+지급 상세 내역 (공제 적용)|Pay breakdown (after deductions)|工资明细（已扣除）|支給明細（控除後）
 지급 상세 내역 (세전)|Pay breakdown (gross)|税前工资明细|支給明細（税引前）
 자세히 보기|Show details|查看详情|詳しく見る
 간략히 보기|Show less|收起|閉じる
@@ -452,6 +635,12 @@ Apple 계정으로 계속하기|Continue with Apple|使用 Apple 继续|Appleで
 잔여 연차|Remaining leave|剩余年假|残りの有休
 총 연차|Total leave|年假总数|有休合計
 사용 연차|Used leave|已用年假|使用済み有休
+연차 1일 예상 금액|Estimated pay for one day of leave|一天年假的预计津贴|有休1日分の見込額
+총 예상 연차수당|Estimated total leave allowance|预计年假津贴总额|有休手当の見込総額
+통상시급을 입력하면 표시돼요.|Enter your ordinary hourly wage to see an estimate.|输入通常时薪后即可查看估算金额。|通常時給を入力すると見込額を表示します。
+배식 중|Serving now|供餐中|提供中
+다음 식사|Next meal|下一餐|次の食事
+조식 07:00~09:00 · 한국 시간 기준|Breakfast 07:00–09:00 · Korea time|早餐 07:00–09:00 · 韩国时间|朝食 07:00–09:00・韓国時間
 1일 연차수당|Daily leave allowance|每日年假津贴|1日分の有休手当
 예상 연차수당|Estimated leave allowance|预估年假津贴|予想有休手当
 사용 내역이 자동으로 반영돼요|Usage is reflected automatically|自动反映使用记录|使用履歴が自動で反映されます
@@ -478,6 +667,8 @@ Apple 계정으로 계속하기|Continue with Apple|使用 Apple 继续|Appleで
 식단 평가 모아보기|Weekly meal reviews|每周菜单评价|週間の献立評価
 식단을 불러오는 중이에요.|Loading the menu.|正在加载菜单。|献立を読み込み中です。
 좋아요|Like|喜欢|いいね
+아쉬워요|Dislike|不喜欢|いまいち
+식단 평가|Meal ratings|餐点评价|献立の評価
 싫어요|Dislike|不喜欢|よくない
 생활 도움|Everyday help|生活帮助|生活サポート
 출퇴근 도구|Commute tools|通勤工具|通勤ツール
@@ -514,12 +705,36 @@ Apple 계정으로 계속하기|Continue with Apple|使用 Apple 继续|Appleで
 생활 기능 실험실|Feature lab|功能实验室|機能ラボ
 새로운 기능 미리 써보기|Try new features|体验新功能|新機能を試す
 출근|To work|上班|出勤
+출발|From|出发|出発
+도착|To|到达|到着
+도착 공장|Arrival factory|到达工厂|到着工場
+출발 공장|Departure factory|出发工厂|出発工場
+본사 · 1공장|Head office · Factory 1|总部 · 1号工厂|本社 · 1工場
+탑승 시간|Boarding time|乘车时间|乗車時刻
+안산역 셔틀 · 출근 전용|Ansan shuttle · To work only|安山站班车 · 仅上班|安山駅シャトル・出勤専用
+주간 퇴근 · 17:50|Day shift return · 17:50|白班下班 · 17:50|日勤の退勤 · 17:50
+주간 퇴근 · 20:55|Day shift return · 20:55|白班下班 · 20:55|日勤の退勤 · 20:55
+야간 퇴근 · 06:10|Night shift return · 06:10|夜班下班 · 06:10|夜勤の退勤 · 06:10
+야간 퇴근 · 09:10|Night shift return · 09:10|夜班下班 · 09:10|夜勤の退勤 · 09:10
+장소를 찾는 데 시간이 걸려요. 다시 시도해 주세요.|Search timed out. Try again.|地点搜索超时。请重试。|検索に時間がかかっています。もう一度お試しください。
 퇴근|From work|下班|退勤
 주간 출근|Day shift|白班通勤|日勤の出勤
 야간 출근|Night shift|夜班通勤|夜勤の出勤
 안산역 셔틀|Ansan station shuttle|安山站接驳车|安山駅シャトル
 노선 또는 정류장 검색|Search route or stop|搜索路线或站点|路線・停留所を検索
 즐겨찾기만 보기|Favorites only|仅收藏|お気に入りのみ
+내 근무|My shift|我的班次|自分の勤務
+내 근무 자동 설정|Match my shift automatically|自动匹配我的班次|勤務に自動で合わせる
+장소·주소·호차·방향 검색|Place, address, bus or direction|地点、地址、班车或方向|場所・住所・車号・方面を検索
+통합 검색 열기|Open search|打开搜索|検索を開く
+검색에서 돌아가기|Back from search|返回|検索から戻る
+탑승 시간을 직접 선택해요.|Select the boarding time manually.|手动选择乘车时间。|乗車時刻を手動で選びます。
+장소를 선택해 주세요.|Choose a place.|请选择地点。|場所を選択してください。
+주소나 장소를 찾고 있어요.|Searching for places.|正在查找地点。|住所や場所を検索しています。
+장소를 찾지 못했어요.|No place found.|未找到地点。|場所が見つかりません。
+검색 결과가 없어요. 다른 주소나 장소 이름을 입력해 주세요.|Try a different address or place name.|请尝试其他地址或地点名称。|別の住所や場所名を入力してください。
+저장된 식단이에요. 최신 식단은 연결 후 다시 확인해 주세요.|Showing the saved menu. Check again when connected.|当前显示已保存的菜单。联网后请重新查看。|保存済みのメニューです。接続後に再度ご確認ください。
+시급 오타를 이전 급여에도 수정|Correct this rate for earlier pay too|同时更正以往工资的时薪|以前の給与にも時給の訂正を適用
 내 근무로 맞추기|Match my shift|匹配我的班次|自分の勤務に合わせる
 지도|Map|地图|地図
 주웠어요|Found|捡到了|拾いました
@@ -527,10 +742,8 @@ Apple 계정으로 계속하기|Continue with Apple|使用 Apple 继续|Appleで
 새 글 등록|New post|发布|新規投稿
 등록|Post|发布|投稿
 검색|Search|搜索|検索
-오늘 날씨|Today’s weather|今日天气|今日の天気
 현재 위치|Current location|当前位置|現在地
 지역|Area|地区|地域
-지역 날씨 확인|Check local weather|查看当地天气|地域の天気を確認
 맑음|Clear|晴|晴れ
 흐림|Cloudy|阴|曇り
 비 예보|Rain forecast|预计有雨|雨の予報
@@ -574,6 +787,8 @@ Apple 계정으로 계속하기|Continue with Apple|使用 Apple 继续|Appleで
 앱에서 사용하는 오픈소스 및 이미지 정보예요.|Open-source software and images used in this app.|本应用使用的开源软件和图像信息。|アプリで使用するオープンソースと画像の情報です。
 창 내리기|Dismiss sheet|收起窗口|シートを閉じる
 캘린더 연결|Calendar connections|日历连接|カレンダー連携
+외부 캘린더 연결|External calendars|连接外部日历|外部カレンダー連携
+꺼짐|Off|已关闭|オフ
 분실물 찾기|Find lost items|寻找失物|忘れ物を探す
 분실물 검색 조건|Lost item search filters|失物搜索条件|忘れ物の検索条件
 물건이나 장소를 입력해 주세요|Enter an item or place|请输入物品或地点|物や場所を入力してください
@@ -664,6 +879,16 @@ Apple 계정으로 계속하기|Continue with Apple|使用 Apple 继续|Appleで
 받는 수당이 있을 때만 금액을 입력해 주세요.|Enter an amount only if you receive the allowance.|只有领取津贴时才需要输入金额。|受け取っている手当がある場合のみ金額を入力してください。
 위아래로 넘겨 날짜를 골라 주세요. 키보드 방향키로도 바꿀 수 있어요.|Swipe up or down to choose a date. You can also use the arrow keys.|上下滑动选择日期，也可使用键盘方向键。|上下にスワイプして日付を選びます。キーボードの矢印キーでも変更できます。
 입사일을 알려 주세요|When did you join?|请选择入职日期|入社日を教えてください
+서버 연결이 잠시 불안정해요. 잠시 후 다시 시도해 주세요.|The server connection is unstable. Please try again shortly.|服务器连接暂时不稳定，请稍后再试。|サーバー接続が一時的に不安定です。しばらくしてからもう一度お試しください。
+상단 +로 루틴을 추가할 수 있어요.|Tap + at the top to add a routine.|点击顶部的 + 添加习惯。|上の＋からルーティンを追加できます。
+언제 정규직으로 전환했나요?|When did you become a permanent employee?|何时转为正式员工？|正社員に転換した日はいつですか？
+연차와 근속수당을 계산할 때 사용해요.|Used to calculate leave and seniority allowance.|用于计算年假和工龄津贴。|有休と勤続手当の計算に使います。
+정규직 전환일 설정|Set permanent start date|转正日期设置|正社員転換日の設定
+정규직 전환일을 선택해 주세요|Choose your permanent start date|请选择转正日期|正社員転換日を選んでください
+정규직 전환일 선택|Choose permanent start date|选择转正日期|正社員転換日を選択
+정규직 전환일 선택 닫기|Close permanent start date picker|关闭转正日期选择|正社員転換日の選択を閉じる
+정규직 전환일은 나중에 전체 → 연차 설정에서 바꿀 수 있어요.|You can change your permanent start date later in All → Leave settings.|之后可在“全部 → 年假设置”中修改转正日期。|正社員転換日はあとで「すべて → 有休設定」で変更できます。
+정규직 전환일을 다시 확인해 주세요. 오늘까지의 날짜를 고를 수 있어요.|Check your permanent start date. You can choose today or an earlier date.|请检查转正日期。可选择今天或更早的日期。|正社員転換日を確認してください。今日以前の日付を選べます。
 입사일을 기준으로 연차와 예상 급여를 계산해요.|We use your start date to calculate leave and estimate pay.|根据入职日期计算年假和预估工资。|入社日をもとに有休と予想給与を計算します。
 전에 쓰던 Google 계정으로 로그인하면 근무표, 메모, 설정을 불러와요.|Sign in with the Google account you used before to restore shifts, notes and settings.|登录之前使用的 Google 账户即可恢复班表、备忘和设置。|以前使っていたGoogleアカウントでログインすると、勤務表・メモ・設定を読み込めます。
 기본 근무로 되돌리기|Restore base shift|恢复基本班次|基本勤務に戻す
@@ -789,7 +1014,7 @@ Google 캘린더 연결을 끊었어요. Google Drive 저장은 계속 쓸 수 �
 제보와 만차 알림을 껐어요.|Reporting and full-lot alerts are off.|已关闭上报和满位提醒。|状況報告と満車通知をオフにしました。
 교대 시간 한마디|Shift check-in|交接班留言|交替時のひとこと
 이 기기에 저장하지 못했어요. 화면을 닫으면 바꾼 내용이 사라질 수 있어요.|Couldn’t save on this device. Changes may be lost when you close the screen.|未能保存到此设备。关闭页面后，更改可能会丢失。|この端末に保存できませんでした。画面を閉じると変更内容が失われることがあります。
-여기서 쓴 글과 설정은 이 기기에만 저장돼요. 다른 이용자에게 보내지 않아요. 식단 평가는 오늘 메뉴에서, 통근버스·주차장·분실물은 전체 메뉴에서 이용할 수 있어요.|Your posts and settings here are saved only on this device. They aren’t sent to other users. Find meal ratings in Today’s menu, and shuttle buses, parking and lost & found in the All menu.|这里的发帖和设置仅保存在此设备上，不会发送给其他用户。请在今日菜单中查看餐点评价，在全部菜单中使用通勤班车、停车场和失物招领。|ここで書いた投稿や設定は、この端末だけに保存されます。他の利用者には送信されません。献立評価は「今日の献立」、通勤バス・駐車場・落とし物は「すべて」のメニューから利用できます。
+여기서 쓴 글과 설정은 이 기기에만 저장돼요. 다른 이용자에게 보내지 않아요. 식단 평가는 오늘 메뉴에서, 통근버스와 분실물은 전체 메뉴에서 이용할 수 있어요.|Your posts and settings here are saved only on this device. They aren’t sent to other users. Find meal ratings in Today’s menu, and shuttle buses and lost & found in the All menu.|这里的发帖和设置仅保存在此设备上，不会发送给其他用户。请在今日菜单中查看餐点评价，在全部菜单中使用通勤班车和失物招领。|ここで書いた投稿や設定は、この端末だけに保存されます。他の利用者には送信されません。献立評価は「今日の献立」、通勤バスと落とし物は「すべて」のメニューから利用できます。
 예시 보기 (작성 시간 제한 없이)|Show examples (no posting time limit)|查看示例（不限发帖时间）|例を見る（投稿時間の制限なし）
 테스트 기록 지우기|Clear test history|清除试用记录|試用の記録を消す
 누가 글을 볼 수 있는지 예시로 보여 드려요. 아직 실제 소속이나 열람 권한은 확인하지 않아요. 회사의 공식 승인은 별도로 받아야 해요.|The example shows who could view a post. We don’t verify team membership or viewing permissions yet. You’ll still need official company approval.|示例展示哪些人可以查看帖子。此功能尚未验证实际归属或查看权限。仍需另行获得公司的正式批准。|誰が投稿を閲覧できるかを例で示します。実際の所属や閲覧権限はまだ確認しません。会社の正式な承認は別途必要です。
@@ -808,6 +1033,7 @@ Google 캘린더 연결을 끊었어요. Google Drive 저장은 계속 쓸 수 �
 식단을 확인하지 못했어요. 잠시 후 다시 시도해 주세요.|Couldn’t check the menu. Try again in a moment.|无法获取菜单，请稍后重试。|献立を確認できませんでした。しばらくしてからもう一度お試しください。
 식단을 불러오는 데 시간이 걸려요. 잠시 후 다시 시도해 주세요.|The menu is taking longer to load. Try again in a moment.|菜单加载较慢，请稍后重试。|献立の読み込みに時間がかかっています。しばらくしてからもう一度お試しください。
 평가 다시 불러오기|Reload ratings|重新加载评价|評価を読み込み直す
+저장 중…|Saving…|正在保存…|保存中…
 식단 평가를 불러오는 중…|Loading meal ratings…|正在加载餐点评价…|献立の評価を読み込んでいます…
 평가를 저장했어요.|Rating saved.|评价已保存。|評価を保存しました。
 식단 평가를 불러오지 못했어요.|Couldn’t load meal ratings.|无法加载餐点评价。|献立の評価を読み込めませんでした。
@@ -867,6 +1093,21 @@ Google 캘린더 연결을 끊었어요. Google Drive 저장은 계속 쓸 수 �
 응답이 늦어지고 있어요. 새로고침해서 처리 결과를 확인해 주세요.|The response is taking longer than usual. Refresh to see whether the action went through.|响应时间较长。请刷新后确认处理结果。|応答に時間がかかっています。更新して処理結果を確認してください。
 글을 저장했어요.|Post saved.|帖子已保存。|投稿を保存しました。
 응답이 늦어지고 있어요. 새로고침해서 글이 올라갔는지 확인한 뒤 다시 시도해 주세요.|The response is taking longer than usual. Refresh to see whether your post went through before trying again.|响应时间较长。请刷新确认帖子是否已发布，再重试。|応答に時間がかかっています。更新して投稿できたかを確認してから、もう一度お試しください。
+신고 관리|Review reports|处理举报|通報管理
+미처리 신고|Pending reports|待处理举报|未対応の通報
+공개 중|Visible|公开中|公開中
+숨김|Hidden|已隐藏|非公開
+다시 공개|Restore|恢复公开|再公開
+글 숨기기|Hide post|隐藏帖子|非公開にする
+처리 완료|Resolve reports|标记为已处理|対応済みにする
+개인정보 노출|Personal information|个人信息泄露|個人情報の公開
+부적절한 내용|Inappropriate content|不当内容|不適切な内容
+허위·스팸|Misleading or spam|虚假信息或垃圾信息|虚偽・スパム
+처리 중…|Saving…|处理中…|処理中…
+관리할 글이 없어요.|No posts to review.|暂无待处理帖子。|管理する投稿はありません。
+글이 변경됐어요. 최신 내용을 확인해 주세요.|Post changed. Review the latest details.|帖子已更改。请确认最新内容。|投稿が変更されました。最新の内容をご確認ください。
+신고 관리 권한을 확인할 수 없어요. 게시판을 다시 열어 주세요.|Couldn’t verify access to reports. Reopen the board.|无法确认举报管理权限。请重新打开公告板。|通報管理の権限を確認できません。掲示板を開き直してください。
+요청을 처리하지 못했어요. 새로고침해 주세요.|Couldn’t process the request. Please refresh.|请求处理失败，请刷新。|処理に失敗しました。再読み込みしてください。
 분실물 글을 불러오는 중…|Loading lost & found posts…|正在加载失物招领帖子…|落とし物の投稿を読み込み中…
 분실물 글을 불러오지 못했어요. 새로고침해 주세요.|Couldn’t load lost & found posts. Please refresh.|未能加载失物招领帖子。请刷新。|落とし物の投稿を読み込めませんでした。更新してください。
 같은 계정으로 로그인하면 다른 기기에서도 내 글을 관리할 수 있어요.|Sign in with the same account to manage your posts on other devices.|使用同一个账号登录后，也可以在其他设备上管理自己的帖子。|同じアカウントでログインすると、別の端末でも自分の投稿を管理できます。
@@ -880,6 +1121,8 @@ Object.assign(window.AppTranslations, {
  "입사일을\n알려 주세요": {"en":"When did you start?","zh":"请告诉我们\n您的入职日期","ja":"入社日を\n教えてください"},
  "어느 조에서\n일하시나요?": {"en":"Which team do you work on?","zh":"您在哪个班组工作？","ja":"どの勤務グループで\n働いていますか？"},
  "시급을 입력하면\n준비가 끝나요": {"en":"Enter your hourly pay to finish setup","zh":"输入时薪即可\n完成设置","ja":"時給を入力すれば\n準備完了です"},
+ "언제 정규직으로\n전환했나요?": {"en":"When did you become\na permanent employee?","zh":"何时转为\n正式员工？","ja":"正社員に転換した日は\nいつですか？"},
+ "연차와 근속수당을\n계산할 때 사용해요.": {"en":"Used to calculate leave and seniority allowance.","zh":"用于计算年假和工龄津贴。","ja":"有休と勤続手当の計算に使います。"},
  "입사일을 기준으로 연차와\n예상 급여를 계산해요.": {"en":"We use your start date to calculate leave and estimated pay.","zh":"我们会根据入职日期计算年假和预估工资。","ja":"入社日をもとに有休と給与の目安を計算します。"},
  "시급을 입력하면\n예상 급여를 볼 수 있어요.": {"en":"Enter your hourly pay to see your estimated pay.","zh":"输入时薪即可查看预估工资。","ja":"時給を入力すると給与の目安を確認できます。"},
  '입사일을\n알려주세요.': {en:'When did you join?',zh:'请告诉我们\n您的入职日期',ja:'入社日を\n教えてください'},

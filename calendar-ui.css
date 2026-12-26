@@ -566,7 +566,6 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline-color:var(
 .all-topline { gap:10px; }
 .all-topline .all-page-title { flex:1; }
 .all-topline .google-login-image { width:120px;height:auto; }
-.menu-preferences { width:36px;height:36px;color:#626d7b; }
 .menu-environment-link { display:flex;align-items:center;justify-content:space-between;width:100%;padding:18px 0;border:0;border-top:1px solid #edf0f4;background:#fff;color:#626d7b;font:inherit;font-size:13px;cursor:pointer; }
 .app-preferences { border:0;border-radius:22px;max-width:480px;width:calc(100% - 28px);max-height:85dvh;padding:24px;background:#f4f6f9;color:#333d4b; }
 .app-preferences::backdrop { background:#0006; }
@@ -754,3 +753,27 @@ body[data-pref-theme="dark"] #modal-date-text{color:#bac9db!important}
 
 /* Give the first calendar screen breathing room below its toolbar. */
 body[data-view="calendar"] #view-calendar .calendar-card { margin-top:24px; }
+
+/* Multi-note weeks need room for the shift, two separate lines and any day tags.
+   Let the containing card and its swipe surface grow with the grid on short screens. */
+body:not([data-pref-memos="false"])[data-view=calendar] #view-calendar .calendar-card:has(.cal-day .multi-note),
+body:not([data-pref-memos="false"])[data-view=calendar] #view-calendar .month-swipe-track:has(.cal-day .multi-note),
+body:not([data-pref-memos="false"])[data-view=calendar] #view-calendar #calendar-grid:has(.cal-day .multi-note) {
+    min-height:min-content;
+}
+body:not([data-pref-memos="false"])[data-view=calendar] #view-calendar #calendar-grid:has(.cal-day .multi-note) {
+    grid-template-rows:none !important;
+    grid-auto-rows:minmax(min-content,auto);
+}
+.memo-tag.multi-note { display:block; width:100%; max-height:none; min-width:0; }
+.memo-tag.multi-note > span { display:flex; gap:1px; line-height:1.18; }
+.memo-tag.multi-note > span > span { text-overflow:ellipsis; white-space:nowrap; overflow:hidden; flex:1; }
+
+@media(any-pointer:fine) {
+  #view-calendar #calendar-grid { user-select:none; -webkit-user-select:none; }
+}
+/* Today expands the toolbar at its leading edge, leaving the three actions fixed. */
+/* A new touch must stay on the calendar card when the temporary animation
+   track is removed. Otherwise the browser drops the rest of the gesture. */
+#view-calendar .month-swipe-track,
+#view-calendar .month-swipe-track * { pointer-events:none!important; }

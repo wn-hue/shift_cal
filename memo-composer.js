@@ -35,7 +35,6 @@
  const inlineError=document.createElement('p');inlineError.className='memo-inline-error';inlineError.hidden=true;inlineError.setAttribute('role','alert');
  inlineArea.append(inlineNew,inlineHistory,inlineSettings);overlay.querySelector('.design-memo-link').replaceWith(inlineArea);
  inlineDock.append(inlineError,inlineSchedule,inline.bar);overlay.querySelector('.editor-content').after(inlineDock);
- inline.remove.before(document.getElementById('editor-sticker-preview'));
  const description=document.createElement('textarea');description.id='memo-compose-details';description.maxLength=16000;description.rows=3;description.placeholder='내용을 더 적어 주세요 (선택)';
  const descriptionLabel=document.createElement('label');descriptionLabel.htmlFor=description.id;descriptionLabel.className='memo-field-label';descriptionLabel.textContent='내용';const bodySection=document.createElement('details');bodySection.id='memo-body-section';const bodySummary=document.createElement('summary');bodySummary.innerHTML='<span>내용 더 쓰기</span><span aria-hidden="true">＋</span>';bodySection.append(bodySummary,descriptionLabel,description);content.append(bodySection);
  const alarm=document.createElement('section');alarm.id='memo-alarm';alarm.innerHTML=`
@@ -48,6 +47,7 @@
  <label for="memo-alarm-reminder">알림</label><select id="memo-alarm-reminder"><option value="">알림 없음</option><option value="0">일정 시작할 때</option><option value="5">5분 전</option><option value="10">10분 전</option><option value="30">30분 전</option><option value="60">1시간 전</option><option value="1440">1일 전</option></select>
  <label for="memo-alarm-repeat">반복</label><select id="memo-alarm-repeat"><option value="">반복 안 함</option><option value="daily">매일</option><option value="weekly">매주</option><option value="monthly">매월</option><option value="yearly">매년</option></select>
  <div id="memo-repeat-until-row" hidden><label for="memo-alarm-until">반복 종료 (선택)</label><input id="memo-alarm-until" type="date"><p class="memo-alarm-help">비워두면 계속 반복해요. 반복 일정의 수정·삭제는 전체 반복에 적용돼요.</p></div>
+ <div id="memo-checklist"><p class="memo-checklist-title">체크리스트 <small id="memo-checklist-count"></small></p><ul id="memo-checklist-items"></ul><div class="memo-checklist-add"><input id="memo-checklist-input" maxlength="120" placeholder="준비물이나 할 일 추가" aria-label="체크리스트 항목"><button type="button" id="memo-checklist-add">추가</button></div></div>
  <p class="memo-alarm-help">앱 화면이 열려 있을 때 알려드려요. 잠금 화면 알림은 저장 후 휴대폰 캘린더로 내보내 설정해 주세요.</p>
  </div><p id="memo-compose-error" role="alert" hidden></p>`;
  content.append(alarm);dialog.append(full.bar);document.body.append(dialog);
@@ -64,57 +64,393 @@
  field('enabled').onchange=()=>{(dialog.open?input:inline.input).blur();alarmUI();refreshControls();};field('all-day').onchange=alarmUI;
  field('start').onchange=()=>{if(!field('end').value||field('end').value<=field('start').value)field('end').value=field('all-day').checked?field('start').value:oneHourAfter(field('start').value);};
  function oneHourAfter(value){const d=new Date(value);if(!Number.isFinite(d.getTime()))return value;d.setHours(d.getHours()+1);return DaySchedulerCore.stamp(d)+'T'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
- function scheduleValue(){if(!field('enabled').checked)return null;const allDay=field('all-day').checked;return {start:field('start').value.slice(0,allDay?10:16)+(allDay?'T00:00':''),end:field('end').value.slice(0,allDay?10:16)+(allDay?'T00:00':''),allDay,location:field('location').value.trim(),reminder:field('reminder').value===''?null:Number(field('reminder').value),...(field('repeat').value?{repeat:{frequency:field('repeat').value,until:field('until').value||null}}:{})};}
+ function scheduleValue(){if(!field('enabled').checked)return null;const allDay=field('all-day').checked;return {start:field('start').value.slice(0,allDay?10:16)+(allDay?'T00:00':''),end:field('end').value.slice(0,allDay?10:16)+(allDay?'T00:00':''),allDay,location:field('location').value.trim(),reminder:field('reminder').value===''?null:Number(field('reminder').value),checklist:draftChecklist(),...(field('repeat').value?{repeat:{frequency:field('repeat').value,until:field('until').value||null}}:{})};}
  function loadSchedule(event,day){
   field('enabled').checked=!!event;
   field('start').type=field('end').type='datetime-local';
   field('start').value=event?.start||day+'T09:00';
   field('end').value=event?.end||oneHourAfter(field('start').value);
   field('start').dataset.time=event?.start.slice(11)||'09:00';
-  field('end').dataset.time=event?.end.slice(11)||'10:00';
+  field('end').dataset.time=event?.end?.slice(11)||'10:00';
   field('all-day').checked=event?.allDay||false;
   field('location').value=event?.location||'';
   field('reminder').value=event?.reminder==null?'':String(event.reminder);
   field('repeat').value=event?.repeat?.frequency||'';
   field('until').value=event?.repeat?.until||'';
+  alarm.querySelector('#memo-checklist-input').value='';pendingItemId=null;
+  checklist=(event?.checklist||[]).map(c=>({...c}));renderChecklist();
   alarmUI();
+ }
+ // Checklist items live on the schedule, like a to-do list inside the event.
+ let checklist=[],pendingItemId;
+ function draftChecklist(){
+  // Save the last typed row even when the user goes straight to Save.
+  const items=checklist.map(c=>({...c}));
+  const text=alarm.querySelector('#memo-checklist-input').value.trim();
+  if(text&&items.length<30)items.push({id:pendingItemId??=DaySchedulerCore.checklistId(),text,done:false});
+  return items;
+ }
+ function renderChecklist(){
+  const list=alarm.querySelector('#memo-checklist-items'),done=checklist.filter(c=>c.done).length;
+  alarm.querySelector('#memo-checklist-count').textContent=checklist.length?done+'/'+checklist.length:'';
+  list.replaceChildren(...checklist.map(item=>{
+   const row=document.createElement('li');row.className='memo-checklist-item'+(item.done?' done':'');
+   const box=document.createElement('input');box.type='checkbox';box.checked=item.done;box.setAttribute('aria-label',item.text);
+   box.onchange=()=>{item.done=box.checked;renderChecklist();refreshControls();};
+   const text=document.createElement('span');text.textContent=item.text;
+   const remove=document.createElement('button');remove.type='button';remove.className='memo-checklist-remove';remove.textContent='×';remove.setAttribute('aria-label',tr('항목 삭제')+': '+item.text);
+   remove.onclick=()=>{checklist=checklist.filter(c=>c!==item);renderChecklist();refreshControls();};
+   row.append(box,text,remove);return row;
+  }));
+  alarm.querySelector('#memo-checklist-add').disabled=checklist.length>=30;
+  alarm.querySelector('#memo-checklist-input').disabled=checklist.length>=30;
+ }
+ function addChecklistItem(){
+  const control=alarm.querySelector('#memo-checklist-input'),text=control.value.trim();
+  if(!text||checklist.length>=30)return;
+  checklist.push({id:pendingItemId??DaySchedulerCore.checklistId(),text,done:false});pendingItemId=null;control.value='';renderChecklist();refreshControls();
+ }
+ alarm.querySelector('#memo-checklist-add').onclick=addChecklistItem;
+ alarm.querySelector('#memo-checklist-input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();addChecklistItem();}});
+
+ // Typing "내일 오후 3시 치과" offers to turn the note into a schedule at that time.
+ function quickChip(editor,isNew){
+  const chip=document.createElement('button');chip.type='button';chip.className='memo-quick-suggest';chip.hidden=true;
+  const calendar=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  calendar.setAttribute('class','memo-quick-icon');
+  calendar.setAttribute('viewBox','0 0 24 24');
+  calendar.setAttribute('aria-hidden','true');
+  calendar.innerHTML='<path fill="currentColor" fill-rule="evenodd" d="M5 3h1V2a1 1 0 0 1 2 0v1h7V2a1 1 0 0 1 2 0v1h1a3 3 0 0 1 3 3v5a8 8 0 0 0-2-.5V9H4v9a1 1 0 0 0 1 1h5.6q.2 1.1.7 2H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3ZM6 11h2v2H6Zm4 0h2v2h-2Zm-4 4h2v2H6Z"/><circle fill="currentColor" cx="18" cy="18" r="5.5"/><path stroke="white" stroke-width="1.65" stroke-linecap="round" d="M18 15.5v5m-2.5-2.5h5"/>';
+  let found=null,dismissed='';
+  function update(){
+   const line=editor.input.value.split('\n')[0];
+   found=(!field('enabled').checked||isNew())&&line!==dismissed?DaySchedulerCore.quick(line,new Date()):null;
+   chip.hidden=!found;if(!found)return;
+   const day=new Date(found.start.slice(0,10)+'T12:00'),lang=document.documentElement.lang||'ko';
+   const dateFormat=day.getFullYear()===new Date().getFullYear()
+    ? {month:'short',day:'numeric',weekday:'short'} : {year:'numeric',month:'short',day:'numeric'};
+   const when=new Intl.DateTimeFormat(lang,dateFormat).format(day)+(found.allDay?' · '+tr('하루 종일'):' '+new Intl.DateTimeFormat(lang,{hour:'numeric',minute:'2-digit'}).format(new Date(found.start)));
+   chip.replaceChildren(calendar,Object.assign(document.createElement('span'),{className:'memo-quick-copy',textContent:when+' · '+found.title}),Object.assign(document.createElement('strong'),{textContent:tr('일정으로')}));
+  }
+  chip.onclick=()=>{
+   if(!found)return;
+   const lines=editor.input.value.split('\n');lines[0]=found.title;editor.input.value=lines.join('\n');dismissed=found.title;
+   field('enabled').checked=true;field('all-day').checked=found.allDay;
+   field('start').type=field('end').type=found.allDay?'date':'datetime-local';
+   field('start').value=found.allDay?found.start.slice(0,10):found.start;field('end').value=found.allDay?found.end.slice(0,10):found.end;
+   field('start').dataset.time=found.allDay?'09:00':found.start.slice(11);field('end').dataset.time=found.allDay?'10:00':found.end.slice(11);
+   if(field('reminder').value==='')field('reminder').value=found.allDay?'0':'30';
+   alarmUI();editor.grow();chip.hidden=true;refreshControls();
+   if(editor===inline)setInlineOptions(true);else setFullOptions(true);
+  };
+  editor.input.addEventListener('input',update);field('enabled').addEventListener('change',update);
+  editor.bar.before(chip);return update;
  }
  function fullText(){return [input.value,description.value].filter(value=>value.trim()).join('\n\n');}
 
  const input=full.input,viewport=window.visualViewport;
+ // New events reuse the personal day editor and its validated, atomic save.
+ const agendaImport=window.AgendaImport?.attach({
+  dialog,inlineSettings,inlineInput:inline.input,full,description,field,readState,scheduleValue,loadSchedule,
+  newEvent:()=>open(null,undefined,true),refreshControls,oneHourAfter,
+  discard:()=>close(false,true,'calendar')
+ });
  const savedList=document.createElement('button');savedList.type='button';savedList.id='memo-compose-list';savedList.textContent='메모 목록 보기';const contextBar=document.createElement('div');contextBar.className='memo-compose-context';dialog.querySelector('.memo-compose-header').after(contextBar);contextBar.append(dialog.querySelector('#memo-compose-date'),savedList);savedList.onclick=()=>cancel(true,'list');
  let date='',initial='',initialDraft='',entrySource=null,entryVersion='',rendered='',opener=null,closing=false,drag=null,offset=0,returnAnimation=null,entrance=null,suppressClickUntil=0,frame=0,restingHeight=0,restingWidth=0,finishClose=null,closeTimer=0;
  let inlineSource=null,inlineVersion='',inlineInitial='',inlineRendered='',latestSaved='';
  const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+ // Keep the work editor mounted while the selected day's conversation is on top.
+ const room=document.createElement('dialog');
+ room.id='memo-day-chat';room.setAttribute('data-fullscreen-page','');
+ room.setAttribute('aria-labelledby','chat-title');
+ room.innerHTML=`<header><button type="button" id="chat-back" aria-label="뒤로 가기"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg></button><h2 id="chat-title">나의 메모</h2></header>
+  <div id="chat-navigation">
+   <div class="chat-day-row">
+    <button type="button" id="chat-prev" aria-label="이전 날짜"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button type="button" class="chat-date-control" aria-expanded="false" aria-controls="chat-month">
+     <span id="chat-date" data-no-i18n></span><span id="chat-badge" class="chat-badge" aria-hidden="true" data-no-i18n></span><span id="chat-shift"></span>
+     <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+    </button>
+    <button type="button" id="chat-next" aria-label="다음 날짜"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+   </div>
+   <div id="chat-month" hidden>
+    <div id="chat-grid" data-no-i18n></div>
+    <div class="chat-month-footer"><span>메모가 있는 날</span><button type="button" id="chat-today">오늘</button></div>
+   </div>
+  </div>
+  <dialog id="chat-draft" data-fullscreen-page aria-labelledby="chat-draft-title">
+   <strong id="chat-draft-title">작성 중인 메모를 저장하고 이동할까요?</strong>
+   <div><button type="button" id="chat-stay">계속 작성</button><button type="button" id="chat-move">저장 후 이동</button></div>
+  </dialog>`;
+ const roomHead=room.querySelector('header');
+ const launcher=document.createElement('section');
+ launcher.className='chat-launcher';
+ launcher.innerHTML='<button type="button" id="chat-preview" hidden data-no-i18n></button><div><button type="button" aria-label="일정 추가" id="chat-plus">+</button><button type="button" id="chat-open"><span>메모 입력</span><i>'+arrow+'</i></button></div>';
+ const prompt=launcher.querySelector('#chat-open'),preview=launcher.querySelector('#chat-preview');
+ // Keep the mount point used by the holiday-work compensation control.
+ const anchor=document.createElement('div');anchor.className='memo-inline-area';anchor.hidden=true;
+ inlineArea.replaceWith(anchor);
+ inlineDock.replaceWith(launcher);
+ roomHead.append(inlineNew);
+ room.append(inlineArea,inlineDock);
+ document.body.append(room);
+ // Keep the work sheet on its original day even while browsing another conversation.
+ let flight,returnTo,roomDay,roomOrigin,exiting=false;
+ const memoDay=()=>room.open && roomOrigin===selectedDateStr ? roomDay : selectedDateStr;
+ const dayBar=room.querySelector('.chat-day-row'),toggle=room.querySelector('.chat-date-control');
+ const monthPanel=room.querySelector('#chat-month'),grid=room.querySelector('#chat-grid');
+ const draftDialog=room.querySelector('#chat-draft');
+ const memoLocale=()=>({ko:'ko-KR',en:'en',zh:'zh-CN',ja:'ja'}[localStorage.getItem('shift_display_language')]||'ko-KR');
+ const localDay=key=>new Date(key+'T12:00:00');
+ const dayKey=DaySchedulerCore.stamp;
+ const todayKey=()=>new Date(Date.now()+9*3600000).toISOString().slice(0,10);
+ let monthPage=null,pendingDay=null;
+ function memoBadge(node,shift){
+  const short={DAY:'주',NIGHT:'야',OFF:'휴',SPECIAL_DAY:'주특',SPECIAL_NIGHT:'야특',LEAVE:'연',HALF_PRE:'반전',HALF_POST:'반후',UNPAID_OFF:'무',UNPAID_HALF_PRE:'무전',UNPAID_HALF_POST:'무후'};
+  node.dataset.shift=shift.type;
+  node.textContent=tr(short[shift.type]||shift.label.slice(0,2));
+ }
+ function drawMonth(){
+  const first=new Date(monthPage.getFullYear(),monthPage.getMonth(),1-monthPage.getDay(),12);
+  const count=Math.ceil((monthPage.getDay()+new Date(monthPage.getFullYear(),monthPage.getMonth()+1,0).getDate())/7)*7;
+  const today=todayKey(),state=readState();
+  const weekdays=new Intl.DateTimeFormat(memoLocale(),{weekday:'narrow'});
+  const full=new Intl.DateTimeFormat(memoLocale(),{dateStyle:'full'});
+  const cells=document.createDocumentFragment();
+  const date=new Date(first);
+  for(let i=0;i<7;i++){
+   const title=document.createElement('span');
+   title.textContent=weekdays.format(date);cells.append(title);date.setDate(date.getDate()+1);
+  }
+  date.setTime(first.getTime());
+  for(let i=0;i<count;i++,date.setDate(date.getDate()+1)){
+   const key=dayKey(date),shift=DayEditorDesigns.memoShift(key);
+   const marked=Object.keys(DayEntryCore.notes(state,key)).length>0||DayScheduler.onDate(state.events,key).length>0;
+   const cell=document.createElement('button');cell.type='button';cell.dataset.day=key;
+   cell.classList.toggle('outside',date.getMonth()!==monthPage.getMonth());
+   cell.classList.toggle('marked',marked);
+   cell.classList.toggle('holiday',!!HOLIDAYS[key]);
+   cell.setAttribute('aria-pressed',String(key===roomDay));
+   if(key===today)cell.setAttribute('aria-current','date');
+   cell.setAttribute('aria-label',[full.format(date),shift.label,...(marked?[tr('메모가 있는 날')]:[])].join(', '));
+   const number=document.createElement('span'),badge=document.createElement('span');
+   number.textContent=date.getDate();badge.className='chat-badge';memoBadge(badge,shift);
+   cell.append(number,badge);cells.append(cell);
+  }
+  grid.replaceChildren(cells);grid.scrollTop=0;
+ }
+ function renderChatDate(){
+  const expanded=!!monthPage,shift=DayEditorDesigns.memoShift(roomDay);
+  const format=expanded?{year:'numeric',month:'long'}:{month:'long',day:'numeric',weekday:'long'};
+  const label=new Intl.DateTimeFormat(memoLocale(),format).format(monthPage||localDay(roomDay));
+  toggle.setAttribute('aria-expanded',String(expanded));
+  toggle.setAttribute('aria-label',expanded?label+', '+tr('달력 접기'):label+', '+shift.label+', '+tr('날짜 선택'));
+  room.querySelector('#chat-prev').setAttribute('aria-label',tr(expanded?'이전 달':'이전 날짜'));
+  room.querySelector('#chat-next').setAttribute('aria-label',tr(expanded?'다음 달':'다음 날짜'));
+  room.querySelector('#chat-date').textContent=label;
+  room.querySelector('#chat-shift').textContent=shift.label;
+  memoBadge(room.querySelector('#chat-badge'),shift);
+  monthPanel.hidden=!expanded;
+  if(expanded)drawMonth();
+ }
+ function collapseMonth(){
+  if(!monthPage)return;
+  monthPage=null;renderChatDate();
+ }
+ function moveMemo(chosen){
+  if(!room.open||exiting||roomOrigin!==selectedDateStr)return;
+  roomDay=chosen;monthPage=null;renderChatDate();resetInline();
+  toggle.focus({preventScroll:true});requestAnimationFrame(latest);
+ }
+ function chooseMemo(chosen){
+  if(!room.open||exiting||roomOrigin!==selectedDateStr||draftDialog.open)return;
+  if(chosen===roomDay){collapseMonth();toggle.focus({preventScroll:true});return;}
+  const draft=inlineDraft();
+  if(draft.text&&JSON.stringify(draft)!==inlineInitial){
+   pendingDay=chosen;draftDialog.showModal();return;
+  }
+  moveMemo(chosen);
+ }
+ function continueWriting(){
+  draftDialog.close();pendingDay=null;collapseMonth();inline.input.focus({preventScroll:true});
+ }
+ room.querySelector('#chat-stay').onclick=continueWriting;
+ draftDialog.addEventListener('cancel',e=>{e.preventDefault();e.stopPropagation();continueWriting();});
+ room.querySelector('#chat-move').onclick=()=>{
+  const target=pendingDay;
+  draftDialog.close();pendingDay=null;
+  if(!target||roomOrigin!==selectedDateStr)return;
+  collapseMonth();
+  if(saveInline())moveMemo(target);
+ };
+ function stepMemo(delta){
+  if(monthPage){
+   monthPage.setMonth(monthPage.getMonth()+delta);renderChatDate();
+  }else{
+   const day=localDay(roomDay);day.setDate(day.getDate()+delta);chooseMemo(dayKey(day));
+  }
+ }
+ toggle.onclick=()=>{
+  if(monthPage){collapseMonth();return;}
+  inline.input.blur();monthPage=localDay(roomDay);monthPage.setDate(1);renderChatDate();
+ };
+ room.querySelector('#chat-prev').onclick=()=>stepMemo(-1);
+ room.querySelector('#chat-next').onclick=()=>stepMemo(1);
+ room.querySelector('#chat-today').onclick=()=>chooseMemo(todayKey());
+ grid.onclick=e=>{const key=e.target.closest('[data-day]')?.dataset.day;if(key)chooseMemo(key);};
+ inlineDock.addEventListener('focusin',collapseMonth);
+ inlineDock.addEventListener('click',collapseMonth);
+ let pan=null,skipTap=false;
+ dayBar.addEventListener('pointerdown',e=>{
+  skipTap=false;pan=e.isPrimary&&e.button===0?{id:e.pointerId,x:e.clientX,y:e.clientY}:null;
+  if(pan)e.target.setPointerCapture(e.pointerId);
+ });
+ dayBar.addEventListener('pointercancel',()=>{pan=null;});
+ dayBar.addEventListener('pointerup',e=>{
+  if(!pan||pan.id!==e.pointerId)return;
+  const delta=e.clientX-pan.x,dy=e.clientY-pan.y;pan=null;
+  if(Math.abs(delta)>Math.max(34,Math.abs(dy)*1.4)){skipTap=true;stepMemo(delta<0?1:-1);}
+ });
+ dayBar.addEventListener('click',e=>{if(skipTap&&e.detail){e.preventDefault();e.stopPropagation();}skipTap=false;},true);
+ const roomFit=()=>{
+  if(!room.open||exiting||(viewport&&Math.abs(viewport.scale-1)>.01))return;
+  const v=viewport;
+  room.style.setProperty('--room-height',(v?.height||innerHeight)+'px');
+  room.style.setProperty('--room-top',(v?.offsetTop||0)+'px');
+  room.style.setProperty('--room-left',(v?.offsetLeft||0)+'px');
+  room.style.setProperty('--room-width',(v?.width||innerWidth)+'px');
+ };
+ const latest=()=>inlineArea.scrollTop=inlineArea.scrollHeight;
+ function syncLauncher(){
+  if(room.open&&roomDay!==roomOrigin)return;
+  const rows=inlineHistory.querySelectorAll('.memo-inline-value');
+  const value=rows[0]?.textContent||'';
+  preview.hidden=!value;
+  preview.textContent=(rows.length>1?'('+rows.length+') ':'')+value.replace(/\s+/g,' ');
+  prompt.firstElementChild.textContent=inline.input.value.trim()||tr('메모 입력');
+  prompt.firstElementChild.toggleAttribute('data-no-i18n',!!inline.input.value.trim());
+ }
+ function chatMotion(opening){
+  flight?.cancel();
+  if(reduced()||!room.animate)return null;
+  const start={transform:'translate3d(0,44px,0) scale(.965)',opacity:0};
+  const end={transform:'translate3d(0,0,0) scale(1)',opacity:1};
+  flight=room.animate(opening?[start,end]:[end,start],{duration:opening?310:205,easing:opening?'cubic-bezier(.2,.76,.2,1)':'cubic-bezier(.4,0,.8,.3)',fill:'both'});
+  return flight;
+ }
+ function scheduleMode(enabled){
+  field('enabled').checked=enabled;
+  alarmUI();
+  setInlineOptions(enabled);
+  if(enabled){inline.input.blur();requestAnimationFrame(latest);}
+ }
+ function openChat(asSchedule=false,target=prompt){
+  if(!selectedDateStr||room.open||dialog.open)return;
+  roomOrigin=roomDay=selectedDateStr;monthPage=null;
+  returnTo=target;
+  renderChatDate();
+  overlay.dataset.memoComposing='true';
+  document.body.classList.add('memo-composer-open');
+  refresh();
+  room.showModal();roomFit();inline.grow();latest();
+  if(asSchedule)scheduleMode(true);
+  else inline.input.focus({preventScroll:true});
+  chatMotion(true);
+  requestAnimationFrame(latest);
+ }
+ function hideRoom(){
+  flight?.cancel();flight=null;
+  const moved=roomDay!==roomOrigin;
+  if(draftDialog.open)draftDialog.close();
+  pendingDay=monthPage=null;room.close();exiting=false;
+  if(moved)resetInline();
+  document.body.classList.remove('memo-composer-open');
+  delete overlay.dataset.memoComposing;
+  syncLauncher();
+  if(overlay.classList.contains('active'))(returnTo?.hidden?prompt:returnTo)?.focus({preventScroll:true});
+  window.dispatchEvent(new Event('resize'));
+ }
+ function closeChat(){
+  if(exiting||!room.open)return;
+  if(roomOrigin!==selectedDateStr){hideRoom();return;}
+  if(monthPage){collapseMonth();toggle.focus({preventScroll:true});return;}
+  if(!saveInline())return;
+  exiting=true;document.activeElement?.blur();
+  const animation=chatMotion(false);
+  if(animation)animation.finished.then(hideRoom,()=>{});else hideRoom();
+ }
+ launcher.querySelector('#chat-plus').onclick=e=>openChat(true,e.currentTarget);
+ prompt.onclick=()=>openChat();
+ preview.onclick=()=>openChat(false,preview);
+ room.querySelector('#chat-back').onclick=closeChat;
+ room.addEventListener('cancel',e=>{e.preventDefault();closeChat();});
+ room.addEventListener('keydown',e=>{
+  if(!draftDialog.open&&(e.ctrlKey||e.metaKey)&&e.key==='Enter'&&!e.isComposing){e.preventDefault();inline.save.click();}
+ });
+ room.addEventListener('click',e=>{
+  if(!e.target.closest('button,input,textarea,select,label,summary')){
+   for(const row of inlineHistory.children)row.querySelector('.chat-options')?.setAttribute('hidden','');
+   if(room.contains(document.activeElement))document.activeElement.blur();
+  }
+ });
+ let edge;
+ room.addEventListener('touchstart',e=>{
+  const t=e.touches[0];edge=!dayBar.contains(e.target)&&e.touches.length===1&&t.clientX<28?{x:t.clientX,y:t.clientY}:null;
+ },{passive:true});
+ room.addEventListener('touchend',e=>{
+  const t=e.changedTouches[0];if(edge&&t.clientX-edge.x>68&&Math.abs(t.clientY-edge.y)<44)closeChat();edge=null;
+ },{passive:true});
+ const updateRoom=()=>{
+  if(!room.open)return;
+  const follow=inlineArea.scrollHeight-inlineArea.clientHeight-inlineArea.scrollTop<45;
+  roomFit();if(follow)latest();
+ };
+ viewport?.addEventListener('resize',updateRoom);
+ viewport?.addEventListener('scroll',roomFit);
+ window.addEventListener('resize',updateRoom);
+ window.addEventListener('shift-account-changed',()=>{if(room.open){hideRoom();resetInline();}});
+ new MutationObserver(()=>{if(room.open&&(!overlay.classList.contains('active')||roomOrigin!==selectedDateStr))hideRoom();}).observe(overlay,{attributes:true,attributeFilter:['class']});
  function clearDrag(){returnAnimation?.cancel();returnAnimation=null;drag=null;offset=0;dialog.style.removeProperty('--compose-drag');}
  function settle(){const from=offset;clearDrag();if(from&&!reduced())returnAnimation=dialog.animate([{transform:`translateY(${from}px)`},{transform:'translateY(0)'}],{duration:160,easing:'ease-out'});}
- function readState(){const get=key=>{try{return JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{return {}}};return {memos:dayMemos,items:get(DayMemosCore.key),events:get(DaySchedulerCore.key)};}
+ // Preserve original records for edit conflict checks; plan() clones before editing.
+ const memoSnapshots=new Map();
+ function stored(key){
+  try{
+   const raw=localStorage.getItem(key),saved=memoSnapshots.get(key);
+   if(saved?.raw===raw)return saved.data;
+   const data=JSON.parse(raw||'{}')||{};
+   memoSnapshots.set(key,{raw,data});return data;
+  }catch{return {};}
+ }
+ function readState(){return {memos:dayMemos,items:stored(DayMemosCore.key),events:stored(DaySchedulerCore.key)};}
  function readItems(){return DayEntryCore.notes(readState(),selectedDateStr);}
  function entryKey(source){return source?[source.date,source.eventId||source.memoId].join(':'):'';}
  function entries(state){
-  const day=selectedDateStr;
+  const day=memoDay();
   if(!day)return [];
   const items=DayEntryCore.notes(state,day),linked=new Set();
-  const result=DaySchedulerCore.onDate(state.events,day).map(event=>{
+  const result=DayScheduler.onDate(state.events,day).map(event=>{
    const memoId=event.memoId&&DayEntryCore.notes(state,event.date)[event.memoId]?event.memoId:null;
    if(memoId&&event.date===day)linked.add(memoId);
    return {source:{date:event.date,memoId,eventId:event.id},value:DayEntryCore.eventText(state,event),event};
   });
   for(const [memoId,value]of Object.entries(items))if(!linked.has(memoId))result.push({source:{date:day,memoId},value});
+  const order=new Map(Object.keys(items).map((id,index)=>[id,index]));
   return result.sort((left,right)=>{
    const a=entryKey(left.source),b=entryKey(right.source);
    if(a===latestSaved)return b===latestSaved?0:-1;
    if(b===latestSaved)return 1;
-   return (left.event?.start||day).localeCompare(right.event?.start||day)||a.localeCompare(b);
+   const position=entry=>entry.source.date===day ? order.get(entry.source.memoId) ?? -1 : -1;
+   return position(right)-position(left) || (right.event?.start||day).localeCompare(left.event?.start||day) || a.localeCompare(b);
   });
  }
  function inlineDraft(){
-  return {text:inline.input.value.trim(),date:inlineSource?.date||selectedDateStr,schedule:scheduleValue()};
+  return {text:inline.input.value.trim(),date:inlineSource?.date||memoDay(),schedule:scheduleValue()};
  }
  function refreshControls(){
   inlineNew.hidden=!inlineSource;
-  inline.remove.hidden=inlineHistory.hidden&&!inlineSource;
-  full.remove.hidden=!entrySource&&inlineHistory.hidden;
+  inline.remove.hidden=!inlineSource;
+  full.remove.hidden=!entrySource;
   inline.input.placeholder=tr('메모 입력');
   if(!dialog.open){
    const draft=inlineDraft();
@@ -122,6 +458,7 @@
    inlineSchedule.hidden=!draft.schedule||!inlineSettings.hidden;
   }
   full.save.disabled=!entrySource&&!fullText().trim();
+  agendaImport?.refresh(!!inlineSource);
  }
  function setFullOptions(show){
   content.hidden=!show;full.options.setAttribute('aria-expanded',String(show));
@@ -141,17 +478,24 @@
   inline.options.setAttribute('aria-expanded',String(show));
   inline.options.textContent=show?'×':'+';
   refreshControls();
-  if(show)inlineSettings.scrollIntoView({block:'end',behavior:reduced()?'auto':'smooth'});
+  if(show)inlineSettings.scrollIntoView({block:field('enabled').checked?'end':'nearest',behavior:reduced()?'auto':'smooth'});
  }
  inline.options.setAttribute('aria-controls',inlineSettings.id);
- inline.options.onclick=()=>{inline.input.blur();setInlineOptions(inlineSettings.hidden);};
+ inline.options.onclick=()=>{
+  if(inlineSource?.eventId){inline.input.blur();setInlineOptions(inlineSettings.hidden);}
+  else scheduleMode(inlineSettings.hidden);
+ };
  inlineSchedule.onclick=()=>setInlineOptions(true);
+ const quickInline=quickChip(inline,()=>!inlineSource),quickFull=quickChip(full,()=>!entrySource);
  inlineExport.onclick=()=>{
   if(!inlineSource?.eventId)return;
   const {date,eventId:id}=inlineSource,event=readState().events[date]?.[id];
   if(event)DayScheduler.exportEvent({date,id,...event});
  };
- inline.save.onclick=()=>{if(saveInline()){inline.input.blur();setInlineOptions(false);}};
+ inline.save.onclick=()=>{
+  const keyboard=inline.input===document.activeElement;
+  if(saveInline()){setInlineOptions(false);if(keyboard)inline.input.focus({preventScroll:true});requestAnimationFrame(latest);}
+ };
  inlineNew.onclick=()=>selectInline(null);
  function configureInline(entry){
   const state=readState();
@@ -162,12 +506,13 @@
    inlineExport.before(alarm);
    const event=inlineSource?.eventId?state.events[inlineSource.date]?.[inlineSource.eventId]:null;
    inlineExport.hidden=!event;
-   loadSchedule(event,selectedDateStr||'');
+   loadSchedule(event,memoDay()||'');
    inlineInitial=JSON.stringify(inlineDraft());
   }
   inlineError.hidden=true;
   inline.grow();
   setInlineOptions(false);
+  quickInline();
   refresh();
  }
  function resetInline(){latestSaved='';configureInline(null);}
@@ -192,14 +537,14 @@
   const saved=persist(inlineSource,draft,{stayPane:true});
   if(!saved)return false;
   latestSaved=entryKey(saved.source);
-  configureInline(saved.source?{source:saved.source,value:draft.text}:null);
-  if(saved.source)inlineArea.scrollIntoView({block:'nearest'});
+  // After a successful save the next draft must have its own ID and schedule.
+  configureInline(null);
+  if(saved.source&&room.open)requestAnimationFrame(latest);
   return true;
  }
- inline.remove.onclick=()=>deleteInline(inlineSource||entries(readState())[0]?.source);
+ inline.remove.onclick=()=>deleteInline(inlineSource);
  full.remove.onclick=()=>{
   if(entrySource){if(deleteLatest(entrySource)){entrySource=null;entryVersion='';initialDraft=JSON.stringify({text:'',schedule:null});input.value='';description.value='';field('enabled').checked=false;alarmUI();full.grow();refreshControls();}}
-  else deleteLatest(entries(readState())[0]?.source);
  };
  function deleteInline(source){
   if(!deleteLatest(source))return;
@@ -210,11 +555,11 @@
  function deleteLatest(source){
   if(!source)return false;
   if(source.eventId&&readState().events[source.date]?.[source.eventId]?.repeat&&!confirm(tr('반복 일정과 메모를 모두 지울까요?')))return false;
-  return persist(source,{text:'',date:selectedDateStr,schedule:null},{stayPane:true});
+  return persist(source,{text:'',date:memoDay(),schedule:null},{stayPane:true});
  }
  function refreshInline(state){
   const history=entries(state),selection=entryKey(inlineSource);
-  const version=JSON.stringify([history,selection,document.documentElement.lang]);
+  const version=JSON.stringify([memoDay(),history,selection,document.documentElement.lang]);
   if(version===inlineRendered)return;
   inlineRendered=version;
   inlineHistory.replaceChildren();
@@ -239,16 +584,25 @@
    indicator.textContent=selected?'✎':'›';
    let swipe,suppressClickUntil=0;
    edit.append(icon,copy,indicator);
-   edit.onclick=event=>{if(!event.detail||performance.now()>=suppressClickUntil)selectInline(entry);};
+   const menu=document.createElement('div');menu.className='chat-options';menu.hidden=true;
+   const change=document.createElement('button');change.type='button';change.textContent=tr('수정');
+   const showActions=show=>{
+    for(const other of inlineHistory.querySelectorAll('.chat-options'))other.hidden=true;
+    menu.hidden=!show;
+    if(show){inline.input.blur();menu.scrollIntoView({block:'nearest'});}
+   };
+   change.onclick=()=>{showActions(false);selectInline(entry);};
+   edit.onclick=event=>{if(!event.detail||performance.now()>=suppressClickUntil)showActions(menu.hidden);};
    row.append(edit);
-   const remove=document.createElement('button');remove.type='button';remove.className='memo-inline-row-delete';remove.hidden=true;remove.textContent=tr('삭제');
-   remove.onclick=()=>deleteInline(entry.source);row.append(remove);
+   const remove=document.createElement('button');remove.type='button';remove.className='memo-inline-row-delete';remove.textContent=tr('삭제');
+   remove.onclick=()=>{if(entry.event?.repeat||confirm(tr('이 메모와 알림을 지울까요?')))deleteInline(entry.source);};
+   menu.append(change,remove);row.append(menu);
    edit.addEventListener('pointerdown',event=>{if(event.isPrimary)swipe={x:event.clientX,y:event.clientY};});
    edit.addEventListener('pointerup',event=>{
     if(!swipe)return;
     const x=event.clientX-swipe.x,y=event.clientY-swipe.y;swipe=null;
     if(Math.abs(x)>45&&Math.abs(x)>Math.abs(y)*1.5){
-     remove.hidden=x>0;
+     showActions(x<0);
      suppressClickUntil=performance.now()+350;
     }
    });
@@ -257,8 +611,9 @@
   }
  }
  function refresh(){
-  const state=readState(),items=DayEntryCore.notes(state,selectedDateStr),events=DaySchedulerCore.onDate(state.events,selectedDateStr);
+  const state=readState(),items=DayEntryCore.notes(state,selectedDateStr),events=DayScheduler.onDate(state.events,selectedDateStr);
   refreshInline(state);
+  syncLauncher();
   refreshControls();
   const version=JSON.stringify([selectedDateStr,items,events,document.documentElement.lang]);if(version===rendered)return;rendered=version;list.replaceChildren();
   let index=0;
@@ -283,11 +638,12 @@
  function persist(source,draft,options={}){
   try{const state=readState(),newId=crypto.randomUUID(),next=DayEntryCore.plan(state,source,draft,newId);
    const bundle={shift_day_memos:next.memos,shift_day_memo_items_v1:next.items,shift_day_events:next.events};
-   AccountDataCore.normalize(bundle);
+   // DayEditorDesigns.save validates the entire bundle before the first write.
    if(!window.DayEditorDesigns.save(next.memos[selectedDateStr]||'',{keepOpen:true,bundle,...options})){error.textContent=document.getElementById('design-save-error')?.textContent||tr('저장하지 못했어요. 작성한 내용은 그대로 남아 있어요. 다시 시도해 주세요.');error.hidden=false;inlineError.textContent=error.textContent;inlineError.hidden=false;return false;}
    inlineError.hidden=true;
    for(const day of new Set([...Object.keys(state.memos),...Object.keys(next.memos)]))if(day!==selectedDateStr&&state.memos[day]!==next.memos[day])window.GoogleSync?.changed(day);
    status.textContent=tr('저장했어요');status.hidden=false;refresh();
+   if(source?.eventId||draft.schedule)window.dispatchEvent(new Event('work:agenda-changed'));
    if(!draft.text.trim())return {source:null};
    const date=draft.schedule?.start.slice(0,10)||draft.date;
    const items=DayEntryCore.notes(next,date),memoId=Object.hasOwn(items,newId)?newId:source?.memoId;
@@ -317,22 +673,25 @@
   closeTimer=setTimeout(()=>finishClose?.(),600);
  }
 
- function open(source,draftText){
+ function open(source,draftText,newSchedule=false){
   if(dialog.open||!selectedDateStr)return;
   if(source===undefined){const id=Object.keys(readItems())[0];source=id?{date:selectedDateStr,memoId:id,eventId:DayEntryCore.linked(readState(),selectedDateStr,id)?.[0]}:null;}
-  savedList.hidden=!Object.keys(readItems()).length&&!DaySchedulerCore.onDate(readState().events,selectedDateStr).length;status.hidden=true;error.hidden=true;clearDrag();closing=false;date=selectedDateStr;entrySource=source;
+  savedList.hidden=!Object.keys(readItems()).length&&!DayScheduler.onDate(readState().events,selectedDateStr).length;status.hidden=true;error.hidden=true;clearDrag();closing=false;date=selectedDateStr;entrySource=source;
   const state=readState(),event=source?.eventId?state.events[source.date]?.[source.eventId]:null;
   entryVersion=DayEntryCore.signature(state,source);
   initial=source?.memoId?DayEntryCore.notes(state,source.date)[source.memoId]||'':event?DayEntryCore.eventText(state,{date:source.date,...event}):'';
   const split=initial.indexOf('\n\n');input.value=split<0?initial:initial.slice(0,split);description.value=split<0?'':initial.slice(split+2);bodySection.open=!!description.value;bodySummary.querySelector('span').textContent=tr(description.value.trim()?'상세 내용':'내용 더 쓰기');input.scrollTop=0;description.scrollTop=0;content.scrollTop=0;opener=document.activeElement;restingHeight=viewport?.height||innerHeight;restingWidth=viewport?.width||innerWidth;
-  content.append(alarm);loadSchedule(event,date);initialDraft=JSON.stringify({text:fullText().trim(),schedule:scheduleValue()});
+  content.append(alarm);loadSchedule(event,date);if(newSchedule){field('enabled').checked=true;alarmUI();}initialDraft=JSON.stringify({text:fullText().trim(),schedule:scheduleValue()});quickFull();
   dialog.dataset.design=overlay.dataset.editorDesign;const css=getComputedStyle(overlay);for(const key of ['--ed-card','--ed-text','--ed-sub','--ed-blue','--ed-line'])dialog.style.setProperty(key,css.getPropertyValue(key));
-  dialog.querySelector('#memo-compose-title').textContent=tr(event?'일정':'메모');input.placeholder=inline.input.placeholder=tr('메모 입력');setFullOptions(draftText!==undefined||!!event||!!description.value);if(draftText!==undefined)input.value=draftText;
+  dialog.querySelector('#memo-compose-title').textContent=tr(event||newSchedule?'일정':'메모');input.placeholder=inline.input.placeholder=tr('메모 입력');setFullOptions(newSchedule||draftText!==undefined||!!event||!!description.value);if(draftText!==undefined)input.value=draftText;
   const locale={ko:'ko-KR',en:'en',zh:'zh-CN',ja:'ja'}[localStorage.getItem('shift_display_language')]||'ko-KR';
   dialog.querySelector('#memo-compose-date').textContent=new Intl.DateTimeFormat(locale,{month:'long',day:'numeric',weekday:'long'}).format(new Date((source?.date||date)+'T12:00:00'));
+  if(newSchedule)agendaImport?.begin(date);
   overlay.dataset.memoComposing='true';document.body.classList.add('memo-composer-open');dialog.showModal();dialog.scrollTop=0;fit();
   if(!reduced())entrance=dialog.animate([{translate:'0 '+(Math.max(restingHeight,innerHeight)+24)+'px'},{translate:'0 0'}],{duration:360,easing:'cubic-bezier(.22,1,.36,1)'});
-  full.grow();refreshControls();input.focus({preventScroll:true});scheduleFit();return true;
+  full.grow();refreshControls();
+  if(newSchedule&&agendaImport)dialog.querySelector('#memo-compose-back').focus({preventScroll:true});else input.focus({preventScroll:true});
+  scheduleFit();return true;
  }
 
  function close(animated=false,restoreFocus=true,destination='list'){if(closing)return;closing=true;dialog.dataset.closing='true';
@@ -340,7 +699,7 @@
   if(destination==='calendar')overlay.classList.remove('active');
   else if(destination==='work')DayEditorDesigns.showPane('work');
  const css=getComputedStyle(dialog);offset=(css.transform==='none'?0:new DOMMatrixReadOnly(css.transform).m42)+(parseFloat(css.translate.split(/\s+/)[1])||0);entrance?.cancel();entrance=null;returnAnimation?.cancel();returnAnimation=null;dialog.style.setProperty('--compose-drag',offset+'px');dialog.querySelectorAll('input,textarea,select').forEach(el=>el.blur());
-  const finish=()=>{if(animated)suppressClickUntil=performance.now()+400;dialog.close();clearDrag();dialog.style.removeProperty('opacity');delete dialog.dataset.closing;closing=false;delete overlay.dataset.memoComposing;document.body.classList.remove('memo-composer-open');configureInline(null);if(destination==='calendar'){input.value='';description.value='';document.querySelector('.cal-day[data-date="'+date+'"] .day-num')?.focus({preventScroll:true});}else if(destination==='work'){input.value='';description.value='';const target=inline.options;(target?.getClientRects().length?target:overlay.querySelector('#design-back'))?.focus({preventScroll:true});}else if(restoreFocus&&overlay.classList.contains('active')&&opener?.isConnected)opener.focus({preventScroll:true});else if(restoreFocus&&overlay.classList.contains('active'))button.focus({preventScroll:true});window.dispatchEvent(new Event('resize'));};
+  const finish=()=>{if(animated)suppressClickUntil=performance.now()+400;dialog.close();agendaImport?.finish();clearDrag();dialog.style.removeProperty('opacity');delete dialog.dataset.closing;closing=false;delete overlay.dataset.memoComposing;document.body.classList.remove('memo-composer-open');configureInline(null);if(destination==='calendar'){input.value='';description.value='';document.querySelector('.cal-day[data-date="'+date+'"] .day-num')?.focus({preventScroll:true});}else if(destination==='work'){input.value='';description.value='';const target=inline.options;(target?.getClientRects().length?target:overlay.querySelector('#design-back'))?.focus({preventScroll:true});}else if(restoreFocus&&overlay.classList.contains('active')&&opener?.isConnected)opener.focus({preventScroll:true});else if(restoreFocus&&overlay.classList.contains('active'))button.focus({preventScroll:true});window.dispatchEvent(new Event('resize'));};
   // Start the exit now; keyboard cleanup runs alongside it, never before it.
   // Keep the invisible modal's scroll lock until both operations finish.
   let animationDone=false,keyboardDone=false,finished=false;
@@ -352,7 +711,11 @@
   }else{dialog.style.opacity='0';animationDone=true;}
   afterKeyboard(()=>{keyboardDone=true;complete();});
  }
- function cancel(animated=true,destination='work'){return save(destination,animated);}
+ function cancel(animated=true,destination='work'){
+  // An import is a draft. Back, escape and swipe must never commit it.
+  if(agendaImport?.active){close(animated,true,destination);return true;}
+  return save(destination,animated);
+ }
  function save(destination='calendar',animated=true){
   if(closing||date!==selectedDateStr)return false;
   const value=fullText().trim(),schedule=scheduleValue(),unchanged=JSON.stringify({text:value,schedule})===initialDraft;
@@ -363,7 +726,13 @@
   }
   if(DayEntryCore.signature(readState(),entrySource)!==entryVersion){error.textContent=tr('다른 곳에서 이 메모를 바꿨어요. 지금 쓴 내용을 복사한 뒤 메모를 다시 열어 주세요.');error.hidden=false;settle();return false;}
   if(!value&&schedule){error.textContent=tr('일정 내용을 입력해 주세요.');error.hidden=false;settle();return false;}
-  if(persist(entrySource,{text:value,date:entrySource?.date||date,schedule})){close(animated,true,destination);return true;}
+  if(agendaImport?.active&&!agendaImport.canSave())return false;
+  const saved=persist(entrySource,{text:value,date:entrySource?.date||date,schedule});
+  if(saved){
+   if(agendaImport?.imported)agendaImport.saved(saved.source);
+   close(animated,true,destination);return true;
+  }
+  if(agendaImport?.active)error.scrollIntoView({block:'nearest'});
   settle();return false;
  }
 
@@ -415,5 +784,5 @@
  window.addEventListener('click',e=>{if(e.isTrusted&&performance.now()<suppressClickUntil){e.preventDefault();e.stopImmediatePropagation();}},true);
  viewport?.addEventListener('resize',scheduleFit);viewport?.addEventListener('scroll',scheduleFit);window.addEventListener('resize',scheduleFit);window.addEventListener('orientationchange',scheduleFit);window.addEventListener('pageshow',scheduleFit);input.addEventListener('focus',scheduleFit);description.addEventListener('focus',scheduleFit);
  new MutationObserver(refresh).observe(overlay,{attributes:true,attributeFilter:['class','data-editor-tab','data-design-pane']});source.addEventListener('input',refresh);
- window.MemoComposer={open,refresh,saveInline,resetInline,saveAndClose:save,enter:source=>{if(saveInline()){DayEditorDesigns.showPane('memo');open(source);}},openEvent:event=>open(event?{date:event.date,eventId:event.id,memoId:event.memoId&&DayEntryCore.notes(readState(),event.date)[event.memoId]?event.memoId:null}:null)};document.getElementById('memo-tab').onclick=()=>MemoComposer.enter(null);resetInline();
+ window.MemoComposer={chat:openChat,open,newEvent:()=>open(null,undefined,true),refresh,saveInline,resetInline,saveAndClose:destination=>agendaImport?.active?cancel(true,destination):save(destination),enter:source=>{if(saveInline()){DayEditorDesigns.showPane('memo');open(source);}},openEvent:event=>open(event?{date:event.date,eventId:event.id,memoId:event.memoId&&DayEntryCore.notes(readState(),event.date)[event.memoId]?event.memoId:null}:null)};document.getElementById('memo-tab').onclick=()=>MemoComposer.enter(null);resetInline();
 })();

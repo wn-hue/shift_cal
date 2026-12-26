@@ -33,3 +33,17 @@ Prompt: Use case: precise-object-edit. Edit target: the supplied current Korean 
 ## Restored original black Sunday 25 icon
 
 Current artwork was restored exactly from commit `fdd92d2` at the user’s request on 2026-10-26. It matches the supplied first-version home-screen reference: bold Sunday/25 lettering and the original thick calendar-arrow outline. All web sizes, SVG wrapper and both native asset catalogs use the original files, without image regeneration. Web icon URLs now use `sunday-25-original-2` for cache refresh. Installed native icons change after rebuilding and reinstalling the app.
+
+## 2026-11-29 · 토스 스타일 흰 바탕 (B-1)
+
+Replaced the black line icon with a Toss-style version chosen by the user: pure white background, a white calendar card with a soft blue shadow and thin gray edge, a Toss-blue (#3182F6) header band with two navy binding tabs, red (#F04452) “일요일” over a bold near-black (#191F28) “25”, and a small blue repeat badge at the lower right for the ongoing shift routine. The meaning is unchanged: 25 is payday; when the 25th is a Sunday, pay arrives two days earlier, so “일요일 25” reads as a paid, relaxed weekend.
+
+Source: `shift-routine-icon.svg` (light) and `shift-routine-icon-dark.svg` (transparent background for the iOS dark icon). Rendered with headless Chrome at 1024px; text uses the system font and is rasterized in the PNGs. The tinted iOS icon is the dark version in grayscale.
+
+Exports: `shift-routine-icon-1024.png` (opaque master), both Xcode catalogs (`ios-app`, `ios-alarm`) with AppIcon, AppIcon-Dark and AppIcon-Tinted, `WorkRoutineMark` 192px, web 512/192/180px, `favicon.ico` 32px and `app-icon.svg`. Web pages still reference `?v=20261102`, so browsers may show the cached old icon until that version string changes.
+
+## 2026-11-29 · 원래 그림을 선명하게 (O-2, 흰 바탕)
+
+The user returned to the original black calendar-arrow (“일요일” over “25”, perimeter arrow) and chose O-2: the same drawing rebuilt as vector shapes so edges stay crisp, with the band about 30% thinner than the raster original (50px at 1024), slimmer binding tabs with a clean gap, and one step lighter type (일요일 600, 25 600). Background is pure white. This replaces the Toss-style B-1 entry above.
+
+Source: `shift-routine-icon.svg` (light) and `shift-routine-icon-dark.svg` (light ink on a transparent background for the iOS dark icon; the tinted icon uses the same file). Rendered with headless Chrome at 1024px; text uses the system font and is rasterized in the PNGs. Exports and web cache note are the same as the B-1 entry.

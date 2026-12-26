@@ -58,22 +58,103 @@
     root.ShiftCalendarLink = { escapeText, foldLine, nextDay, dateValue, makeEvent, serialize };
 })(globalThis);
 
-/* These handlers access the existing app's schedule; payroll rules are unchanged. */
-function openCalendarIntegration() {
-    const preferences=document.getElementById('app-preferences-dialog');
-    if(preferences?.open)preferences.close();
-    document.getElementById('calendar-link-group').textContent = `${currentGroup}조`;
-    const overlay=document.getElementById('modal-calendar-link');
+/* The export preview and file share the month and shift resolution used by the calendar image. */
+let calendarIntegrationFocus;
+function renderCalendarExportPreview(days) {
+    const preview = document.getElementById('calendar-link-days');
+    const first = days[0]?.date;
+    if (!first) return;
+    document.getElementById('calendar-link-month').textContent = new Intl.DateTimeFormat(
+        document.documentElement.lang || 'ko', {year:'numeric', month:'long'}
+    ).format(first);
+    preview.replaceChildren();
+    for (const {date, shift} of days) {
+        const cell = document.createElement('div');
+        cell.className = 'calendar-export-day';
+        cell.setAttribute('role', 'listitem');
+        if (date.getDate() === 1) cell.style.gridColumnStart = date.getDay() + 1;
+        const number = document.createElement('span');
+        number.textContent = date.getDate();
+        const badge = document.createElement('span');
+        const type = shift.type === 'NO_OT' ? shift.origType : shift.type;
+        const off = ['OFF','FORCED_OFF','UNPAID_OFF'].includes(type);
+        const night = type?.includes('NIGHT') || type?.includes('HALF') && shift.origType === 'NIGHT';
+        badge.className = 'group-shift ' + (off ? 'off' : night ? 'night' : 'day');
+        const label = off ? '휴' : type?.startsWith('SPECIAL') ? (night ? '야특' : '주특')
+            : type === 'LEAVE' ? '연' : night ? '야' : '주';
+        badge.textContent = window.AppI18n?.t(label) || label;
+        badge.setAttribute('aria-label', window.AppI18n?.t(shift.name) || shift.name);
+        cell.append(number, badge);
+        preview.append(cell);
+    }
+}
+function openCalendarIntegration(invoker = document.activeElement) {
+    calendarIntegrationFocus = invoker;
+    document.getElementById('calendar-link-group').textContent = `${myGroupLabel(currentCalDate)}`;
+    document.getElementById('calendar-export-memos').checked = false;
+    document.getElementById('calendar-export-status').textContent = '';
+    document.querySelector('[name="calendar-export-destination"][value="apple"]').checked = true;
+    document.getElementById('calendar-export-apple').hidden = false;
+    document.getElementById('calendar-export-google').hidden = true;
+    renderCalendarExportPreview(sharedMonthDays());
+    const overlay = document.getElementById('modal-calendar-link');
     // Settings locks the main container; keep this separate feature sheet interactive.
-    if(overlay.parentElement!==document.body)document.body.append(overlay);
+    if (overlay.parentElement !== document.body) document.body.append(overlay);
     overlay.classList.add('active');
-    if(window.GoogleSync){GoogleSync.render();GoogleSync.refreshStatus();}
+    overlay.querySelector('.nav-arrow-btn').focus();
 }
 function closeCalendarIntegration(event) {
     if (!event || event.target.id === 'modal-calendar-link') {
-        closeAppOverlay('modal-calendar-link');
+        closeAppOverlay('modal-calendar-link', () => calendarIntegrationFocus?.focus({preventScroll:true}));
     }
 }
+async function sendAppleCalendarFile() {
+    const days = sharedMonthDays();
+    if (!days.length) return;
+    const includeMemos = document.getElementById('calendar-export-memos').checked;
+    const events = days.map(({key, shift}) => ShiftCalendarLink.makeEvent(
+        key, myGroupOn(key), shift, includeMemos ? dayMemos[key] : ''
+    ));
+    const title = `근무 루틴 ${myGroupLabel(currentCalDate)}`;
+    const file = new File([ShiftCalendarLink.serialize(events, title)],
+        `근무루틴-${myGroupLabel(currentCalDate)}-${days[0].key.slice(0,7)}.ics`, {type:'text/calendar;charset=utf-8'});
+    const status = document.getElementById('calendar-export-status');
+    try {
+        if (navigator.canShare?.({files:[file]})) {
+            await navigator.share({files:[file],title});
+            return;
+        }
+        const url = URL.createObjectURL(file);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = file.name;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        status.textContent = '일정 파일을 저장했어요. 캘린더에서 가져올 수 있어요.';
+    } catch (error) {
+        if (error.name !== 'AbortError') status.textContent = '파일을 내보내지 못했어요. 다시 시도해 주세요.';
+    }
+}
+if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => {
+    const overlay = document.getElementById('modal-calendar-link');
+    if (!overlay) return;
+    overlay.querySelector('.calendar-export-destinations').addEventListener('change', event => {
+        const google = event.target.value === 'google';
+        document.getElementById('calendar-export-apple').hidden = google;
+        document.getElementById('calendar-export-google').hidden = !google;
+        if (google && window.GoogleSync) { GoogleSync.render(); void GoogleSync.refreshStatus(); }
+    });
+    document.getElementById('calendar-export-ics').addEventListener('click', sendAppleCalendarFile);
+    document.getElementById('share-calendar-open').addEventListener('click', () => {
+        const invoker = scheduleShareFocus;
+        closeAppOverlay('modal-schedule-share', () => openCalendarIntegration(invoker));
+    });
+    overlay.addEventListener('keydown', event => {
+        if (event.key === 'Escape') closeCalendarIntegration();
+    });
+});
 function validCalendarDate(key) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return false;
     const date = new Date(`${key}T00:00:00Z`);
@@ -82,7 +163,7 @@ function validCalendarDate(key) {
 function getSelectedCalendarEvent() {
     if (!selectedDateStr) return null;
     const [y, m, d] = selectedDateStr.split('-').map(Number);
-    return ShiftCalendarLink.makeEvent(selectedDateStr, currentGroup,
+    return ShiftCalendarLink.makeEvent(selectedDateStr, myGroupOn(selectedDateStr),
         getActualShift(new Date(y, m - 1, d), currentGroup), dayMemos[selectedDateStr] || '');
 }
 function addSelectedToGoogleCalendar() {

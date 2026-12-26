@@ -1,15 +1,122 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>앱 소개 · 문의 · 근무 루틴</title><meta name="description" content="근무 루틴의 교대근무표, 예상 급여와 연차 관리 기능 및 선택적인 Google Calendar·Drive 연동을 안내합니다."><link rel="icon" type="image/png" sizes="192x192" href="./work-routine-icon.png?v=20261102">
-    <link rel="shortcut icon" href="./favicon.ico?v=20261102"><style>*{box-sizing:border-box}body{font-family:system-ui,sans-serif;max-width:720px;margin:auto;padding:28px 20px 48px;color:#293c34;line-height:1.8;background:#fff}a{color:#16745b;text-underline-offset:3px}h1{font-size:28px;line-height:1.35;margin:24px 0 12px}h2{font-size:19px;margin:28px 0 10px}p,li,td,th{font-size:16px}p{margin:10px 0}ul,ol{padding-left:24px}.date{color:#64756d;font-size:14px}.intro{background:#f1f8f5;border:1px solid #dceee5;border-radius:16px;padding:18px;margin:20px 0}footer{margin-top:32px;padding-top:18px;border-top:1px solid #e4ebe7;font-size:14px}.brand{display:flex;align-items:center;gap:16px}.brand img{width:72px;height:72px;border-radius:18px}.brand h1{margin:0;overflow-wrap:anywhere}.button{display:inline-block;background:#16745b;color:#fff;border-radius:12px;padding:10px 18px;text-decoration:none;font-weight:600}nav{display:flex;flex-wrap:wrap;gap:8px 18px}code{font-size:14px;overflow-wrap:anywhere}.service-back{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex-shrink:0;border-radius:12px;color:#30343b;text-decoration:none}.service-back svg{width:26px;height:26px}.service-back:hover{background:#f3f4f6}.service-back:focus-visible{outline:2px solid #737b86;outline-offset:2px}nav{align-items:center}</style></head><body><nav aria-label="서비스 안내"><a class="service-back" href="./#all" aria-label="전체 메뉴로 돌아가기" title="돌아가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></a><a href="./about.html">앱 소개 · 문의</a><a href="./privacy.html">개인정보처리방침</a><a href="./terms.html">이용약관</a></nav><main>
-<div class="brand" style="margin-top:28px"><img src="./work-routine-touch-icon.png?v=20261102" alt="근무 루틴 앱 로고" width="72" height="72"><h1>근무 루틴</h1></div>
-<p>교대 근무표와 예상 급여, 연차를 한곳에서 확인해요. 기본 기능은 로그인 없이 무료로 쓸 수 있어요.</p>
-<p><a class="button" href="./">근무표 열기</a></p>
-<h2>내 근무와 급여를 한곳에서</h2><ul><li>A·B·C조의 주간, 야간, 휴무를 확인하고 근무 변경, 연차, 메모를 기록해요.</li><li>시급과 수당은 직접 입력해요. 급여 문자를 등록하면 내 문자에 맞춰 세금과 보험료를 예상해요. 계산 결과는 추정치예요.</li><li>입사일과 회사에서 확인한 연차를 입력하면 쓴 연차와 남은 연차를 볼 수 있어요.</li><li>오늘 식단을 확인할 수 있어요. 식단 날짜는 한국 시간 오전 3시에 바뀌어요.</li></ul>
-<h2>Google 계정 연결</h2><p>원할 때 본인의 Google 계정을 연결할 수 있어요. 회사나 조직에서 앱 접근을 제한하면 연결이 어려울 수 있어요.</p><p>근무표와 날짜 메모를 Google 캘린더로 보낼 수 있어요. 같은 계정을 iPhone 기본 캘린더에 추가하면 그곳에서도 볼 수 있어요.</p><p>계정 저장을 연결하면 근무 변경, 메모, 연차와 급여 설정을 Google Drive의 앱 전용 공간에 저장해요. 다른 기기에서도 같은 계정으로 이어서 쓸 수 있어요. 일반 Drive 파일은 읽지 않아요.</p><ul><li><strong>계정 확인:</strong> 이메일과 계정 식별자로 로그인과 계정별 저장을 구분합니다.</li><li><strong>캘린더 목록:</strong> 캘린더 이름·식별자·설명에서 앱 전용 캘린더를 찾습니다. 다른 캘린더의 일정 내용은 읽지 않습니다.</li><li><strong>앱 전용 캘린더:</strong> 근무표를 보낼 때 앱 전용 캘린더의 근무 일정과 날짜 메모를 확인하고 추가, 수정, 삭제해요. Google에서 바꾼 내용은 근무 루틴으로 가져오지 않아요.</li><li><strong>앱 전용 저장:</strong> Google 계정 저장을 연결한 경우 설정을 저장하고 복원합니다.</li></ul><p>Google 연결을 취소해도 기본 기능은 사용할 수 있습니다. 연결 해제와 저장 데이터 삭제 방법은 <a href="./privacy.html">개인정보처리방침</a>에서 확인하세요.</p>
-<div class="intro"><strong>저장할 곳을 고를 수 있어요.</strong><p>Google 계정을 연결하지 않으면 설정을 이 브라우저에 저장해요. 급여 문자의 이름, 사번, 원문은 저장하거나 서버로 보내지 않아요. 계정을 연결하면 입력한 시급과 수당도 계정에 저장돼요. 자세한 내용과 삭제 방법은 <a href="./privacy.html">개인정보처리방침</a>에서 확인할 수 있습니다.</p></div>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>앱 소개 · 문의 · 근무 루틴</title>
+  <link rel="canonical" href="https://20261104.xyz/about">
+  <meta name="description" content="근무 루틴 iPhone·Android 앱 다운로드와 사용법. 위젯, 근무 알람, 조 변경, 급여·연차, 작은 루틴과 7가지 달력 테마를 안내합니다.">
+  <link rel="icon" type="image/png" sizes="192x192" href="./work-routine-icon.png?v=20261102">
+  <link rel="shortcut icon" href="./favicon.ico?v=20261102">
+  <link rel="stylesheet" href="/life-feature.css?v=68f163d2ea944997652a3361">
+  <link rel="stylesheet" href="/service-docs.css?v=a2699e0e0650996b435cf3f6">
+</head>
+<body class="doc-page">
+<header class="doc-top">
+  <div class="doc-shell">
+    <a class="service-back" href="./#all" aria-label="근무 루틴으로 돌아가기"><img src="/work-routine-touch-icon.png?v=20261102" alt="" width="26" height="26">근무 루틴</a>
+    <nav class="doc-navigation" aria-label="서비스 안내">
+      <a href="/about" aria-current="page">앱 이용 안내</a>
+      <a href="#iphone-update">iPhone</a>
+      <a href="#android-update">Android</a>
+      <a href="#contact">문의</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <header class="doc-hero">
+    <div class="doc-shell">
+      <img class="doc-app-icon" src="/work-routine-touch-icon.png?v=20261102" width="64" height="64" alt="">
+      <h1>근무 루틴 이용 안내</h1>
+      <p>iPhone과 Android에서 광고 없이 근무표와 예상 급여를 확인하세요. 앱은 로그인 없이 시작할 수 있어요. 웹에서는 Google 또는 Apple 계정으로 로그인해 주세요.</p>
+      <div class="doc-actions">
+        <a class="doc-button" href="https://apps.apple.com/kr/app/id6832033312">iPhone 앱 받기</a>
+        <a class="doc-button" href="https://play.google.com/store/apps/details?id=com.wnhue.workroutine">Android 앱 받기</a>
+        <a href="/login">웹 근무표 로그인</a>
+      </div>
+    </div>
+  </header>
+  <div class="doc-shell doc-layout">
+    <nav class="doc-contents" aria-labelledby="doc-contents-title">
+      <h2 id="doc-contents-title">이 페이지에서</h2>
+      <ul>
+        <li><a href="#features">앱 주요 기능</a></li>
+        <li><a href="#calendar-themes">달력 테마</a></li>
+        <li><a href="#iphone-update">iPhone 앱</a></li>
+        <li><a href="#android-update">Android 앱</a></li>
+        <li><a href="#work-and-pay">근무표·급여·연차</a></li>
+        <li><a href="#account">Google 계정 연결</a></li>
+        <li><a href="#transfer">기존 웹 기록 옮기기</a></li>
+        <li><a href="#contact">운영 및 문의</a></li>
+      </ul>
+    </nav>
+    <article class="doc-copy">
+<section aria-labelledby="features">
+  <h2 id="features">앱 주요 기능</h2>
+  <p><strong>전체</strong> 탭에서 근무조, 근무 알람, 위젯을 설정해요. <strong>생활편의</strong>를 누르면 작은 루틴, 일정, 근무 알람, 통근버스로 바로 갈 수 있어요.</p>
+  <ul>
+    <li><strong>내 근무조</strong>에서 새 근무조와 시작일을 고르세요. 그날부터 7일간의 근무를 미리 확인하고, 이전 근무표는 그대로 남길 수 있어요.</li>
+    <li><strong>위젯 미리보기</strong>에서 오늘, 7일, 월간, 잠금 화면을 비교해 보세요. 오늘 남은 일정은 제목 대신 개수만 표시할 수 있어요.</li>
+    <li><strong>근무 알람</strong>에서 주간·야간의 기상 시간과 소리, 추가 알람을 설정해요. 하루만 바꾸고 싶다면 근무일을 골라 그날의 시간만 조정하거나 건너뛸 수 있어요. 주말·공휴일 출근 시간과 휴게·식사 알림도 따로 설정할 수 있어요.</li>
+    <li><strong>일정과 메모</strong>는 같은 날에도 여러 개 남길 수 있어요. 조별 근무표에서 날짜를 누르면 내 메모와 일정을 함께 볼 수 있어요.</li>
+    <li><strong>작은 루틴</strong>은 출근 전과 퇴근 후처럼 상황에 맞춰 반복해요. 체크 버튼으로 완료 시각을 기록하거나 퇴근 후 컨디션을 남겨 보세요. 간헐적 단식은 타이머로, 목표일은 D-day로 관리해요.</li>
+    <li><strong>오늘 메뉴</strong>에서 조식·중식·석식·야식을 확인해요. 식사 시간이 끝나면 해당 끼니가 접히고, 음식 키워드를 등록하면 원하는 메뉴가 나오는 날 알림을 받을 수 있어요.</li>
+  </ul>
+  <p>iPhone 1.0.16 · Android 1.0.28 기준으로 안내해요. 이전 버전에서는 날짜별 알람 변경이나 특근 상세 내역 등 일부 기능이 다를 수 있어요. 웹에서 기상 시간과 위젯을 미리 봐도 휴대폰에 알람이 예약되거나 위젯이 추가되지는 않아요.</p>
+  <p><a href="/welcome#features">앱 기능 예시 보기</a></p>
+</section>
+<section aria-labelledby="calendar-themes">
+  <h2 id="calendar-themes">달력 테마</h2>
+  <p><strong>캘린더 → 설정 → 달력 스타일</strong>에서 웹과 두 앱에 공통으로 있는 테마 7개를 고를 수 있어요.</p>
+  <ul>
+    <li><strong>낮밤</strong>은 노랑과 짙은 회색을 쓰는 기본 테마예요. <strong>그레이</strong>는 명암으로, <strong>소프트 블루</strong>는 하늘색과 남색으로, <strong>로즈 크림</strong>은 크림색과 보랏빛으로 근무를 구분해요. 이 네 가지는 근무 배지를 원형이나 둥근 네모로 바꿀 수 있어요.</li>
+    <li><strong>파스텔 리본</strong>은 한 주 안에서 같은 근무가 이어지는 날을 하나의 띠로 묶어요.</li>
+    <li><strong>모노 그레이</strong>는 주간과 야간을 회색 배지로 표시하고, 휴무일에는 점선 테두리를 둘러요.</li>
+    <li><strong>클린 카드</strong>는 휴무일의 배지를 비워 두고 오늘과 다음 근무, 월간 통계를 함께 보여줘요.</li>
+  </ul>
+  <p>앱에서는 <strong>설정 → 추가 설정 → 화면 밝기</strong>에서 기기 설정, 밝게, 어둡게 중 하나를 고르세요. 웹에서는 달력 스타일에서 다크모드를 선택할 수 있어요. 달력 메모, 공휴일 이름과 이전·다음 달 근무 표시도 설정에서 조절해요.</p>
+  <p><a href="/welcome#themes">같은 근무표로 테마 7가지 비교하기</a></p>
+</section>
+<section aria-labelledby="iphone-update">
+  <h2 id="iphone-update">iPhone 앱</h2>
+  <p>iPhone 기본 캘린더나 Google 캘린더로 근무표를 보낼 수 있어요. 홈 화면과 잠금 화면에 위젯을 추가하려면 위젯 목록에서 ‘근무 루틴’을 찾으세요.</p>
+  <p><a href="https://apps.apple.com/kr/app/id6832033312">App Store에서 받기</a> · <a href="/ios-support">iPhone 도움말과 문의</a></p>
+</section>
+<section aria-labelledby="android-update">
+  <h2 id="android-update">Android 앱</h2>
+  <p>홈 화면의 빈 곳을 길게 누르고 위젯에서 ‘근무 루틴’을 찾으세요. 잠금 화면 위젯은 지원하는 기기에서만 추가할 수 있어요.</p>
+  <p>체험 계정은 Google 로그인 없이 근무표를 편집하고 메모와 프로필 사진을 저장해 볼 수 있어요. 체험 기록은 내 근무표와 별도로 보관하며 24시간 동안 사용할 수 있어요.</p>
+  <p><a href="https://play.google.com/store/apps/details?id=com.wnhue.workroutine">Google Play에서 받기</a> · <a href="#contact">Android 앱 문의</a></p>
+</section>
+<section aria-labelledby="work-and-pay">
+  <h2 id="work-and-pay">근무표·급여·연차</h2>
+  <ul>
+    <li>A·B·C조의 주간, 야간, 휴무를 확인하고 근무 변경과 연차를 기록해요.</li>
+    <li>시급과 수당을 입력하면 세전·세후 예상 급여를 볼 수 있어요. 급여 문자를 등록하면 내 문자에 맞춰 세금과 보험료를 예상해요.</li>
+    <li>급여에서 이번 달 특근 수당 합계를 확인하고, 연간 특근에서 월별 일수와 수당을 확인해요. 급여명세서 알림은 설정에서 켜거나 끌 수 있어요.</li>
+    <li>입사일과 회사에서 확인한 연차를 입력하면 쓴 연차, 남은 연차와 예상 연차수당을 볼 수 있어요.</li>
+  </ul>
+  <p><a href="/shift-life-guide">교대생활 가이드</a></p>
+</section>
+<h2 id="account">Google 계정 연결</h2><p>Google 계정으로 로그인한 뒤, 필요할 때 Google Drive 저장과 Google 캘린더 연결을 각각 설정할 수 있어요. 회사나 조직에서 앱 접근을 제한하면 연결이 어려울 수 있어요.</p><p>선택한 달의 근무표를 Google 캘린더로 보낼 수 있어요. iPhone 앱에서는 기기의 캘린더에 직접 추가하는 방법도 선택할 수 있어요.</p><p>계정 저장을 연결하면 근무 변경, 메모, 연차와 급여 설정을 Google Drive의 앱 전용 공간에 저장해요. 다른 기기에서도 같은 계정으로 이어서 쓸 수 있어요. 일반 Drive 파일은 읽지 않아요.</p><ul><li><strong>계정 확인:</strong> 이메일과 계정 식별자로 로그인과 계정별 저장을 구분합니다.</li><li><strong>캘린더 목록:</strong> 캘린더 이름·식별자·설명에서 앱 전용 캘린더를 찾습니다. 다른 캘린더의 일정 내용은 읽지 않습니다.</li><li><strong>앱 전용 캘린더:</strong> 근무표를 보낼 때 앱 전용 캘린더의 근무 일정과 날짜 메모를 확인하고 추가, 수정, 삭제해요. Google에서 바꾼 내용은 근무 루틴으로 가져오지 않아요.</li><li><strong>앱 전용 저장:</strong> Google 계정 저장을 연결한 경우 설정을 저장하고 복원합니다.</li></ul><p>로그인 후 기기 저장과 Google Drive 저장을 선택할 수 있어요. 연결 해제와 저장 데이터 삭제 방법은 <a href="./privacy.html">개인정보처리방침</a>에서 확인하세요.</p>
+<div class="doc-note"><strong>저장할 곳을 고를 수 있어요.</strong><p>Google Drive 저장을 연결하기 전에는 설정을 이 브라우저에 저장해요. 급여 문자의 이름, 사번, 원문은 저장하거나 서버로 보내지 않아요. 계정을 연결하면 입력한 시급과 수당도 계정에 저장돼요. 자세한 내용과 삭제 방법은 <a href="./privacy.html">개인정보처리방침</a>에서 확인할 수 있습니다.</p></div>
+<h2 id="transfer">기존 웹 기록 옮기기</h2><p>이전 웹 주소에서 브라우저에만 보관한 기록은 <a href="./origin-transfer">기존 기록 가져오기</a>에서 옮길 수 있어요. 가져온 뒤 로그인하면 같은 브라우저에서 이어 쓸 수 있어요.</p>
 <h2>근무 루틴이라는 이름에 담은 뜻</h2><p>낮에도 밤에도 이어지는 교대근무의 하루. 근무 루틴은 근무표와 급여, 일상에 필요한 정보를 한곳에서 편하게 확인할 수 있도록 돕습니다.</p>
 <h2>계산 결과를 확인해 주세요</h2><p>회사별 급여·근태 규칙에 따라 실제 지급액과 연차 기록은 다를 수 있습니다. 근무 루틴은 회사의 공식 서비스가 아니며 계산 결과는 공식 임금명세서나 인사 기록을 대신하지 않습니다. Google 또는 Apple이 운영하거나 보증하는 서비스도 아닙니다.</p>
-<section id="contact"><h2>운영 및 문의</h2><p>운영: 근무 루틴 개발자 <a href="https://github.com/wn-hue" target="_blank" rel="noopener">wn-hue</a></p><p>기능 오류나 이용 문의는 <a href="https://github.com/wn-hue/shift_cal/issues" target="_blank" rel="noopener">공개 문의 게시판</a>을 이용할 수 있습니다. 글을 작성하려면 GitHub 계정이 필요하며 작성 내용은 공개됩니다.</p><p>사용자 지원 이메일: <a href="mailto:shiftcalander7@gmail.com">shiftcalander7@gmail.com</a>. 서비스 이용, Google 연결 및 개인 데이터 관련 문의는 이 주소로 보내 주세요. 공개 게시판에는 이름·사번·이메일·급여 문자·비밀번호·인증 코드 등 개인 정보를 올리지 마세요.</p></section>
+<section id="contact"><h2>운영 및 문의</h2><p>운영: 근무 루틴 개발자 <a href="https://github.com/wn-hue" target="_blank" rel="noopener">wn-hue</a></p><p>기능 오류나 이용 문의는 <a href="https://github.com/wn-hue/shift_cal/issues" target="_blank" rel="noopener">공개 문의 게시판</a>을 이용할 수 있습니다. 글을 작성하려면 GitHub 계정이 필요하며 작성 내용은 공개됩니다.</p><p>사용자 지원 이메일: <a href="mailto:shiftcalander7@gmail.com">shiftcalander7@gmail.com</a>. 서비스 이용, Google 연결 및 개인 데이터 관련 문의는 이 주소로 보내 주세요. 공개 게시판에는 이름·사번·이메일·급여 문자·비밀번호·인증 코드 등 개인 정보를 올리지 마세요.</p>
+</section>
 <h2>이미지 이용 안내</h2><p>음식 아이콘: <a href="https://icons8.com/" target="_blank" rel="noopener noreferrer">Icons8</a> · Color 스타일</p>
-</main><footer>근무 루틴 · 개인 교대근무 관리 서비스</footer><p style="text-align:center"><a href="/ios-support.html">iOS 앱 지원</a> · <a href="/ios-privacy.html">iOS 앱 개인정보 처리방침</a></p>
-</body></html>
+    </article>
+  </div>
+</main>
+<footer class="doc-footer">
+  <div class="doc-shell">
+    <p>근무 루틴</p>
+    <a href="/ios-support">iPhone 도움말</a>
+    <a href="#android-update">Android 앱 안내</a>
+    <a href="/privacy">개인정보 처리방침</a>
+    <a href="/terms">서비스 이용약관</a>
+  </div>
+</footer>
+</body>
+</html>

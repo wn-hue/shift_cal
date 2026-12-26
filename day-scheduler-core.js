@@ -65,6 +65,15 @@
 
  // "내일 오후 3시 치과" → tomorrow 15:00–16:00 titled 치과. Returns null when no date or time is found.
  const weekdayWords=[['일','sun','sunday'],['월','mon','monday'],['화','tue','tuesday'],['수','wed','wednesday'],['목','thu','thursday'],['금','fri','friday'],['토','sat','saturday']];
+ // Read the year together with its month and day. Never infer a new year for an explicit date.
+ function scheduleYear(text){
+  if(/^\d{4}$/.test(text))return Number(text);
+  const digits='영일이삼사오육칠팔구';
+  const m=/^([일이삼사오육칠팔구]?)천(?:([일이삼사오육칠팔구]?)백)?(?:([일이삼사오육칠팔구]?)십)?([일이삼사오육칠팔구]?)$/.exec(text);
+  if(!m)return null;
+  const unit=word=>word===undefined?0:word===''?1:digits.indexOf(word);
+  return unit(m[1])*1000+unit(m[2])*100+unit(m[3])*10+digits.indexOf(m[4]);
+ }
  function quick(text,now){
   const base=now?new Date(now):new Date();let rest=' '+String(text||'').replace(/\s+/g,' ').trim()+' ';
   let day=null,hour=null,minute=0,found=false,invalid=false;
@@ -72,9 +81,13 @@
   const shift=n=>{const d=new Date(base.getFullYear(),base.getMonth(),base.getDate()+n,12);return d;};
   const relative={'오늘':0,'today':0,'내일':1,'tomorrow':1,'낼':1,'모레':2,'글피':3};
   take(/(?:^|\s)(오늘|내일|낼|모레|글피|today|tomorrow)(?=\s|$)/i,m=>{day=shift(relative[m[1].toLowerCase()]);});
-  if(!day)take(/(?:^|\s)(?:(\d{4})[.\/-]\s*)?(\d{1,2})(?:\s*월\s*|[.\/-]\s*)(\d{1,2})\s*일?(?:에|까지)?(?=\s|$)/,m=>{
-   const y=m[1]?Number(m[1]):base.getFullYear();let d=new Date(y,Number(m[2])-1,Number(m[3]),12);
-   if(d.getMonth()!==Number(m[2])-1){invalid=true;return;}if(!m[1]&&d<shift(0))d=new Date(y+1,Number(m[2])-1,Number(m[3]),12);day=d;});
+  if(!day)take(/(?:^|\s)(?:(\d{4}|[일이삼사오육칠팔구십백천]+)(?:\s*년|[.\/-])\s*)?(\d{1,2})(?:\s*월\s*|[.\/-]\s*)(\d{1,2})\s*일?(?:에|까지)?(?=\s|$)/,m=>{
+   const month=Number(m[2])-1, date=Number(m[3]);
+   let year=m[1]?scheduleYear(m[1]):base.getFullYear();
+   if(!m[1]&&(month<base.getMonth()||(month===base.getMonth()&&date<base.getDate())))year++;
+   if(year===null||year<1000||!dateAt(year,month,date)){invalid=true;return;}
+   day=new Date(year,month,date,12);
+  });
   if(!day)take(/(?:^|\s)(이번\s*주|다음\s*주|담주|next\s+|this\s+)?\s*(월|화|수|목|금|토|일)요일(?:에|까지)?(?=\s|$)|(?:^|\s)(next\s+|this\s+)?(sun|mon|tue|wed|thu|fri|sat)[a-z]*(?=\s|$)/i,m=>{
    const word=(m[2]||m[4]).toLowerCase(),target=weekdayWords.findIndex(w=>w.indexOf(word)>=0),mod=(m[1]||m[3]||'').replace(/\s/g,'').toLowerCase();
    const today=base.getDay(),monday=(today+6)%7;
@@ -90,10 +103,10 @@
   if(clock){
    marker=marker.toLowerCase();
    if(hour>23||minute>59)return null;
+   // With no day period, keep the entered hour (06:30 and 6시 반 both mean 06:30).
    if(['오후','저녁','밤','pm'].indexOf(marker)>=0&&hour<12)hour+=12;
    else if(['오전','아침','새벽','am'].indexOf(marker)>=0&&hour===12)hour=0;
    else if(marker==='점심'&&hour<6)hour+=12;
-   else if(!marker&&hour>=1&&hour<=6)hour+=12;
   }
   if(!found||invalid)return null;
   if(!day){day=shift(0);if(clock&&new Date(day.getFullYear(),day.getMonth(),day.getDate(),hour,minute)<=base)day=shift(1);}

@@ -3,17 +3,42 @@
     const $ = id => document.getElementById(id);
     function openMenu(section) {
         switchView('all');
-        $('menu-' + section + '-settings').scrollIntoView({block:'nearest'});
+        const settings = $('menu-' + section + '-settings');
+        const disclosure = settings.closest?.('details');
+        if (disclosure) disclosure.open = true;
+        settings.scrollIntoView({block:'nearest'});
         (section === 'group' ? $('menu-group-open') : section === 'salary' ? $('payroll-sms-open') : $('menu-leave-settings').querySelector('button')).focus();
     }
     function openGroup() {
-        window.SettingsOptions.open('내 근무조',['A','B','C'].map(value=>({value,label:value+'조'})),$('group-select').value,value=>setGroup(value));
+        const current = $('group-select').value;
+        if (window.SettingsOptions.openGroup) {
+            window.SettingsOptions.openGroup(current, (value, day) => setGroup(value, day), $('menu-group-open'));
+            return;
+        }
+        window.SettingsOptions.open('내 근무조',['A','B','C'].map(value=>({value,label:value+'조'})),current,value=>setGroup(value));
     }
     function closeGroup() { $('settings-options').close(); }
+    let leaveOpener;
     function openLeave() {
+        leaveOpener = document.activeElement;
         updateLeaveStats();
         $('leave-settings-dialog').showModal();
     }
+    document.getElementById('menu-leave-wage')?.addEventListener('click', event => {
+        event.preventDefault();
+        openLeave();
+    });
+    document.querySelectorAll?.('[data-wage-target]')?.forEach(button => button.addEventListener('click', () => {
+        window.PayrollEstimate.open();
+        const target = $(button.dataset.wageTarget);
+        if (!target.matches('input')) target.setAttribute('tabindex', '-1');
+        target.scrollIntoView({block:'center'});
+        target.focus({preventScroll:true});
+        $('payroll-sms-dialog').addEventListener('close', () => {
+            updateLeaveStats();
+            button.focus();
+        }, {once:true});
+    }));
     function syncGroup(group) {
         const selected = ['A','B','C'].includes(group) ? group : '';
         $('group-select').value = selected;
@@ -39,6 +64,6 @@
         buttons[0].hidden = true; buttons[1].hidden = !needsHire; buttons[2].hidden = !needsPay;
         if (window.ShiftOnboarding) window.ShiftOnboarding.refresh();
     }
-    $('leave-settings-dialog').addEventListener('close', () => $('menu-leave-settings').querySelector('button').focus());
+    $('leave-settings-dialog').addEventListener('close', () => (leaveOpener?.isConnected ? leaveOpener : $('menu-leave-wage')).focus());
     window.SettingsUI = {openMenu,openGroup,closeGroup,openLeave,refresh,syncGroup};
 })();

@@ -44,7 +44,7 @@
   if(value!==draft[wheel.part]){draft[wheel.part]=value;render(wheel);}
  }
  function sync(){
-  $('onboarding-date-value').textContent=input.value?input.value.replaceAll('-','.'):'입사일을 선택해 주세요';
+  $('onboarding-date-value').textContent=input.value?input.value.replaceAll('-','.'):'정규직 전환일을 선택해 주세요';
   opener.dataset.empty=String(!input.value);
  }
  function open(){
