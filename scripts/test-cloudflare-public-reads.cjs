@@ -18,10 +18,10 @@ async function main() {
     };
     assert.equal(validSnapshot(snapshot), true);
     assert.equal(validSnapshot({...snapshot, menus: [...snapshot.menus, ...snapshot.menus]}), false);
-    let stored = snapshot;
+    let stored = snapshot, published;
     let fallback;
     const env = {
-        STATE: {prepare: () => ({bind: () => ({first: async () => stored ? {body: JSON.stringify(stored)} : null})})},
+        STATE: {prepare: () => ({bind: path => ({first: async () => {const doc=path.endsWith('published-v2.json')?published:stored;return doc?{body:JSON.stringify(doc)}:null;}})})},
         APP: {fetch: async request => {fallback = request; return new Response('legacy', {status: 202});}}
     };
     const call = (path, options) => worker.fetch(new Request('https://20261104.xyz' + path, options), env, {});
@@ -34,6 +34,15 @@ async function main() {
     assert.equal(absent.menus.length, 1);
     assert.equal((await call('/api/today-menu?date=2026-02-30')).status, 400);
     assert.equal((await call('/api/today-menu?date=' + today + '&date=' + today)).status, 400);
+    published={hrCheckedAt:Date.now(),revision:'new',menus:[{...snapshot.menus[0],source:'manual',date:tomorrow}]};
+    const manual=await (await call('/api/today-menu?date='+tomorrow)).json();
+    assert.equal(manual.source,'manual');
+    assert.equal(manual.revision,'new');
+    assert.equal((await (await call('/api/today-menu?feature=revision')).json()).revision,'new');
+    assert.equal((await call('/api/today-menu?feature=admin&action=status')).status,202);
+    published.hrCheckedAt=Date.now()-610000;
+    assert.equal((await call('/api/today-menu?date='+today)).status,202);
+    published=null;
     stored = {...snapshot, checkedAt: new Date(Date.now() - MAX_AGE - 1000).toISOString()};
     assert.equal((await call('/api/today-menu')).status, 202);
     stored = null;

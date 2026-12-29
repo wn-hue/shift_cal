@@ -100,7 +100,7 @@ async function run() {
         await handler({url:'/api/google-calendar?action=callback&code=fixture&state='+encodeURIComponent(login.searchParams.get('state')),method:'GET',headers:{cookie:flowCookie}},res);
         assert.equal(res.headers.Location,'https://shift.example/?google=connected');
         const sessionCookie=res.headers['Set-Cookie'].find(c=>c.startsWith('__Host-shiftcal-google='));
-        assert.equal(S.unseal(sessionCookie.split(';')[0].split('=')[1],secret).refresh,'fixture-new-refresh');
+        assert.equal(S.unseal(sessionCookie.split(';')[0].split('=')[1],secret,'google-session').refresh,'fixture-new-refresh');
         assert.ok(!res.body.includes('fixture-new-refresh'));
         mode='partial-scope';res=new ResponseMock();
         await handler({url:'/api/google-calendar?action=callback&code=fixture&state='+encodeURIComponent(login.searchParams.get('state')),method:'GET',headers:{cookie:flowCookie}},res);

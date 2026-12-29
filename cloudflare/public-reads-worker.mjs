@@ -15,12 +15,23 @@ const externalReads = new Map([
 ]);
 
 async function serveMenu(url, state) {
+    if (url.search === '?feature=revision') {
+        const doc = await readSnapshot(state, prepared.PUBLISHED_PATH);
+        if (!doc?.revision || Date.now()-(doc.hrCheckedAt||0)>600000) return null;
+        return Response.json({revision:doc.revision}, {headers});
+    }
     if (Array.from(url.searchParams.keys()).some(key => key !== 'date')) return null;
     const datesRequested = url.searchParams.getAll('date');
     const today = dates.menuDate();
     const date = datesRequested[0] ?? today;
     if (datesRequested.length > 1 || !isDate(date) || Math.abs(Date.parse(date) - Date.parse(today)) > 31 * 86400000) {
         return Response.json({status: 'error', message: '오늘 기준 한 달 이내의 날짜를 선택해 주세요.'}, {status: 400, headers});
+    }
+    const doc = await readSnapshot(state, prepared.PUBLISHED_PATH);
+    if (doc?.revision) {
+        // Delegate missed scheduled checks to the origin, never to the old HR-only snapshot.
+        if (Date.now()-(doc.hrCheckedAt||0)>600000) return null;
+        return Response.json(prepared.publishedResponse(doc,date), {headers});
     }
     const snapshot = await readSnapshot(state);
     if (!snapshot || snapshot.schema !== 1 || !Array.isArray(snapshot.menus) ||

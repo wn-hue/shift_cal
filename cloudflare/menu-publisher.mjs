@@ -49,8 +49,8 @@ export async function isPublisher(request, {fetcher = fetch, now = Date.now()} =
     return crypto.subtle.verify(algorithm, key, signature, encoder.encode(encodedHeader + '.' + encodedClaims));
 }
 
-export async function readSnapshot(db) {
-    const row = await db.prepare('SELECT body FROM objects WHERE path = ?').bind(PATH).first();
+export async function readSnapshot(db, path=PATH) {
+    const row = await db.prepare('SELECT body FROM objects WHERE path = ?').bind(path).first();
     return row ? JSON.parse(row.body) : null;
 }
 
@@ -89,7 +89,7 @@ export async function publishMenu(request, env, ctx) {
             'WHERE excluded.updated_at > objects.updated_at'
         ).bind(PATH, JSON.stringify(snapshot), crypto.randomUUID(), 'application/json', snapshot.checkedAt).run();
         const menu = snapshot.menus.find(item => item.date === dates.menuDate(new Date(now)));
-        if (result.meta.changes && menu) {
+        if (result.meta.changes && menu && !await readSnapshot(env.STATE, prepared.PUBLISHED_PATH)) {
             const store = stores.createStore({...createObjectStore(env.STATE), directReads: true});
             ctx.waitUntil(weekly.saveMenu(menu, store).catch(() => console.error('meal_vote_snapshot_failed')));
         }

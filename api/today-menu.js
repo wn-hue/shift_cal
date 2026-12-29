@@ -54,15 +54,24 @@ async function loadPdf(maxAge = CACHE_MS) {
     return pending;
 }
 
+let service;
+function weekly() {
+    return service ||= require('../lib/weekly-menu-service.cjs').createWeeklyMenus({
+        loadHR:async()=>extractSchedule(await downloadPdf(), new Date(), {partial:true}), parsePdf
+    });
+}
+
 async function handler(req, res) {
     if (req.query?.feature === "keywords") return require("../lib/meal-keywords-handler")(req, res);
     res.setHeader('Cache-Control','no-store');
     res.setHeader('X-Content-Type-Options','nosniff');
+    if (['admin','revision','hr-refresh'].includes(req.query?.feature)) return weekly().handle(req,res);
     if (req.method !== 'GET') {res.setHeader('Allow','GET'); return res.status(405).json({status:'error', message:'GET 요청만 지원합니다.'});}
     const date = req.query?.date;
     if (date !== undefined && (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date+'T12:00:00Z')) || new Date(date+'T12:00:00Z').toISOString().slice(0,10) !== date || Math.abs(Date.parse(date)-Date.parse(menuDate())) > 31*86400000)) {
         return res.status(400).json({status:'error',message:'오늘 기준 한 달 이내의 날짜를 선택해 주세요.'});
     }
+    if (require('../lib/object-storage').configured?.()) return weekly().handle(req,res);
     try {
         const result = await loadPdf();
         const checkedAt = new Date(result.time).toISOString();
@@ -83,3 +92,4 @@ module.exports.parsePdf = parsePdf;
 module.exports.downloadPdf = downloadPdf;
 
 module.exports.loadPdf = loadPdf;
+module.exports.weekly = weekly;
